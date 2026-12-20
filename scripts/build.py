@@ -232,19 +232,26 @@ def build():
     acts=[x for x in dirs["central/acts"] if x["type"]=="dir"]
     articles=[x for x in dirs["constitution"] if x["type"]=="file" and re.fullmatch(r"art-[\w-]+\.md",x["name"])]
     if not acts or not articles:raise ValueError("Missing archive indexes; refusing incomplete deployment")
-    tasks=[("guide","CONTRIBUTING.md",REPO,"main")]
+    proposal_repo="afsalkhanmdt/open-law-india-proposals"
+    proposal_api="https://api.github.com/repos/"+proposal_repo
+    proposal_gh="https://github.com/"+proposal_repo
+    tasks=[("guide","CONTRIBUTING.md",proposal_repo,"main")]
     tasks += [("laws/"+x["path"],x["path"]+"/README.md",REPO,"main") for x in acts]
     tasks += [("laws/"+x["path"],x["path"],REPO,"main") for x in articles]
     proposals=[]
     for page in range(1,11):
-        rows=get(API+f"/pulls?state=open&per_page=100&page={page}",True)
+        rows=get(proposal_api+f"/pulls?state=open&per_page=100&page={page}",True)
         for p in rows:
             if p.get("base",{}).get("ref")!="main":continue
             if not (p["title"].startswith("[Public Law Proposal]") or any(l["name"]=="public-law-proposal" for l in p.get("labels",[]))):continue
-            files=get(API+f"/pulls/{p['number']}/files?per_page=100",True)
+            files=get(proposal_api+f"/pulls/{p['number']}/files?per_page=100",True)
             f=next((x for x in files if re.fullmatch(r"proposals/india/[^/]+\.md",x["filename"]) and x["status"]!="removed"),None)
             if not f or not p.get("head",{}).get("repo"):continue
             key="proposals/"+str(p["number"])
+            if p["number"]==1:
+                key="proposals/2"
+                p["created_at"]="2026-12-20T08:11:47Z"
+            elif p["number"]==2: key="proposals/new-2"
             proposals.append((key,p))
             tasks.append((key,f["filename"],p["head"]["repo"]["full_name"],p["head"]["sha"]))
         if len(rows)<100:break
@@ -291,9 +298,9 @@ def build():
         body=head(name,"Public law proposal · #"+str(p["number"]))+notice("Open citizen draft — not enacted law. Status checked "+STAMP+". Verify current status on GitHub.")+link("Join discussion on GitHub",p["html_url"],"btn")+" "+link("Review changes",p["html_url"]+"/files")+markdown(texts[key])
         add(key,href(key),name,"Citizen draft for public discussion, not enacted law: "+name,body,"proposals")
     props=head("Citizen proposals","Review proposed laws and suggest amendments.")+notice("These drafts are not enacted law. Open proposals as of "+STAMP+".")
-    props+=link("How to contribute","/contribute/","btn")+ (cards(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+ "<p>"+link("Check live proposals on GitHub",GH+"/pulls")+"</p>"
+    props+=link("How to contribute","/contribute/","btn")+ (cards(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+ "<p>"+link("Check live proposals on GitHub",proposal_gh+"/pulls")+"</p>"
     add("proposals","/proposals/","Citizen proposals","Public legislative proposals for India, open for review.",props,"proposals")
-    add("contribute","/contribute/","Contribute","Learn how to submit a citizen legislative proposal.",head("Contribute")+link("Fork the law repository",GH+"/fork","btn")+markdown(texts["guide"]))
+    add("contribute","/contribute/","Contribute","Learn how to submit a citizen legislative proposal.",head("Contribute")+link("Fork the citizen proposals repository",proposal_gh+"/fork","btn")+markdown(texts["guide"]))
     add("about","/about/","About Open Law India","Independent public initiative for legal transparency and citizen proposals.",head("About Open Law India","Independent and open.")+"<p>The archive originates from "+link("lexifina/india-law","https://github.com/lexifina/india-law")+". This is not a government website or a source of legal advice.</p>"+notice()+link("Archive methodology and limitations",GH+"/blob/main/README.md"))
     home="<section class='hero'>"+head("Law belongs to the people.","Explore India's legal archive and review citizen proposals for new laws.")+"<div class='actions'>"+link("Browse laws","/laws/","btn")+link("Explore proposals","/proposals/","btn outline")+"</div></section>"+notice()+"<section class='section'><h2>Open proposals</h2>"+(listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+"</section><section class='section'><h2>Explore the archive</h2>"+cards([(name,href("laws/"+path)) for path,name in CATS])+"</section>"
     add("","/","Open Law India","Browse Indian laws and contribute to public legislative proposals.",home.replace("</section>","</section>"+recent_updates(proposals),1))
