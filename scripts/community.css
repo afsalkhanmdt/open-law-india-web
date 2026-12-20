@@ -1,0 +1,16 @@
+.shell main .hero{background:linear-gradient(115deg,var(--white) 40%,var(--accent-soft));border-top:4px solid var(--green)}
+.hero .kicker{display:block;color:var(--green);text-transform:uppercase;font-size:.76rem;letter-spacing:.1em;margin-bottom:20px}
+.find{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
+.find input,.find select,.shell main textarea,.community input:not([type=checkbox]){color:var(--ink);background:var(--white);font:inherit;min-width:0;padding:12px;border:1px solid var(--muted);border-radius:8px;flex:1 1 180px}
+.shell main textarea,.community input:not([type=checkbox]){display:block;width:100%;margin:6px 0 14px}
+.shell main textarea{min-height:120px;resize:vertical}
+.community,#matches li{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:clamp(15px,3vw,28px);margin:16px 0;overflow-wrap:anywhere}
+.community h2{margin-top:0}
+#matches{list-style:none;padding:0}
+#matches a{display:block;font-size:1.1rem;font-weight:650;margin:6px 0}
+#matches p{margin:0}
+.share{border:0;background:none;padding:8px 0;color:var(--green);text-decoration:underline;cursor:pointer;font:inherit}
+#changes{white-space:pre-wrap;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:480px){.header-tools{gap:6px}.top .brand .ui-icon{display:none}.top{gap:5px;flex-wrap:wrap}.find button{width:100%}}

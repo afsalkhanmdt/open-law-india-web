@@ -27,6 +27,11 @@ NOTICE="Independent archive: coverage is incomplete and may not reflect the late
 STAMP=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 E=html.escape
 PAGES={}
+EVENTS=[]
+SEARCH="""<form class="find" role="search" action="/search/"><input type="search" aria-label="Search the archive" name="q" placeholder="Try Article 21 or Kerala" maxlength="120"><button class="btn">Search</button></form>"""
+def discussion(topic):
+    return """<section class="community" data-topic="%s"><h2>Public discussion</h2><p>Which clause would you change, who would it affect and what wording would you suggest?</p></section>"""%E(topic)
+
 ROUTES={}
 FAILURES=[]
 CATEGORY_SUMMARIES={"laws/constitution":"The Constitution is India's supreme law. It establishes how the country is governed, divides powers between institutions and governments, protects fundamental rights, and sets out duties and principles for public policy. All other laws must comply with it.","laws/central/acts":"Central Acts are laws enacted by Parliament. They regulate matters within Parliament's legislative authority, including criminal law, taxation, commerce and other public affairs. Their applicability and commencement depend on the individual law.","laws/central/amending-acts":"Amending Acts change existing laws by adding, replacing or removing provisions. Read them alongside the original Act and later amendments to understand the applicable law.","laws/central/gazette":"The Gazette of India is an official publication used to announce government notifications, rules, orders and other legal instruments. Publication and effective dates may differ.","laws/central/ordinances":"Ordinances are temporary laws issued by the President under constitutional conditions when both Houses of Parliament are not in session together. They have the force of law but are subject to parliamentary approval and constitutional time limits.","laws/states":"State laws are legislation enacted by state legislatures on matters within their constitutional authority, such as public health, land and local government. Applicability varies by state and law.","laws/union-territories":"Union territories have distinct administrative and legislative arrangements under the Constitution. This collection contains legal documents applicable to those territories.","laws/regulators":"Regulations are detailed legal requirements made by authorised regulatory bodies under powers granted by legislation. They explain how regulated activities must be conducted.","laws/courts":"Court judgments explain how courts resolve disputes and interpret laws. Their legal significance depends on the court, the issues decided and subsequent legal developments.","laws/tribunals":"Tribunals are specialised bodies that decide disputes in particular areas of law. Their orders explain the outcome and reasoning in individual cases.","laws":"Indian law includes the Constitution, legislation, delegated rules and regulations, and judicial decisions. Browse these categories to understand the legal framework and find original documents.","proposals":"Citizen proposals are public drafts suggesting new laws or amendments. They are open for discussion and are not enacted legislation."}
@@ -298,6 +303,7 @@ def recent_updates(proposals):
         date,kind=p["timing"]
         rows.append((date,re.sub(r"^\[Public Law Proposal\]\s*","",p["title"],flags=re.I),href(key),"Citizen proposal · "+kind))
     rows.sort(key=lambda x:x[0],reverse=True)
+    EVENTS.extend(rows)
     def timeline(limit):
         items=[]
         for date,name,url,kind in rows[:limit]:
@@ -369,15 +375,18 @@ def build():
         name=re.sub(r"^\[Public Law Proposal\]\s*(India:\s*)?","",p["title"],flags=re.I)
         p["timing"]=draft_timing(texts[key])
         prop_rows.append((name,href(key)))
-        body=head(name,"Public law proposal · #"+str(p["number"]))+notice("Open public draft — not enacted law. This collection includes citizen proposals and independent published drafts. Check each entry for its author, source and legislative status. Status checked "+STAMP+".")+link("Join discussion on GitHub",p["html_url"],"btn")+" "+link("Review changes",p["html_url"]+"/files")+markdown(texts[key])
+        body=head(name,"Public law proposal · #"+str(p["number"]))+notice("Open public draft — not enacted law. This collection includes citizen proposals and independent published drafts. Check each entry for its author, source and legislative status. Status checked "+STAMP+".")+discussion(key)+link("Join discussion on GitHub",p["html_url"],"btn")+" "+link("Review changes",p["html_url"]+"/files")+markdown(texts[key])
         add(key,href(key),name,"Citizen draft for public discussion, not enacted law: "+name,body,"proposals")
     props=head("Citizen proposals","Review proposed laws and suggest amendments.")+notice("These drafts are not enacted law. Open proposals as of "+STAMP+".")
     props+=link("How to contribute","/contribute/","btn")+ (cards(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+ "<p>"+link("Check live proposals on GitHub",proposal_gh+"/pulls")+"</p>"
     add("proposals","/proposals/","Citizen proposals","Public legislative proposals for India, open for review.",props,"proposals")
-    add("contribute","/contribute/","Contribute","Learn how to submit a citizen legislative proposal.",head("Contribute")+link("Fork the citizen proposals repository",proposal_gh+"/fork","btn")+markdown(texts["guide"]))
-    add("about","/about/","About Open Law India","Independent public initiative for legal transparency and citizen proposals.",head("About Open Law India","Independent and open.")+"<p>The archive originates from "+link("lexifina/india-law","https://github.com/lexifina/india-law")+". This is not a government website or a source of legal advice.</p>"+notice()+link("Archive methodology and limitations",GH+"/blob/main/README.md"))
-    home="<section class='hero'>"+head("Law belongs to the people.","Explore India's legal archive and review citizen proposals for new laws.")+"<div class='actions'>"+link("Browse laws","/laws/","btn")+link("Explore proposals","/proposals/","btn outline")+"</div></section>"+notice()+"<section class='section'><h2>Open proposals</h2>"+(listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+"</section><section class='section'><h2>Explore the archive</h2>"+cards([(name,href("laws/"+path)) for path,name in CATS])+"</section>"
+    add("contribute","/contribute/","Contribute","Learn how to submit a citizen legislative proposal.",head("Propose a change","Start with one problem that affects people in India. Draft in English without signing in.")+"""<section class="community" data-topic="ideas"><form id="idea"><label>Proposal title<input required maxlength="100" minlength="8" name="title"></label><label>Who is affected and what goes wrong?<textarea required minlength="30" maxlength="800" name="problem"></textarea></label><label>What should change and what safeguards would help?<textarea required minlength="30" maxlength="800" name="change"></textarea></label><p>Leave out personal details and accusations. Keep a copy before leaving this page.</p><button class="btn">Download draft</button><p id="draft-status" role="status"></p></form></section><h2>Submit through GitHub</h2><p>Downloading saves a private copy only. To propose a formal draft, use the guide below. A GitHub account is required for that route.</p>"""+link("Fork the citizen proposals repository",proposal_gh+"/fork","btn")+markdown(texts["guide"]))
+    add("about","/about/","About Open Law India","Independent public initiative for legal transparency and citizen proposals.",head("About Open Law India","An independent, non-partisan citizen initiative.")+"<h2>How the archive works</h2><p>We collect legislative records and link to the available evidence. Check the dated entries and original documents before relying on a summary. Citizen drafts express their authors’ views. Anyone can flag a missing source or suggest a correction on <a href='https://github.com/afsalkhanmdt/open-law-india-web/issues'>the project issue tracker</a>.</p><p>The archive originates from "+link("lexifina/india-law","https://github.com/lexifina/india-law")+". This is not a government website or a source of legal advice.</p>"+notice()+link("Archive methodology and limitations",GH+"/blob/main/README.md"))
+    home="<section class='hero'><strong class='kicker'>Independent · Non-partisan · Citizen-led</strong>"+head("Law belongs to the people.","Find out what changed in Indian law, read the source and propose a change of your own.")+SEARCH+"<div class='actions'>"+link("Propose a change","/contribute/","btn")+" "+link("Browse laws","/laws/","btn outline")+link("Explore proposals","/proposals/","btn outline")+"</div></section>"+notice()+"<section class='section'><h2>Open proposals</h2>"+(listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+"</section><section class='section'><h2>Explore the archive</h2>"+cards([(name,href("laws/"+path)) for path,name in CATS])+"</section>"
     add("","/","Open Law India","Browse Indian laws and contribute to public legislative proposals.",home.replace("</section>","</section>"+recent_updates(proposals),1))
+    add("search","/search/","Search the archive","Search published pages by title, summary or jurisdiction.",head("Search the archive","Includes published pages and summaries. Individual files in the on-demand reader are outside this index.")+SEARCH+"""<div class="find"><select id="kind" aria-label="Document type"><option value="">All types</option><option>Law</option><option>Bill</option><option>Proposal</option></select><select aria-label="Jurisdiction" id="region"><option value="">All jurisdictions</option></select></div><p id="total" role="status">Loading index…</p><ol id="matches"></ol><button id="more" class="btn" hidden>More results</button><noscript>Enable JavaScript for search or browse the archive from the menu.</noscript>""")
+    add("privacy","/privacy/","Privacy and participation","How we handle drafts, analytics and comments.",head("Privacy and participation")+"""<h2>Reading and drafting</h2><p>GitHub Pages hosts this site. Google Analytics measures page visits and interactions. Your browser may send the page address, device details and network information to these providers. Keep sensitive details out of searches. Theme preferences may be stored on this device.</p><p>Draft downloads and text comparisons run in your browser. GitHub contributions are public and subject to GitHub’s terms.</p><h2>Community rules</h2><p>Discuss the policy, cite evidence and respect other contributors. Avoid personal information, threats, advertising and allegations about individuals. If posting is enabled, submitted text may appear publicly. Automated checks may hold an entry for review or miss a problem. Report concerns with the page URL and entry number via <a href="https://github.com/afsalkhanmdt/open-law-india-web/issues">the issue tracker</a>. Do not repeat sensitive information there.</p>""")
+    add("tools","/tools/","Follow and compare","Legislative updates, open data and text comparison.",head("Follow and compare")+"""<h2>Follow legislative updates</h2><p>Add the <a href="/updates.xml">RSS feed</a> to your reader for the latest dated records. For research, download the <a href="/catalog.json">JSON catalogue</a> of indexed laws, bills and proposals. Dates may have month precision. Coverage is incomplete.</p><h2>Compare two versions</h2><p>Paste one clause per line. Compare lines in order and check the original sources for context.</p><label>Earlier text<textarea id="before"></textarea></label><label>Revised text<textarea id="after"></textarea></label><button class="btn" id="compare">Compare text</button><div id="changes" aria-live="polite"></div>""")
     # The on-demand reader covers deeper archive paths without declaring every
     # one of the millions of archived documents an indexed page.
     add("@reader","/reader/","Archive reader","Browse documents not pre-rendered in the sitemap.",head("Archive reader","Loading document from the public repository."),index=False)
@@ -397,17 +406,40 @@ def build():
     template=re.sub(r"<style>.*?</style>",'<link rel="stylesheet" href="/assets/site.css">',template,flags=re.S)
     template=re.sub(r"<script>.*?</script>",'<script src="/assets/routes.js"></script><script src="/assets/site.js"></script>',template,flags=re.S)
     template=template.replace('href="#/"','href="/"')
-    nav=link("Overview","/","side-link")+link("Recent history","/recent/","side-link")+'<p class="side-label">Legal archive</p>'+link("All laws","/laws/","side-link")+''.join(link(name,href("laws/"+path),"side-link") for path,name in CATS)+'<p class="side-label">Public proposals</p>'+link("Open proposals","/proposals/","side-link")+link("How to contribute","/contribute/","side-link")+link("About","/about/","side-link")
+    css+=(ROOT/"scripts/community.css").read_text()
+    template=template.replace('class="header-tools">','class="header-tools"><a href="/search/">Search</a>').replace('<div><a href="https://github.com/afsalkhanmdt/open-law-india">','<div><a href="/privacy/">Privacy</a><a href="/tools/">Feeds and data</a><a href="https://github.com/afsalkhanmdt/open-law-india">')
+    nav=link("Overview","/","side-link")+link("Search","/search/","side-link")+link("Follow and compare","/tools/","side-link")+link("Recent history","/recent/","side-link")+'<p class="side-label">Legal archive</p>'+link("All laws","/laws/","side-link")+''.join(link(name,href("laws/"+path),"side-link") for path,name in CATS)+'<p class="side-label">Public proposals</p>'+link("Open proposals","/proposals/","side-link")+link("How to contribute","/contribute/","side-link")+link("About","/about/","side-link")
     template=template.replace('aria-label="Law and proposal navigation"></nav>','aria-label="Law and proposal navigation">'+nav+'</nav>')
     if OUT.exists():shutil.rmtree(OUT)
     (OUT/"assets").mkdir(parents=True)
     (OUT/"favicon.svg").write_text("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><rect width=\"100\" height=\"100\" rx=\"20\" fill=\"#142c49\"/><g stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M50 23V76 M31 77H69 M20 35H80 M29 35L17 58H41Z M71 35L59 58H83Z\"/><path d=\"M17 58Q29 72 41 58 M59 58Q71 72 83 58\"/></g><rect x=\"25\" y=\"85\" width=\"17\" height=\"4\" rx=\"2\" fill=\"#ff9933\"/><rect x=\"42\" y=\"85\" width=\"16\" height=\"4\" fill=\"white\"/><rect x=\"58\" y=\"85\" width=\"17\" height=\"4\" rx=\"2\" fill=\"#138808\"/></svg>",encoding="utf-8")
     (OUT/"assets/site.css").write_text(css,encoding="utf-8")
     (OUT/"assets/site.js").write_text(js,encoding="utf-8")
+    catalog=[]
+    events={url:(date,kind) for date,name,url,kind in EVENTS}
+    rss=ET.Element("rss",version="2.0")
+    channel=ET.SubElement(rss,"channel")
+    for tag,value in [("title","Open Law India"),("link",SITE+"/recent/"),("description","Selected legislative events and public drafts")]:
+        ET.SubElement(channel,tag).text=value
+    for date,name,url,kind in [e for e in EVENTS if e[0]][:50]:
+        item=ET.SubElement(channel,"item")
+        ET.SubElement(item,"title").text=name
+        ET.SubElement(item,"link").text=SITE+url
+        ET.SubElement(item,"description").text=date+" · "+kind
+        ET.SubElement(item,"guid",isPermaLink="false").text=url+"|"+date+"|"+kind
+    ET.ElementTree(rss).write(OUT/"updates.xml",encoding="utf-8",xml_declaration=True)
+    for url,(key,label,desc,body,group,index) in PAGES.items():
+        if not index or not key.startswith(("laws/","proposals/","bills/")):continue
+        date,event=events.get(url,("",""))
+        kind={"laws":"Law","proposals":"Proposal","bills":"Bill"}[key.split("/")[0]]
+        catalog.append(dict(title=label,url=url,type=kind,summary=PLAIN_SUMMARIES.get(key,CATEGORY_SUMMARIES.get(key,desc)),date=date,event=event,region=event.split(" · ")[0] if kind=="Bill" else ""))
+    (OUT/"catalog.json").write_text(json.dumps(catalog,ensure_ascii=False))
+    (OUT/"assets/community.js").write_text((ROOT/"scripts/community.js").read_text())
+    template=template.replace("</body>",'<script src="/assets/community.js"></script></body>')
     reverse={v:k for k,v in ROUTES.items() if k!="@reader"}
     (OUT/"assets/routes.js").write_text("const SEO_ROUTES="+json.dumps(ROUTES,ensure_ascii=True)+";const SEO_REVERSE="+json.dumps(reverse,ensure_ascii=True)+";",encoding="utf-8")
     # Refresh cached scripts when either the route table or router changes.
-    for asset in ("routes.js","site.js"):
+    for asset in ("routes.js","site.js","community.js","site.css"):
         version=hashlib.sha256((OUT/"assets"/asset).read_bytes()).hexdigest()[:16]
         template=template.replace('/assets/'+asset+'"','/assets/'+asset+'?v='+version+'"')
     groups={"pages":[],"laws":[],"proposals":[]}
@@ -426,7 +458,12 @@ gtag('js',new Date());
 gtag('config','G-6PSB6QYQCQ',{'allow_google_signals':false,'allow_ad_personalization_signals':false});
 </script></head>""",1)
         page=page.replace("</head>",('<link rel="canonical" href="'+E(SITE+url,quote=True)+'">' if index else '<meta name="robots" content="noindex,follow">')+"</head>",1)
-        marker=' data-static' if key!='@reader' else ''
+        if index:
+            meta=json.dumps({"@context":"https://schema.org","@type":"WebPage","name":label,"description":desc,"url":SITE+url},ensure_ascii=True).replace("<",r"\u003c")
+            page=page.replace("</head>",'<link rel="alternate" type="application/rss+xml" href="/updates.xml"><meta property="og:title" content="'+E(label)+'"><meta property="og:description" content="'+E(desc)+'"><meta property="og:url" content="'+E(SITE+url)+'"><script type="application/ld+json">'+meta+'</script></head>',1)
+        if key.startswith(("bills/","proposals/","laws/")):
+            body=body.replace("</h1>",'</h1><button type="button" class="share">Share this page</button>',1)
+        marker=' data-static'  if key!='@reader' else ''
         page=page.replace('id="app" aria-live="polite"></div>','id="app" aria-live="polite"'+marker+'>'+body+'</div>',1)
         target=OUT/url.strip("/")/"index.html";target.parent.mkdir(parents=True,exist_ok=True);target.write_text(page,encoding="utf-8")
         if index:groups[group].append(url)
@@ -443,3 +480,4 @@ gtag('config','G-6PSB6QYQCQ',{'allow_google_signals':false,'allow_ad_personaliza
     print("Indexed:", {g:len(u) for g,u in groups.items()}, "optional failures:",len(FAILURES))
     if FAILURES:print("\n".join(FAILURES[:20]))
 if __name__=="__main__":build()
+
