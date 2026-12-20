@@ -6,9 +6,9 @@
     const url=location.origin+location.pathname+(location.pathname==='/ideas/'?location.search:'')
     try{
       if(navigator.share)await navigator.share({url,title:document.title})
-      else {await navigator.clipboard.writeText(url);share.textContent='Link copied'}
+      else {await navigator.clipboard.writeText(url);($('#feedback')||share).textContent='Link copied'}
       window.gtag?.('event','share',{content_id:location.pathname})
-    }catch(e){if(e.name!=='AbortError')share.textContent=url}
+    }catch(e){if(e.name!=='AbortError')($('#feedback')||share).textContent=url}
   }
   if($('#compare'))$('#compare').onclick=()=>{
     const out=$('#changes')
@@ -39,7 +39,7 @@
   if(form)$("#download-copy").onclick=e=>{
     e.preventDefault()
     const f=new FormData(form),a=document.createElement('a')
-    const draft=['# '+f.get('title'),'## Problem',f.get('problem'),form.dataset.issue?'## Remedies or evidence':'## Proposed change',f.get('change')].join('\n\n')
+    const draft=['# '+f.get('title'),'## Problem',f.get('problem'),'## Proposed change',f.get('change'),'## Evidence',f.get('evidence')||''].join('\n\n')
     a.href=URL.createObjectURL(new Blob([draft],{type:'text/plain'}))
     a.download='citizen-proposal.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
     $('#draft-status').textContent='Download requested. Nothing has been submitted.'
@@ -54,6 +54,26 @@
       const data=await response.json()
       for(const r of [...new Set(data.map(x=>x.region).filter(Boolean))].sort())region.add(new Option(r,r))
       for(const x of data)x.search=norm([x.title,x.summary,x.url,x.event,x.date].join(' '))
+      const year=$('#year'),status=$('#status')
+      for(const x of data){
+        x.year=x.date.slice(0,4)||x.title.match(/\b(?:18|19|20)\d{2}\b/)?.[0]
+        x.status=x.type==='Proposal'?'Open for discussion':x.event.split(' · ')[1]?.replace(/ \(date first observed\)/,'')
+      }
+      for(const field of [year,status]){
+        const values=[...new Set(data.map(x=>x[field.id]).filter(Boolean))].sort()
+        for(const v of field===year?values.reverse():values)field.add(new Option(v,v))
+      }
+      const topics=[
+        [/\b(privacy|data leak|personal data|hacked|spyware|online safety|phone tracking)\b/,/privacy|data protection|software security|information technology|article 21 /],
+        [/\b(education|school|study|tuition|college)\b/,/educat|school|university|article 21a/],
+        [/\b(healthcare|hospital|doctor|medicine|health care)\b/,/health|hospital|medical|drugs/],
+        [/\b(employment|job|fired|salary|paid|wages|workplace)\b/,/employ|labour|wages|industrial disputes|workplace/],
+        [/\b(consumer rights|refund|faulty|defective|shopping|overcharged)\b/,/consumer protection|consumer rights|sale of goods/],
+        [/\b(marry|choose my partner|interfaith|inter caste)\b/,/marriage|honour crimes/],
+        [/\b(delayed|certificate|public services)\b/,/public services delivery/],
+        [/\b(equality|discrimination)\b/,/article 14 |article 15 |discrimination/],
+        [/\b(speech|express myself)\b/,/article 19 |freedom of speech/]
+      ]
       let rows,pos
       function next(){
         for(const x of rows.slice(pos,pos+25)){
@@ -66,12 +86,13 @@
       }
       let noResultTimer
       function render(){
-        const q=norm(input.value),words=q.split(' ')
+        const q=norm(input.value),words=q.split(' ').filter(w=>!['what','is','the','my','do','i','can','a','if','are','for','how','to','of','in'].includes(w))
+        const related=topics.filter(([pattern])=>pattern.test(q)).map(([,match])=>match)
         const exactArticle=/^article \d+[a-z]*$/.test(q)
-        rows=data.filter(x=>(!exactArticle||(' '+norm(x.title)+' ').includes(' '+q+' '))&&(!kind.value||kind.value===x.type)&&(!region.value||region.value===x.region)&&words.every(w=>x.search.includes(w)))
+        rows=data.filter(x=>(!exactArticle||(' '+norm(x.title)+' ').includes(' '+q+' '))&&(!kind.value||kind.value===x.type)&&(!region.value||region.value===x.region)&&(!year.value||x.year===year.value)&&(!status.value||x.status===status.value)&&(words.every(w=>x.search.includes(w))||related.some(m=>m.test(x.search))))
         const score=x=>{
           const title=norm(x.title)
-          return title===q?4:(' '+title+' ').includes(' '+q+' ')?3:title.includes(q)?2:1
+          return title===q?4:(' '+title+' ').includes(' '+q+' ')?3:title.includes(q)?2:words.every(w=>x.search.includes(w))?1.5:x.type==='Proposal'?1.2:1
         }
         rows.sort((a,b)=>score(b)-score(a)||b.date.localeCompare(a.date))
         list.replaceChildren();pos=0;next()
@@ -79,7 +100,7 @@
         if(!rows.length&&q)noResultTimer=setTimeout(()=>window.gtag?.('event','search_no_results',{document_type:kind.value||'all'}),900)
         $('#total').textContent=rows.length?rows.length+(rows.length===1?' result':' results'):'No matches. Try fewer words or clear a filter.'
       }
-      more.onclick=next;input.oninput=kind.onchange=region.onchange=render
+      more.onclick=next;input.oninput=kind.onchange=region.onchange=year.onchange=status.onchange=render
       $('.find').onsubmit=e=>{e.preventDefault();render()}
       render()
     }catch{$('#total').textContent='Search unavailable. Reload or use the archive menu.'}
@@ -106,7 +127,7 @@
   let following={}
   try{following=JSON.parse(localStorage.getItem('oli-follow')||'{}')||{}}catch{}
   const listing=$('#participation')
-  if(listing||location.pathname==='/'||location.pathname==='/tools/'){
+  if(listing||location.pathname==='/tools/'){
     try{
       const {topics}=await api('/summary')
       const count=t=>topics.find(x=>x.topic===t)||{total:0,recent:0,latest:0}
@@ -121,7 +142,6 @@
         const plural=(n,label)=>n+' '+label+(n===1?'':'s')
         const comments=topics.filter(x=>x.topic!=='ideas').reduce((n,x)=>n+x.total,0)
         if(count('ideas').total)listing.append(el('strong',plural(count('ideas').total,'citizen idea')+' · '+plural(comments,'public comment')))
-        if(!active.length)listing.append(el('p','Explore the published drafts below. Choose a clause and suggest a change, or describe an issue of your own.'))
         listing.append(el('small','Comments show contributions, not a count of individual supporters or a representative vote.'))
         if(count('ideas').total){
           const {posts}=await api(path('ideas'))
@@ -144,7 +164,7 @@
         const section=el('section','')
         section.append(el('h2','Following on this browser'))
         for(const [t,v] of saved)section.append(link(v.title+(count(t).latest>v.latest?' · New activity':''),v.url+'#discussion'),el('br',''))
-        $('main h1').parentNode.append(section)
+        ($('#saved')||$('main h1').parentNode).append(section)
       }
     }catch{if(listing)listing.textContent='Discussion counts unavailable.'}
   }
@@ -268,11 +288,12 @@
   save()
   const bar=el('div','')
   bar.className='post-actions'
-  bar.append(follow,link('Subscribe via RSS',endpoint+'/feed.xml?topic='+encodeURIComponent(topic)))
+  bar.append(follow)
+  $('footer nav').append(link('Discussion RSS',endpoint+'/feed.xml?topic='+encodeURIComponent(topic)))
   const h=box.querySelector('h2')
   if(h)h.after(bar)
   else box.prepend(bar)
-  bar.append(el('small','Follow to see new comments on the proposals page, or add the RSS link to your feed reader.'))
+  bar.append(el('small','Follow to see new comments on the proposals page, or use Discussion RSS in the footer.'))
   window.addEventListener('hashchange',()=>jump().catch(()=>{}))
   if(enabled){
     const consent=$('#idea-consent')||Object.assign(el('input',''),{type:'checkbox',required:true})
@@ -288,7 +309,19 @@
       agree.prepend(consent)
       submit.className='btn'
       form.append(replyLabel,stance,label,agree,el('p','Use 25–1,800 characters. Discuss the policy and cite reliable sources.'),submit)
+      const clause=Object.assign(el('input',''),{name:'clause',maxLength:100,placeholder:'e.g. 2 or 4(b)'})
+      const row=el('label','Clause number or section title')
+      row.append(clause)
+      stance.after(row)
+      const sync=()=>{
+        row.hidden=stance.value!=='Amendment'
+        clause.required=!row.hidden
+        label.querySelector('textarea').maxLength=row.hidden?1800:1680
+      }
+      stance.onchange=sync
+      sync()
       box.insertBefore(form,status)
+      document.dispatchEvent(new Event('discussion-ready'))
     }
     const isIssue=idea?.dataset.issue==='true'
     const start=e=>{
@@ -303,10 +336,18 @@
       const data=new FormData(form),fields=(idea?['title','problem','change']:['comment']).map(k=>data.get(k).trim())
       if(isIssue){
         fields[0]='Public issue — '+fields[0]
-        fields[2]='Remedies or evidence reported by the contributor — '+(fields[2]||'No proposed solution. Explore existing remedies first.')
+        fields[2]='Suggested solution — '+(fields[2]||'No proposed solution. Explore existing remedies first.')
       }
       if(fields.some((v,i)=>v.length<(idea?(i?30:8):25))){status.textContent='Please add more detail to each field.';return}
-      if(idea)$('#draft-status').textContent=''
+      if(idea){
+        $('#draft-status').textContent=''
+        if(data.get('evidence')?.trim())fields[2]+='\nEvidence: '+data.get('evidence').trim()
+        fields[1]=fields[1].replace(/\n{2,}/g,'\n')
+      }else if(data.get('stance')==='Amendment'){
+        if(!data.get('clause').trim()){status.textContent='Identify a clause to amend.';return}
+        fields[0]='Clause '+data.get('clause').trim()+' — '+fields[0]
+      }
+      if(fields.join('\n\n').length>1800){status.textContent='Shorten the entry to 1,800 characters including evidence.';return}
       submit.disabled=true
       status.textContent='Checking your entry…'
       try{
@@ -325,7 +366,7 @@
           status.append(receiptBox)
         }
         if(published)window.gtag?.('event',idea?'idea_published':'comment_published',{content_id:location.pathname})
-        form.reset();clearReply()
+        form.reset();clearReply();status.scrollIntoView({block:'center'});form.querySelector('select')?.dispatchEvent(new Event('change'));document.dispatchEvent(new Event('posted'))
         window.gtag?.('event',idea?'idea_received':'comment_received',{moderation_state:result.state})
         await page().catch(()=>{})
       }catch(err){status.textContent=err.message}

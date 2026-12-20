@@ -45,7 +45,7 @@
     let last=0,started=false,read=false
     function scroll(){
       const b=article.getBoundingClientRect()
-      if(b.top>=0&&b.top<innerHeight)started=true
+      if(b.height>0&&b.top>=0&&b.top<innerHeight)started=true
       if(started&&!read&&b.top<last&&b.top+b.height*.75<=innerHeight&&b.bottom>0){
         read=true;track('proposal_read_75');removeEventListener('scroll',scroll)
       }
