@@ -20,7 +20,7 @@ body{font-size:15px;line-height:1.65}header{background:var(--white)}.top{max-wid
 .shell main .hero .lead{margin:0}
 .shell main .hero .actions{margin-top:24px}
 @media(max-width:480px){.shell main .hero{padding:24px 20px}.shell main .hero .actions{gap:10px}}
-</style></head><body><header><div class="wrap top"><a class="brand" href="#/"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M3 7h18M6 7l-4 8h8zM18 7l-4 8h8z"/></svg><span style="color:var(--ink)">Open Law <span>India</span></span></a><div class="header-tools"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg></button><a class="header-source" href="https://github.com/afsalkhanmdt/open-law-india">View source on GitHub ↗</a><button class="mobile-menu" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span> Menu</button></div></div></header><div class="shell"><aside class="sidebar" id="sidebar"><nav id="side-nav" aria-label="Law and proposal navigation"></nav></aside><main><div class="wrap" id="app" aria-live="polite"></div></main></div><footer><div class="wrap foot"><div>Open Law India · Independent citizen initiative<br>Not a government website or a source of legal advice.</div><div><a href="https://github.com/afsalkhanmdt/open-law-india">Law repository</a><a href="https://github.com/lexifina/india-law">Archive source</a></div></div></footer>
+.tldr{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:20px 24px;margin:20px 0;color:var(--ink)}.tldr h2{font:700 18px/1.4 system-ui,sans-serif;color:var(--green);margin:0 0 10px}.tldr p{margin:0 0 10px}.tldr small{color:var(--muted);display:block}.tldr ul{padding-left:20px;margin:0 0 12px}</style></head><body><header><div class="wrap top"><a class="brand" href="#/"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M3 7h18M6 7l-4 8h8zM18 7l-4 8h8z"/></svg><span style="color:var(--ink)">Open Law <span>India</span></span></a><div class="header-tools"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg></button><a class="header-source" href="https://github.com/afsalkhanmdt/open-law-india">View source on GitHub ↗</a><button class="mobile-menu" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span> Menu</button></div></div></header><div class="shell"><aside class="sidebar" id="sidebar"><nav id="side-nav" aria-label="Law and proposal navigation"></nav></aside><main><div class="wrap" id="app" aria-live="polite"></div></main></div><footer><div class="wrap foot"><div>Open Law India · Independent citizen initiative<br>Not a government website or a source of legal advice.</div><div><a href="https://github.com/afsalkhanmdt/open-law-india">Law repository</a><a href="https://github.com/lexifina/india-law">Archive source</a></div></div></footer>
 <script>
 'use strict';
 const REPO='afsalkhanmdt/open-law-india', BASE='https://api.github.com/repos/'+REPO, GH='https://github.com/'+REPO;
@@ -76,4 +76,29 @@ function decorateIcons(){document.querySelectorAll('.side-link,.card,.btn,.item'
 const themeToggle=document.querySelector('#theme-toggle');function applyTheme(dark){document.documentElement.dataset.theme=dark?'dark':'light';themeToggle.innerHTML=uiIcons[dark?'sun':'moon'];themeToggle.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');themeToggle.setAttribute('aria-pressed',String(dark))}
 let savedTheme;try{savedTheme=localStorage.getItem('oli-theme')}catch(e){}applyTheme(savedTheme?savedTheme==='dark':matchMedia('(prefers-color-scheme: dark)').matches);themeToggle.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';applyTheme(dark);try{localStorage.setItem('oli-theme',dark?'dark':'light')}catch(e){}});
 decorateIcons();const iconObserver=new MutationObserver(decorateIcons);iconObserver.observe(document.querySelector('.shell'),{childList:true,subtree:true});
+
+// Extractive previews only: never infer legal obligations or current status.
+function addReadingPreview(){
+ if(app.querySelector('.tldr'))return;
+ const paper=app.querySelector('.paper'), heading=app.querySelector('h1');
+ if(!heading)return;
+ if(!paper && (app.textContent.includes('Loading')||!app.querySelector('.listing,.grid,.hero')))return;
+ const box=el('section',{class:'tldr','aria-label':'TL;DR'});
+ box.append(el('h2',{},'TL;DR — Quick overview'));
+ if(paper){
+  const candidates=Array.from(paper.querySelectorAll('p,li')).map(n=>n.textContent.trim()).filter(t=>t.length>=55&&!/^(https?:|source:|copyright|\|)/i.test(t));
+  const selected=candidates.filter(t=>t.length<=420).slice(0,3);
+  if(selected.length)box.append(el('ul',{},selected.map(t=>el('li',{},t))));
+  else box.append(el('p',{},'Read the original document below. A reliable short extract is not available.'));
+  box.append(el('small',{},'Automatic extracts from the source, not a plain-language legal interpretation. Verify the full text and current legal status.'));
+  paper.before(box);
+ }else{
+  const lead=app.querySelector('.lead');
+  box.append(el('p',{},lead?.textContent||'Browse the available documents and folders on this page.'));
+  box.append(el('small',{},'Page overview.'));
+  (lead||heading).after(box);
+ }
+}
+new MutationObserver(addReadingPreview).observe(app,{childList:true,subtree:true});
+addReadingPreview();
 </script></body></html>
