@@ -168,36 +168,52 @@ def bill_full_text(pdf):
         print("Bill text unavailable:",pdf,type(exc).__name__)
         return "<p class='muted'>Searchable text could not be extracted. Please consult the original PDF below.</p>"
 
+def snapshot(kind):
+    paths=sorted((ROOT/"data"/kind/"records").glob("*.json"))
+    if not paths:
+        raise ValueError("Missing "+kind+" snapshot")
+    return [json.loads(p.read_text()) for p in paths]
+
+
 def recent_updates(proposals):
     official="https://sansad.in/ls/legislation/bills"
-    bills=[
-        ("child-care-protection-rehabilitation-2026","The Child (Care, Protection & Rehabilitation) Bill, 2026","2026-12-02","Preliminary draft proposing amendments to the Juvenile Justice (Care and Protection of Children) Act, 2015; published for public consultation."),
-        ("constitution-amendment-132-2026","The Constitution (One Hundred and Thirty-second Amendment) Bill, 2026","2026-11-30","Part of a legislative package concerning parliamentary and assembly representation and women's reservation."),
-        ("delimitation-second-2026","The Delimitation (Second) Bill, 2026","2026-11-30","Provides a framework for redrawing electoral constituencies and reallocating seats under the linked legislative package."),
-        ("union-territories-laws-second-2026","The Union Territories Laws (Amendment) Second Bill, 2026","2026-11-30","Part of the linked package adapting representation arrangements for Union Territories."),
-    ]
-    details={
-        "child-care-protection-rehabilitation-2026":("","Women and Child Development","Preliminary Draft — not introduced in either House","https://www.wcd.gov.in/public/images/uploaded/1796212965_cxxURWytmh.pdf","Ministry public consultation draft",["The draft proposes amendments to the Juvenile Justice (Care and Protection of Children) Act, 2015.","It proposes renaming Juvenile Justice Boards as Child Justice and Welfare Boards, Special Juvenile Police Units as Child Police Units, Childline Services as Child Helpline Services, and the Juvenile Justice Fund as the Child Justice and Welfare Fund.","The Ministry invited public comments by 21 December 2026. The consultation draft is not an Act and has not been introduced in either House."]),
-        "constitution-amendment-132-2026":("158","Law and Justice","Constitution (107th Amendment) Act, 2026","https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedLoksabha/1581222026100519AM.pdf?source=legislation","Lok Sabha passed text",["Raises the Lok Sabha ceiling from 550 to 850 and the state assembly ceiling from 500 to 650.","Provides for a 50% increase in seats at the first delimitation and retains relative state shares until 2051.","Allows women's reservation to operate following delimitation without waiting for a future census."]),
-        "delimitation-second-2026":("159","Law and Justice","Act 23 of 2026","https://sansad.in/getFile/UploadedFiles/BillOffice/ratification/passed-delimitation.pdf?source=rscms","Text passed by both Houses",["Establishes a Delimitation Commission to redraw parliamentary and assembly constituencies.","Provides for draft proposals, public sittings and final constituency boundaries.","Existing legislatures remain unaffected until dissolution."]),
-        "union-territories-laws-second-2026":("160","Home Affairs","Act 22 of 2026","https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/UTs12162026113145AM.pdf?source=legislation","Assented bill text",["Amends the Government of Union Territories Act, 1963; Government of National Capital Territory of Delhi Act, 1991; and Jammu and Kashmir Reorganisation Act, 2019.","Aligns assembly representation and women's reservation in the relevant Union Territories with the linked constitutional and delimitation reforms."])
-    }
     rows=[]
-    for slug,name,date,summary in bills:
-        if slug=="constitution-amendment-132-2026":
-            name="Constitution (One Hundred and Seventh Amendment) Act, 2026"
+    records=snapshot("bills")
+    # Preserve the pre-legislative consultation separately.
+    draft=("child-care-protection-rehabilitation-2026","The Child (Care, Protection & Rehabilitation) Bill, 2026","2026-12-02","Preliminary draft proposing amendments to the Juvenile Justice (Care and Protection of Children) Act, 2015; published for public consultation.")
+    records.append(dict(slug=draft[0], title=draft[1], date=draft[2], summary=draft[3],
+                        status="Consultation draft", pdf="https://www.wcd.gov.in/public/images/uploaded/1796212965_cxxURWytmh.pdf"))
+    for r in records:
+        slug=r["slug"]
+        if not re.fullmatch("[a-z0-9.-]+",slug) or slug in (".",".."):
+            raise ValueError("Invalid bill path")
         key="bills/"+slug
         url="/"+key+"/"
+        if key in ROUTES: raise ValueError("Duplicate bill path")
         ROUTES[key]=url
-        body=head(name,("Enacted law · Presidential assent 12 December 2026" if slug=="constitution-amendment-132-2026" else "Government bill · Introduced "+date+" · Lok Sabha"))+notice(("Enacted as the Constitution (One Hundred and Seventh Amendment) Act, 2026; assent and Gazette publication are recorded on 12 December 2026. Confirm commencement and operative provisions from the official Gazette." if slug=="constitution-amendment-132-2026" else "Passed by both Houses; presidential assent reported on 12 December 2026. Status snapshot: 20 December 2026. Check official sources for commencement and final enacted text."))+"<section class='tldr'><h2>TL;DR — In simple terms</h2><p>"+E(summary)+"</p></section><h2>Official sources</h2><p>"+link("Parliament bill register",official)+"</p><p>"+link("Government explanation of the legislative package","https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/dec/doc_10769_20261216_15445801.pdf")+"</p><p>"+link("Parliamentary bulletin on assent","https://sansad.in/getFile/dms/fetch/42b650c0-3119-428d-b454-3eb6313cad92?source=dsp2rs")+"</p><p>Original individual bill PDF not yet archived here.</p>"
-        number,ministry,act,pdf,version,points=details[slug]
-        body=body.replace("<p>Original individual bill PDF not yet archived here.</p>","")
-        body+="<h2>Legislative record</h2><dl><dt>Bill number</dt><dd>"+E(number)+" of 2026</dd><dt>Ministry</dt><dd>"+E(ministry)+"</dd><dt>Lok Sabha passage</dt><dd>1 December 2026</dd><dt>Rajya Sabha passage</dt><dd>3 December 2026</dd><dt>Presidential assent</dt><dd>12 December 2026</dd><dt>Enacted as</dt><dd>"+E(act)+"</dd></dl><h2>Key provisions</h2><ul>"+"".join("<li>"+E(p)+"</li>" for p in points)+"</ul><p>Implementation depends on commencement notifications and the applicable delimitation process.</p><h2>Original bill document</h2><p>"+link("Read official PDF — "+version,pdf,"btn")+"</p><p>"+link("Government confirmation of assent","https://www.pib.gov.in/PressReleasePage.aspx?PRID=2348852&lang=1&reg=3")+" · "+link("Independent legislative analysis (PRS)","https://prsindia.org/billtrack/the-constitution-132nd-amendment-bill-2026")+"</p>"
-        body+=bill_full_text(pdf)
-        body+="<section class='bill-document'><h2>Original document reader</h2><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill PDF'><p>Inline PDF unavailable. "+link("Open source PDF",pdf)+"</p></object></section>"
+        name=r["title"]
+        date=r.get("statusDate",r["date"])
+        status=r["status"]
+        summary=r.get("summary") or "Government bill introduced in "+r["house"]+" on "+r["date"]+"."
+        body=head(name,"Central · "+status+" · "+date)+notice("Dates reflect available evidence. Assent alone does not establish commencement.")
+        body+="<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section>"
+        for label,field in [("Bill number","number"),("Ministry","ministry"),("Enacted as","act"),("Act number","actNumber"),("Act year","actYear")]:
+            if r.get(field): body+="<p>"+label+" · "+E(str(r[field]))+"</p>"
+        if r.get("history"):
+            body+="<h2>Legislative history</h2><ol>"
+            for event in r["history"]:
+                body+="<li>"+E(event["date"])+" · "+link(event["event"],event["source"])+"</li>"
+            body+="</ol>"+link("Parliament register",r.get("source",official))
+        docs=r.get("documents",{})
+        pdf=r.get("pdf") or docs.get("billPassedInBothHousesFile") or docs.get("billIntroducedFile")
+        for field,label in [("billIntroducedFile","Introduced text"),("billPassedInLSFile","Lok Sabha text"),("billPassedInRSFile","Rajya Sabha text"),("billPassedInBothHousesFile","Both Houses"),("billGazettedFile","Gazette"),("reportFile","Committee report")]:
+            if docs.get(field): body+="<p>"+link(label,docs[field])+"</p>"
+        if pdf and pdf.startswith(("https://sansad.in/getFile/","https://www.wcd.gov.in/")):
+            body+="<p>"+link("Official document",pdf,"btn")+"</p>"
+            if r.get("pdf"): body+=bill_full_text(pdf)
+            body+="<object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill document'></object>"
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
-        event=("Central · Enacted as Constitution (107th Amendment) Act" if slug=="constitution-amendment-132-2026" else "Central · Public consultation draft · not introduced" if slug=="child-care-protection-rehabilitation-2026" else "Central · Introduced")
-        rows.append((date,name,url,event))
+        rows.append((date,name,url,"Central · "+status))
     state_records=[
         ("Maharashtra","fire-safety","The Maharashtra Fire Prevention and Life Safety Measures (Amendment) Bill, 2026","2026-12-11","https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill99of2026MH.pdf","Introduced","Proposes changes to building height permissions, fire safety requirements, occupancy classifications and the Fire Protection Fund."),
         ("Kerala","sports-welfare","The Kerala Sportspersons’ Welfare, Sports Development and Governance Bill, 2026","2026-12-02","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill41-2026KL.pdf","Gazette publication","Concerns sportsperson welfare, sports development and governance."),
@@ -228,16 +244,16 @@ def recent_updates(proposals):
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,state+" · "+event))
     for key,p in proposals:
-        rows.append((p["created_at"][:10],re.sub(r"^\\[Public Law Proposal\\]\\s*","",p["title"],flags=re.I),href(key),"Citizen proposal"))
+        rows.append((p["changed"][:10],re.sub(r"^\\[Public Law Proposal\\]\\s*","",p["title"],flags=re.I),href(key),"Citizen proposal"))
     rows.sort(key=lambda x:x[0],reverse=True)
     def timeline(limit):
         items=[]
         for date,name,url,kind in rows[:limit]:
             items.append("<li><time datetime='"+E(date)+"'>"+E(date)+"</time><div><small>"+E(kind)+"</small>"+link(name,url)+"</div></li>")
         return "<ul>"+"".join(items)+"</ul>"
-    note="<p class='muted'>Selected Central and state bills and open citizen proposals. Dates refer to introduction, Gazette publication or proposal submission as indicated. Government coverage is incomplete.</p>"
+    note="<p class='muted'>Selected Central and state bills and open citizen proposals. Dates reflect the latest recorded event or draft update. Government coverage is incomplete.</p>"
     ROUTES["recent"]="/recent/"
-    add("recent","/recent/","Recent legislative history","Recent Central and state bills and citizen proposals.",head("Recent legislative history","Up to 40 available records, newest dated entries first.")+"<section class='section recent-updates'>"+note+timeline(40)+"<p>"+link("State bill source index","https://prsindia.org/bills/states")+" · "+link("Official Parliament register",official)+"</p></section>")
+    add("recent","/recent/","Recent legislative history","Recent Central and state bills and citizen proposals.",head("Recent legislative history","Available records, newest dated entries first.")+"<section class='section recent-updates'>"+note+timeline(len(rows))+"<p>"+link("State bill source index","https://prsindia.org/bills/states")+" · "+link("Official Parliament register",official)+"</p></section>")
     return "<section class='section recent-updates'><h2>Recent bills and public proposals</h2>"+note+timeline(5)+link("View recent history","/recent/","btn outline")+"</section>"
 
 
@@ -253,22 +269,11 @@ def build():
     tasks += [("laws/"+x["path"],x["path"]+"/README.md",REPO,"main") for x in acts]
     tasks += [("laws/"+x["path"],x["path"],REPO,"main") for x in articles]
     proposals=[]
-    for page in range(1,11):
-        rows=get(proposal_api+f"/pulls?state=open&per_page=100&page={page}",True)
-        for p in rows:
-            if p.get("base",{}).get("ref")!="main":continue
-            if not (p["title"].startswith("[Public Law Proposal]") or any(l["name"]=="public-law-proposal" for l in p.get("labels",[]))):continue
-            files=get(proposal_api+f"/pulls/{p['number']}/files?per_page=100",True)
-            f=next((x for x in files if re.fullmatch(r"proposals/india/[^/]+\.md",x["filename"]) and x["status"]!="removed"),None)
-            if not f or not p.get("head",{}).get("repo"):continue
-            key="proposals/"+str(p["number"])
-            if p["number"]==1:
-                key="proposals/2"
-                p["created_at"]="2026-12-20T08:11:47Z"
-            elif p["number"]==2: key="proposals/new-2"
-            proposals.append((key,p))
-            tasks.append((key,f["filename"],p["head"]["repo"]["full_name"],p["head"]["sha"]))
-        if len(rows)<100:break
+    for p in snapshot("proposals"):
+        if p["state"]!="open": continue
+        key="proposals/"+{1:"2",2:"new-2"}.get(p["number"],str(p["number"]))
+        proposals.append((key,p))
+        tasks.append((key,p["path"],p["repo"],p["sha"]))
     # Fail closed when core content cannot be retrieved. Optional individual
     # source omissions are never advertised as full, indexable document pages.
     texts=fetch_many(tasks)
@@ -351,8 +356,8 @@ def build():
         if key not in ('', 'laws') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
             summary="<section class='tldr' aria-label='TL;DR'><h2>TL;DR — In simple terms</h2><p>"+E(CATEGORY_SUMMARIES.get(key) or PLAIN_SUMMARIES[key])+"</p><small>AI-written explanation of the archived text. Verify the original and current legal status.</small></section>"
             body=body.replace("</h1>","</h1>"+summary,1)
-        page=re.sub(r"<title>.*?</title>","<title>"+E(label+(" | Open Law India" if label!="Open Law India" else ""))+"</title>",template,count=1)
-        page=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="'+E(desc,quote=True)+'">',page,count=1)
+        page=re.sub(r"<title>.*?</title>",lambda _: "<title>"+E(label+(" | Open Law India" if label!="Open Law India" else ""))+"</title>",template,count=1)
+        page=re.sub(r'<meta name="description" content="[^"]*">',lambda _: '<meta name="description" content="'+E(desc,quote=True)+'">',page,count=1)
         page=page.replace("</head>", '<link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>',1)
         page=page.replace("</head>", """<script async src="https://www.googletagmanager.com/gtag/js?id=G-6PSB6QYQCQ"></script>
 <script>
