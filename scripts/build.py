@@ -144,8 +144,8 @@ def recent_updates():
             commit=row["commit"]
             message=commit["message"].splitlines()[0]
             date=commit["committer"]["date"][:10]
-            items.append("<li><strong>"+E(date)+"</strong> — "+link(message,row["html_url"])+"</li>")
-        return "<section class='section recent-updates'><h2>Recent archive updates</h2><p class='muted'>Latest repository commits, not necessarily changes to law in force.</p><ul>"+"".join(items)+"</ul>"+link("View full change history",GH+"/commits/main/")+"</section>"
+            items.append("<li><time datetime=\'"+E(date)+"\'>"+E(date)+"</time><div>"+link(message,row["html_url"])+"<small>Commit "+E(row["sha"][:7])+"</small></div></li>")
+        return "<section class='section recent-updates'><h2>Recent archive updates</h2><p class='muted'>Latest changes to the archive, not necessarily changes to law in force. Last checked: "+E(STAMP)+".</p><ul>"+"".join(items)+"</ul>"+link("View full change history",GH+"/commits/main/")+"</section>"
     except Exception:
         return "<section class='section'><h2>Recent archive updates</h2><p>Update history temporarily unavailable.</p>"+link("View change history on GitHub",GH+"/commits/main/")+"</section>"
 
