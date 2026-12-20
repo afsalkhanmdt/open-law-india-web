@@ -135,6 +135,20 @@ def write_xml(name,urls,index=False):
         ET.SubElement(entry,f"{{{ns}}}loc").text=SITE+url
     ET.ElementTree(root).write(OUT/name,encoding="utf-8",xml_declaration=True)
 
+
+def recent_updates():
+    try:
+        rows=get(API+"/commits?sha=main&per_page=10",True)
+        items=[]
+        for row in rows:
+            commit=row["commit"]
+            message=commit["message"].splitlines()[0]
+            date=commit["committer"]["date"][:10]
+            items.append("<li><strong>"+E(date)+"</strong> — "+link(message,row["html_url"])+"</li>")
+        return "<section class='section recent-updates'><h2>Recent archive updates</h2><p class='muted'>Latest repository commits, not necessarily changes to law in force.</p><ul>"+"".join(items)+"</ul>"+link("View full change history",GH+"/commits/main/")+"</section>"
+    except Exception:
+        return "<section class='section'><h2>Recent archive updates</h2><p>Update history temporarily unavailable.</p>"+link("View change history on GitHub",GH+"/commits/main/")+"</section>"
+
 def build():
     dirs={path:contents(path) for path,_ in CATS}
     acts=[x for x in dirs["central/acts"] if x["type"]=="dir"]
@@ -204,7 +218,7 @@ def build():
     add("contribute","/contribute/","Contribute","Learn how to submit a citizen legislative proposal.",head("Contribute")+link("Fork the law repository",GH+"/fork","btn")+markdown(texts["guide"]))
     add("about","/about/","About Open Law India","Independent public initiative for legal transparency and citizen proposals.",head("About Open Law India","Independent and open.")+"<p>The archive originates from "+link("lexifina/india-law","https://github.com/lexifina/india-law")+". This is not a government website or a source of legal advice.</p>"+notice()+link("Archive methodology and limitations",GH+"/blob/main/README.md"))
     home="<section class='hero'>"+head("Law belongs to the people.","Explore India's legal archive and review citizen proposals for new laws.")+"<div class='actions'>"+link("Browse laws","/laws/","btn")+link("Explore proposals","/proposals/","btn outline")+"</div></section>"+notice()+"<section class='section'><h2>Open proposals</h2>"+(listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+"</section><section class='section'><h2>Explore the archive</h2>"+cards([(name,href("laws/"+path)) for path,name in CATS])+"</section>"
-    add("","/","Open Law India","Browse Indian laws and contribute to public legislative proposals.",home)
+    add("","/","Open Law India","Browse Indian laws and contribute to public legislative proposals.",home+recent_updates())
     # The on-demand reader covers deeper archive paths without declaring every
     # one of the millions of archived documents an indexed page.
     add("@reader","/reader/","Archive reader","Browse documents not pre-rendered in the sitemap.",head("Archive reader","Loading document from the public repository."),index=False)
