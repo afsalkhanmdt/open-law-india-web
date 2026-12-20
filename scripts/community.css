@@ -27,3 +27,16 @@
 #participation a{display:inline-block;padding:5px 0}
 #changes p{border-left:3px solid var(--green);padding:10px 16px;background:var(--white)}
 .card small,.item small{color:var(--muted);margin-left:8px}
+.paper .reference,.paper a.permalink{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.paper .permalink{font:500 .85em system-ui;color:var(--green);padding:6px}
+.paper :target{background:var(--accent-soft);scroll-margin-top:24px}
+.contents,.receipt,.related:not(:empty),#idea-details details{margin:16px 0;padding:16px 20px;border:1px solid var(--line);background:var(--paper);border-radius:10px}
+.contents nav,.related a,.receipt code{display:block;margin:8px 0;overflow-wrap:anywhere}
+.contents nav a,.card>a{display:block;padding:5px 0}
+summary{cursor:pointer;font-weight:600}
+.table-scroll{overflow:auto}
+.paper table{border-collapse:collapse;width:100%;margin:18px 0}
+.paper th,.paper td{padding:10px;text-align:left;border:1px solid var(--line)}
+.paper th{background:var(--accent-soft)}
+#track-result{padding:12px 0}
+.receipt{display:block}.paper .permalink{white-space:nowrap}.paper a.reference{overflow-wrap:anywhere}

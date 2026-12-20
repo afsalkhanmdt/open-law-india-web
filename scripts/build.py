@@ -94,30 +94,83 @@ def notice(text=NOTICE):
     return "<div class='notice'>"+E(text)+"</div>"
 
 def markdown(text):
-    # Render escaped source text only. No executable HTML or untrusted links.
-    parts=[]; paragraph=[]; items=[]; fence=False; code=[]
+    """Render the archive subset without accepting source HTML or active URLs."""
+    notes={}
+    anchors=set()
+    toc=[]
+    slug=lambda t:re.sub('[^a-z0-9]+','-',t.lower()).strip('-')[:85] or 'section'
+    token=re.compile(r"\[([^\]\n]{1,400})\]\(([^\s()]+(?:\([^()\s]*\)[^\s()]*)*)\)|\[\^([\w-]+)\]|\*\*([^*]+)\*\*|__([^_]+)__|\x60([^\x60]+)\x60|\*([^*]+)\*|(?<!\w)_([^_]+)_(?!\w)")
+    def inline(t):
+        out=[]; pos=0
+        for m in token.finditer(t):
+            out.append(E(t[pos:m.start()])); pos=m.end()
+            if m[1]:
+                dest=html.unescape(m[2])
+                try:
+                    u=up.urlsplit(dest)
+                    safe=(u.scheme in ('http','https') and u.hostname and not u.username and not u.password) or (dest.startswith(('/','#')) and not dest.startswith('//'))
+                    safe=safe and not re.search(r'[\\\s\x00-\x1f]',dest)
+                except ValueError:safe=False
+                if dest.startswith('#'):dest='#doc-'+slug(dest[1:])
+                out.append(link(m[1],dest,'reference') if safe else E(m[1]))
+            elif m[3]:
+                out.append('<sup>'+link('['+m[3]+']','#note-'+m[3])+'</sup>')
+            else:
+                tag='strong' if m[4] or m[5] else 'code' if m[6] else 'em'
+                out.append('<'+tag+'>'+E(next(x for x in m.groups()[3:] if x))+'</'+tag+'>')
+        return ''.join(out)+E(t[pos:])
+    lines=text.expandtabs(4).splitlines()
+    result=[]; para=[]; stack=[]
     def flush():
-        if paragraph: parts.append("<p>"+E(" ".join(paragraph))+"</p>"); paragraph.clear()
-        if items: parts.append("<ul>"+"".join("<li>"+E(x)+"</li>" for x in items)+"</ul>");items.clear()
-    for line in text.splitlines():
-        if line.startswith("\x60\x60\x60"):
-            flush()
-            if fence: parts.append("<pre>"+E("\n".join(code))+"</pre>");code.clear()
-            fence=not fence;continue
-        if fence:code.append(line);continue
-        if not line.strip(): flush();continue
-        m=re.match(r"^(#{1,6})\s+(.*)$",line)
-        if m:
-            flush();n=min(4,len(m.group(1))+1);parts.append(f"<h{n}>"+E(m.group(2))+f"</h{n}>");continue
-        m=re.match(r"^\s*[-*]\s+(.*)$",line)
-        if m:
-            if paragraph:flush()
-            items.append(m.group(1));continue
-        if items:flush()
-        paragraph.append(line)
+        if para:result.append('<p>'+inline(' '.join(para))+'</p>');para.clear()
+        while stack:result.append('</li></'+stack.pop()[1]+'>')
+    def cells(row):return [s.strip() for s in row.strip().strip('|').split('|')]
+    i=0
+    while i<len(lines):
+        line=lines[i];i+=1
+        if not line.strip():flush();continue
+        if line.startswith(('~~~','\x60\x60\x60')):
+            flush();start=i
+            while i<len(lines) and not lines[i].startswith(line[:3]):i+=1
+            result.append('<pre><code>'+E('\n'.join(lines[start:i]))+'</code></pre>');i+=1;continue
+        note=re.match(r'^\[\^([\w-]+)\]:\s*(.+)',line)
+        if note:
+            flush();notes[note[1]]=note[2];continue
+        h=re.match(r'^(#{1,6})\s+(.+)',line)
+        if h:
+            flush();label=h[2].strip();level=min(len(h[1])+1,6)
+            base='doc-'+slug(label);anchor=base;n=1
+            while anchor in anchors:n+=1;anchor=base+'-'+str(n)
+            anchors.add(anchor)
+            if len(toc)<60:toc.append(link(label,'#'+anchor))
+            result.append(f'<h{level} id="{anchor}">'+inline(label)+' <a class="permalink" aria-label="Link to '+E(label)+'" href="#'+anchor+'">#</a></h'+str(level)+'>')
+            continue
+        if '|' in line and i<len(lines) and '|' in lines[i] and cells(lines[i]) and all(re.fullmatch(r':?-{3,}:?',v) for v in cells(lines[i])):
+            flush();i+=1
+            result.append('<div class="table-scroll"><table><thead><tr>'+''.join('<th scope="col">'+inline(v)+'</th>' for v in cells(line))+'</tr></thead><tbody>')
+            while i<len(lines) and '|' in lines[i] and lines[i].strip():
+                result.append('<tr>'+''.join('<td>'+inline(v)+'</td>' for v in cells(lines[i]))+'</tr>');i+=1
+            result.append('</tbody></table></div>');continue
+        item=re.match(r'^( *)([-+*]|\d+[.)])\s+(.+)',line)
+        if item:
+            if para:flush()
+            depth=len(item[1]);kind='ol' if item[2][0].isdigit() else 'ul'
+            while stack and (stack[-1][0]>depth or (stack[-1][0]==depth and stack[-1][1]!=kind)):
+                result.append('</li></'+stack.pop()[1]+'>')
+            if not stack or stack[-1][0]<depth:
+                start=' start="'+item[2][:-1]+'"' if kind=='ol' else ''
+                result.append('<'+kind+start+'><li>');stack.append((depth,kind))
+            else:result.append('</li><li>')
+            result.append(inline(item[3]));continue
+        if stack and line.startswith(' '):result.append(' '+inline(line.strip()));continue
+        if stack:flush()
+        para.append(line.strip())
     flush()
-    if code:parts.append("<pre>"+E("\n".join(code))+"</pre>")
-    return "<article class='paper'>"+"".join(parts)+"</article>"
+    if notes:
+        result.append('<h2>Footnotes</h2>')
+        for name,value in notes.items():result.append('<p id="note-'+E(name)+'">['+E(name)+'] '+inline(value)+'</p>')
+    if len(toc)>1:result.insert(0,'<details class="contents"><summary>On this page</summary><nav aria-label="Document sections">'+''.join(toc)+'</nav></details>')
+    return "<article class='paper'>"+''.join(result)+"</article>"
 
 def reading_order(key,body):
     # Render a source extract at build time so the preview never jumps on load.
@@ -345,7 +398,57 @@ def recent_updates(proposals):
     return "<section class='section recent-updates'><h2>Recent bills and public proposals</h2>"+note+timeline(5)+link("View recent history","/recent/","btn outline")+"</section>"
 
 
+def add_community_pages():
+    add("track","/track/","Track a submission","Check the status of a private receipt.",
+        head("Track a submission","Paste the receipt saved when you submitted an idea or comment.")+"""
+        <form id="track-form" class="find" method="post" autocomplete="off"><input id="receipt" aria-label="Private receipt" autocomplete="off" type="password" required maxlength="90"><button class="btn" disabled>Check status</button></form>
+        <p id="track-result" role="status"></p><p>Keep your code private. Anyone with it can check the status. We cannot recover a lost code without an account.</p>""",index=False)
+    add("issues","/issues/","Public issues","Explore existing laws and describe a public problem in India.",
+        head("Public issues","Start with a problem, even if you have no draft or proposed solution.")+"""
+        <section class="tldr"><h2>Is there already a remedy?</h2><p>Check related law and official services first. Archive results are starting points. A missing match does not establish a gap in the law.</p></section>
+        <div class="grid"><div class="card"><h3>A business refused my refund</h3><a href="/search/?q=consumer+protection">Find consumer protection laws</a><a href="https://consumerhelpline.gov.in/">National Consumer Helpline</a></div>
+        <div class="card"><h3>A public service is delayed</h3><a href="/proposals/public-services-delivery/">Review the citizen draft</a><a href="https://pgportal.gov.in/">Public grievance portal</a></div>
+        <div class="card"><h3>Who should protect software users?</h3><a href="/proposals/software-security-user-protection/">Explore the draft and comments</a><a href="https://www.cert-in.org.in/">CERT-In</a></div>
+        <div class="card"><h3>What does Article 21 protect?</h3><a href="/laws/constitution/art-021/">Read Article 21</a><a href="https://www.indiacode.nic.in/">Check India Code</a></div></div>
+        <h2>Find related laws and proposals</h2>"""+SEARCH+"""
+        <section class="community" data-topic="ideas"><h2>Describe a public issue</h2>
+        <form id="idea" data-issue="true"><label>Issue title<input name="title" required minlength="8" maxlength="86"></label><label>Who is affected, where and how?<textarea name="problem" required minlength="30" maxlength="750"></textarea></label>
+        <label>Existing remedies, evidence or gaps you have noticed (optional)<textarea name="change" maxlength="680"></textarea></label>
+        <p>Do not include names or contact details. This is a public discussion, not a government complaint. An AI tool may suggest a draft clause. It may be wrong.</p>
+        <label><input id="idea-consent" type="checkbox" required> I agree to screening and public display of this issue and a suggested response.</label>
+        <div class="actions"><button type="submit" id="idea-submit" class="btn" disabled>Submit issue</button><button type="button" id="download-copy" class="share">Download a copy</button></div><p id="draft-status" role="status"></p></form></section>""")
+    add("analytics-preferences","/analytics-preferences/","Analytics preferences","Control analytics on this browser.",
+        head("Analytics preferences","For site maintainers, testers and readers.")+"""<p id="measurement-status" role="status"></p><button type="button" class="btn" id="toggle-measurement">Change analytics preference</button><p>This setting applies to this browser only and takes effect on the next page. Automated test browsers that identify themselves are excluded. Existing data stays unchanged.</p>""",index=False)
+
+def citizen_snapshots():
+    if not os.environ.get("GITHUB_ACTIONS"):return []
+    try:
+        response=get("https://openlawindia-community.afsalkhanmdt.workers.dev/qualified",True)
+        return response["drafts"]
+    except Exception as error:
+        print("::warning::Community snapshots unavailable",type(error).__name__)
+        return []
+
+def add_snapshots():
+    rows=[]
+    for record in citizen_snapshots():
+        ident=int(record["id"])
+        key=f"proposals/community-{ident}"
+        name=record["body"].splitlines()[0][:100]
+        body=head(name,"Citizen working draft · Open for amendments")+notice("Community proposal without official status. Automated screening does not verify accuracy, legal validity or public support.")
+        body+="<section class='tldr'><h2>Proposed clause · AI-assisted</h2><p>"+E(record["draft"])+"</p></section>"
+        body+="<article class='paper'><h2>Original submission</h2><p>"+E(record["body"])+"</p><h2>Version history</h2><p>Alternative wording is shown separately. No amendment is automatically adopted.</p>"
+        for v in record["versions"]:
+            num=int(v["id"])
+            day=dt.datetime.fromtimestamp(v["created"],dt.timezone.utc).date().isoformat()
+            body+=f'<h3 id="revision-{num}">Suggested revision #{num} · {day}</h3><p>'+E(v["body"])+'</p>'
+        body+="</article>"+link("Compare proposed amendments",f"/ideas/?id={ident}#discussion")+discussion(f"idea/{ident}")
+        add(key,"/"+key+"/",name,"Public working draft and proposed amendments. "+name,body,"proposals")
+        rows.append((name,href(key)))
+    return rows
+
 def build():
+    add_community_pages()
     dirs={path:contents(path) for path,_ in CATS}
     acts=[x for x in dirs["central/acts"] if x["type"]=="dir"]
     articles=[x for x in dirs["constitution"] if x["type"]=="file" and re.fullmatch(r"art-[\w-]+\.md",x["name"])]
@@ -413,16 +516,20 @@ def build():
         body+="<p>"+link("Review changes",p["html_url"]+"/files")+" · "+link("Join discussion on GitHub",p["html_url"])+"</p>"
         body+=discussion(key)
         add(key,href(key),name,"Citizen draft for public discussion, not enacted law: "+name,body,"proposals")
+    promoted=add_snapshots()
     props=head("Citizen proposals","Review proposed laws and suggest amendments.")+notice("These drafts are not enacted law. Open proposals as of "+STAMP+".")
     props+=link("Propose a change","/contribute/","btn")+" "+link("Browse citizen drafts","/contribute/#ideas","btn outline")+"<div id='participation'></div>"+ (cards(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+ "<p>"+link("Check live proposals on GitHub",proposal_gh+"/pulls")+"</p>"
+    if promoted:props+='<h2>Community working drafts</h2>'+cards(promoted)
+    props+='<details><summary>How community drafts are selected</summary><p>Working drafts must have a screened clause, an official-domain reference, at least 24 hours for review, two published responses and a proposed amendment of at least 60 characters. Open reports on the draft pause selection. We check the source address only. Publication does not confirm the evidence, independent authorship, legal validity or public support.</p></details>'
+    props+='<p>'+link("Start with a public issue","/issues/")+" · "+link("Track a submission","/track/")+'</p>'
     add("proposals","/proposals/","Citizen proposals","Public legislative proposals for India, open for review.",props,"proposals")
     add("ideas","/ideas/","Citizen draft","Read a citizen idea and discuss its draft clause.",head("Citizen draft","Independent citizen suggestion · No official legislative status.")+'<div id="idea-details"></div>'+discussion("idea"),index=False)
-    add("contribute","/contribute/","Contribute","Learn how to submit a citizen legislative proposal.",head("Propose a change","Describe one problem and how you would solve it. After automated screening, your idea and an AI-generated draft clause will open for discussion. This does not introduce a bill in Parliament.")+"""<section class="community" data-topic="ideas"><h2>Submit an idea</h2><form id="idea"><label>Proposal title<input required maxlength="100" minlength="8" name="title"></label><label>Who is affected and what goes wrong?<textarea required minlength="30" maxlength="800" name="problem"></textarea></label><label>What should change and what safeguards would help?<textarea required minlength="30" maxlength="800" name="change"></textarea></label><p>Leave out personal details and accusations. Read the <a href="/privacy/">participation rules</a> before posting.</p><label><input type="checkbox" id="idea-consent" required> I agree to automated screening and public display of my proposal.</label><div class="actions"><button type="submit" id="idea-submit" class="btn" disabled>Submit proposal</button><button type="button" id="download-copy" class="share">Download a copy</button></div><noscript>Enable JavaScript to submit your proposal or download a copy.</noscript><p id="draft-status" role="status"></p></form></section><details><summary>Optional GitHub contribution guide</summary><p>For contributors who prefer to submit a formal draft through GitHub.</p>"""+link("Fork the citizen proposals repository",proposal_gh+"/fork","btn")+markdown(texts["guide"])+"</details>")
+    add("contribute","/contribute/","Contribute","Learn how to submit a citizen legislative proposal.",head("Propose a change","Describe one problem and how you would solve it. If your submission passes screening, it will open for discussion with an AI-assisted draft clause. Save your private receipt to check its status. This does not introduce a bill in Parliament.")+"""<section class="community" data-topic="ideas"><h2>Submit an idea</h2><form id="idea"><label>Proposal title<input required maxlength="100" minlength="8" name="title"></label><label>Who is affected and what goes wrong?<textarea required minlength="30" maxlength="800" name="problem"></textarea></label><label>What should change and what safeguards would help?<textarea required minlength="30" maxlength="800" name="change"></textarea></label><p>Include an official reference if possible. Consider who would enforce the change, the costs, rights and safeguards. Screened drafts with evidence and discussion may become searchable working drafts. Leave out personal details and accusations. Read the <a href="/privacy/">participation rules</a> before posting.</p><label><input type="checkbox" id="idea-consent" required> I agree to automated screening and public display of my proposal.</label><div class="actions"><button type="submit" id="idea-submit" class="btn" disabled>Submit proposal</button><button type="button" id="download-copy" class="share">Download a copy</button></div><noscript>Enable JavaScript to submit your proposal or download a copy.</noscript><p id="draft-status" role="status"></p></form></section><details><summary>Optional GitHub contribution guide</summary><p>For contributors who prefer to submit a formal draft through GitHub.</p>"""+link("Fork the citizen proposals repository",proposal_gh+"/fork","btn")+markdown(texts["guide"])+"</details>")
     add("about","/about/","About Open Law India","Independent public initiative for legal transparency and citizen proposals.",head("About Open Law India","An independent, non-partisan citizen initiative.")+"<h2>How the archive works</h2><p>We collect legislative records and link to the available evidence. Check the dated entries and original documents before relying on a summary. Citizen drafts express their authors’ views. Anyone can flag a missing source or suggest a correction on <a href='https://github.com/afsalkhanmdt/open-law-india-web/issues'>the project issue tracker</a>.</p><p>The archive originates from "+link("lexifina/india-law","https://github.com/lexifina/india-law")+". This is not a government website or a source of legal advice.</p>"+notice()+link("Archive methodology and limitations",GH+"/blob/main/README.md"))
-    home="<section class='hero'><strong class='kicker'>Independent · Non-partisan · Citizen-led</strong>"+head("Law belongs to the people.","Find out what changed in Indian law, read the source and propose a change of your own.")+SEARCH+"<div class='actions'>"+link("Propose a change","/contribute/","btn")+" "+link("Browse laws","/laws/","btn outline")+link("Explore proposals","/proposals/","btn outline")+"</div></section>"+notice()+"<section class='section'><h2>Open proposals</h2>"+(listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+"</section><section class='section'><h2>Explore the archive</h2>"+cards([(name,href("laws/"+path)) for path,name in CATS])+"</section>"
+    home="<section class='hero'><strong class='kicker'>Independent · Non-partisan · Citizen-led</strong>"+head("Law belongs to the people.","Find out what changed in Indian law, read the source and propose a change of your own.")+SEARCH+"<div class='actions'>"+link("Propose a change","/contribute/","btn")+" "+link("Explore public issues","/issues/","btn outline")+link("Browse laws","/laws/","btn outline")+link("Explore proposals","/proposals/","btn outline")+"</div></section>"+notice()+"<section class='section'><h2>Open proposals</h2>"+(listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+"</section><section class='section'><h2>Explore the archive</h2>"+cards([(name,href("laws/"+path)) for path,name in CATS])+"</section>"
     add("","/","Open Law India","Browse Indian laws and contribute to public legislative proposals.",home.replace("</section>","</section>"+recent_updates(proposals),1))
     add("search","/search/","Search the archive","Search published pages by title, summary or jurisdiction.",head("Search the archive","Includes published pages and summaries. Individual files in the on-demand reader are outside this index.")+SEARCH+"""<div class="find"><select id="kind" aria-label="Document type"><option value="">All types</option><option>Law</option><option>Bill</option><option>Proposal</option></select><select aria-label="Jurisdiction" id="region"><option value="">All jurisdictions</option></select></div><p id="total" role="status">Loading index…</p><ol id="matches"></ol><button id="more" class="btn" hidden>More results</button><noscript>Enable JavaScript for search or browse the archive from the menu.</noscript>""")
-    add("privacy","/privacy/","Privacy and participation","How we handle drafts, analytics and comments.",head("Privacy and participation")+"""<h2>Reading and drafting</h2><p>GitHub Pages hosts this site. Google Analytics measures page visits and interactions. Your browser may send the page address, device details and network information to these providers. Keep sensitive details out of searches. Theme preferences and followed discussion IDs may be stored on this device. Following works in this browser.</p><p>Draft downloads and text comparisons run in your browser. GitHub contributions are public and subject to GitHub’s terms.</p><h2>Community rules</h2><p>Discuss the policy, cite evidence and respect other contributors. Avoid personal information, threats, advertising and allegations about individuals. When posting is enabled, Cloudflare processes submitted text for automated screening and draft generation and stores entries in D1. Draft clauses may contain errors. Reported posts are flagged for review. A short-lived code derived from the network address limits repeated posting. Published text is public. Held entries are visible to project administrators. Automated checks may hold an entry for review or miss a problem. Report concerns with the page URL and entry number via <a href="https://github.com/afsalkhanmdt/open-law-india-web/issues">the issue tracker</a>. Do not repeat sensitive information there.</p>""")
+    add("privacy","/privacy/","Privacy and participation","How we handle drafts, analytics and comments.",head("Privacy and participation")+"""<h2>Reading and drafting</h2><p><a href="/analytics-preferences/">Manage analytics on this browser</a>. Receipt checks and preference pages run without Google Analytics. Receipt codes are private. Save yours when you submit.</p><p>GitHub Pages hosts this site. Google Analytics measures page visits and interactions. Your browser may send the page address, device details and network information to these providers. Keep sensitive details out of searches. Theme preferences and followed discussion IDs may be stored on this device. Following works in this browser.</p><p>Draft downloads and text comparisons run in your browser. GitHub contributions are public and subject to GitHub’s terms.</p><h2>Community rules</h2><p>Discuss the policy, cite evidence and respect other contributors. Avoid personal information, threats, advertising and allegations about individuals. When posting is enabled, Cloudflare processes submitted text for automated screening and draft generation and stores entries in D1. Draft clauses may contain errors. Reported posts are flagged for review. A short-lived code derived from the network address limits repeated posting. Published text is public. Held entries are visible to project administrators. Automated checks may hold an entry for review or miss a problem. Report concerns with the page URL and entry number via <a href="https://github.com/afsalkhanmdt/open-law-india-web/issues">the issue tracker</a>. Do not repeat sensitive information there.</p>""")
     today=dt.datetime.now(dt.timezone(dt.timedelta(hours=5,minutes=30))).date()
     start=today-dt.timedelta(days=6)
     digest=[(d,n,u,k) for d,n,u,k in EVENTS if len(d)==10 and str(start)<=d<=str(today)]
@@ -455,7 +562,7 @@ def build():
     template=template.replace('href="#/"','href="/"')
     css+=(ROOT/"scripts/community.css").read_text()
     template=template.replace('class="header-tools">','class="header-tools"><a href="/search/">Search</a>').replace('<div><a href="https://github.com/afsalkhanmdt/open-law-india">','<div><a href="/privacy/">Privacy</a><a href="/tools/">Feeds and data</a><a href="https://github.com/afsalkhanmdt/open-law-india">')
-    nav=link("Overview","/","side-link")+link("Search","/search/","side-link")+link("Follow and compare","/tools/","side-link")+link("Recent history","/recent/","side-link")+'<p class="side-label">Legal archive</p>'+link("All laws","/laws/","side-link")+''.join(link(name,href("laws/"+path),"side-link") for path,name in CATS)+'<p class="side-label">Public proposals</p>'+link("Open proposals","/proposals/","side-link")+link("How to contribute","/contribute/","side-link")+link("About","/about/","side-link")
+    nav=link("Overview","/","side-link")+link("Search","/search/","side-link")+link("Follow and compare","/tools/","side-link")+link("Recent history","/recent/","side-link")+'<p class="side-label">Legal archive</p>'+link("All laws","/laws/","side-link")+''.join(link(name,href("laws/"+path),"side-link") for path,name in CATS)+'<p class="side-label">Public proposals</p>'+link("Public issues","/issues/","side-link")+link("Open proposals","/proposals/","side-link")+link("Track a submission","/track/","side-link")+link("How to contribute","/contribute/","side-link")+link("About","/about/","side-link")
     template=template.replace('aria-label="Law and proposal navigation"></nav>','aria-label="Law and proposal navigation">'+nav+'</nav>')
     if OUT.exists():shutil.rmtree(OUT)
     (OUT/"assets").mkdir(parents=True)
@@ -481,7 +588,7 @@ def build():
         kind={"laws":"Law","proposals":"Proposal","bills":"Bill"}[key.split("/")[0]]
         catalog.append(dict(title=label,url=url,type=kind,summary=PLAIN_SUMMARIES.get(key,CATEGORY_SUMMARIES.get(key,desc)),date=date,event=event,region=event.split(" · ")[0] if kind=="Bill" else ""))
     (OUT/"catalog.json").write_text(json.dumps(catalog,ensure_ascii=False))
-    (OUT/"assets/community.js").write_text("const proposalTopics="+json.dumps({href(k):k for k,_ in proposals})+";\n"+(ROOT/"scripts/compare.js").read_text()+";\n"+(ROOT/"scripts/community.js").read_text())
+    (OUT/"assets/community.js").write_text("const proposalTopics="+json.dumps({href(k):k for k,_ in proposals})+";\n"+(ROOT/"scripts/compare.js").read_text()+";\n"+(ROOT/"scripts/community.js").read_text()+";\n"+(ROOT/"scripts/participation.js").read_text())
     template=template.replace("</body>",'<script src="/assets/community.js"></script></body>')
     reverse={v:k for k,v in ROUTES.items() if k!="@reader"}
     (OUT/"assets/routes.js").write_text("const SEO_ROUTES="+json.dumps(ROUTES,ensure_ascii=True)+";const SEO_REVERSE="+json.dumps(reverse,ensure_ascii=True)+";",encoding="utf-8")
@@ -499,12 +606,21 @@ def build():
         page=re.sub(r"<title>.*?</title>",lambda _: "<title>"+E(label+(" | Open Law India" if label!="Open Law India" else ""))+"</title>",template,count=1)
         page=re.sub(r'<meta name="description" content="[^"]*">',lambda _: '<meta name="description" content="'+E(desc,quote=True)+'">',page,count=1)
         page=page.replace("</head>", '<link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>',1)
-        page=page.replace("</head>", """<script async src="https://www.googletagmanager.com/gtag/js?id=G-6PSB6QYQCQ"></script>
-<script>
-window.dataLayer=window.dataLayer||[];
-function gtag(){dataLayer.push(arguments);}
-gtag('js',new Date());
-gtag('config','G-6PSB6QYQCQ',{'allow_google_signals':false,'allow_ad_personalization_signals':false});
+        if key not in ("track","analytics-preferences"):
+            page=page.replace("</head>", """<script>
+(function(){
+  const test=new URLSearchParams(location.search).get('internal')==='1'
+  if(test||navigator.webdriver||/Lighthouse|PageSpeed|HeadlessChrome/i.test(navigator.userAgent))return
+  try{if(localStorage.getItem('oli-exclude')==='1')return}catch{}
+  window.dataLayer=window.dataLayer||[]
+  window.gtag=function(){window.dataLayer.push(arguments)}
+  window.gtag('js',new Date())
+  window.gtag('config','G-6PSB6QYQCQ',{page_location:location.origin+location.pathname,page_referrer:document.referrer.split(/[?#]/)[0],allow_google_signals:false,allow_ad_personalization_signals:false})
+  const tag=document.createElement('script')
+  tag.async=true
+  tag.src='https://www.googletagmanager.com/gtag/js?id=G-6PSB6QYQCQ'
+  document.head.append(tag)
+})()
 </script></head>""",1)
         page=page.replace("</head>",('<link rel="canonical" href="'+E(SITE+url,quote=True)+'">' if index else '<meta name="robots" content="noindex,follow">')+"</head>",1)
         if index:

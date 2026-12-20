@@ -39,7 +39,7 @@
   if(form)$("#download-copy").onclick=e=>{
     e.preventDefault()
     const f=new FormData(form),a=document.createElement('a')
-    const draft=['# '+f.get('title'),'## Problem',f.get('problem'),'## Proposed change',f.get('change')].join('\n\n')
+    const draft=['# '+f.get('title'),'## Problem',f.get('problem'),form.dataset.issue?'## Remedies or evidence':'## Proposed change',f.get('change')].join('\n\n')
     a.href=URL.createObjectURL(new Blob([draft],{type:'text/plain'}))
     a.download='citizen-proposal.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
     $('#draft-status').textContent='Download requested. Nothing has been submitted.'
@@ -64,6 +64,7 @@
         }
         pos+=25;more.hidden=pos>=rows.length
       }
+      let noResultTimer
       function render(){
         const q=norm(input.value),words=q.split(' ')
         const exactArticle=/^article \d+[a-z]*$/.test(q)
@@ -74,6 +75,8 @@
         }
         rows.sort((a,b)=>score(b)-score(a)||b.date.localeCompare(a.date))
         list.replaceChildren();pos=0;next()
+        clearTimeout(noResultTimer)
+        if(!rows.length&&q)noResultTimer=setTimeout(()=>window.gtag?.('event','search_no_results',{document_type:kind.value||'all'}),900)
         $('#total').textContent=rows.length?rows.length+(rows.length===1?' result':' results'):'No matches. Try fewer words or clear a filter.'
       }
       more.onclick=next;input.oninput=kind.onchange=region.onchange=render
@@ -109,15 +112,17 @@
       const count=t=>topics.find(x=>x.topic===t)||{total:0,recent:0,latest:0}
       const links=[...document.querySelectorAll('main a')].filter(a=>proposalTopics[a.pathname])
       const ordered=Object.entries(proposalTopics).sort((a,b)=>count(b[1]).recent-count(a[1]).recent)
-      const active=ordered.filter(([,t])=>count(t).recent)
+      const active=ordered.filter(([,t])=>count(t).recent>=3)
       for(const a of links){
         const n=count(proposalTopics[a.pathname]).total
-        if(a.matches('.card,.item'))a.append(el('small',' · '+n+' comment'+(n===1?'':'s')))
+        if(a.matches('.card,.item'))a.append(el('small',n?' · '+n+' comment'+(n===1?'':'s'):' · Start the discussion'))
       }
       if(listing){
         const plural=(n,label)=>n+' '+label+(n===1?'':'s')
         const comments=topics.filter(x=>x.topic!=='ideas').reduce((n,x)=>n+x.total,0)
-        listing.append(el('strong',plural(count('ideas').total,'citizen idea')+' · '+plural(comments,'public comment')))
+        if(count('ideas').total)listing.append(el('strong',plural(count('ideas').total,'citizen idea')+' · '+plural(comments,'public comment')))
+        if(!active.length)listing.append(el('p','Explore the published drafts below. Choose a clause and suggest a change, or describe an issue of your own.'))
+        listing.append(el('small','Comments show contributions, not a count of individual supporters or a representative vote.'))
         if(count('ideas').total){
           const {posts}=await api(path('ideas'))
           listing.append(el('h2','New citizen drafts'))
@@ -163,6 +168,7 @@
     article.append(permanent)
     if(p.parent)article.append(' · ',link('Reply to #'+p.parent,'#comment-'+p.parent))
     if(p.stance)article.append(' · ',el('strong',p.stance))
+    if(topic==='proposals/2'&&p.id===1)article.append(el('small',' · Project discussion starter · AI-assisted'))
     if(idea){
       article.append(el('h4',p.body.split('\n')[0]),link('Read draft and discuss →','/ideas/?id='+p.id))
     }else{
@@ -200,7 +206,7 @@
     if(!before){
       latest=data.posts[0]?.id||0
       feed.replaceChildren(el('h3',idea?'Recent citizen ideas':'Recent comments'))
-      if(!data.posts.length)feed.append(el('p','No published entries yet.'))
+      if(!data.posts.length)feed.append(el('p',idea?'Be the first to describe an issue affecting your community.':'What would you change in this draft? Start the discussion.'))
     }
     for(const post of data.posts)if(!feed.querySelector('#comment-'+post.id))feed.append(entry(post))
     if(data.more)feed.append(btn('Older entries',async e=>{
@@ -229,6 +235,11 @@
       const clause=el('p',p.draft||'No generated clause available.')
       clause.dataset.clause='1'
       detail.append(el('h2','Original suggestion'),el('p',sections.join('\n\n')||p.body),el('h2','Draft clause · Version 1'),clause,el('small','AI-assisted draft for discussion. Verify the wording and legal implications.'),el('h2','History'),el('p',date(p)+' · Submitted, screened and opened for discussion. Proposed amendments appear below.'))
+      const checks=el('details','')
+      checks.append(el('summary','Review the draft before relying on it'))
+      for(const question of ['Which existing remedy or law applies, and where is the evidence of a gap?','Which level of government has authority? Would this conflict with existing laws or constitutional rights?','Who would implement and fund the change? How should misuse be prevented?'])checks.append(el('p',question))
+      checks.append(link('Search the archive','/search/'),' · ',link('Check official law on India Code','https://www.indiacode.nic.in/'))
+      detail.append(checks)
     }
     await page()
     status.textContent=enabled?'':'Posting is paused.'
@@ -245,6 +256,7 @@
     if(following[topic])delete following[topic]
     else following[topic]={title:$('main h1').textContent,url:location.pathname+location.search,latest}
     save()
+    if(following[topic]&&follow.textContent.startsWith('Unfollow'))window.gtag?.('event','proposal_followed',{content_id:location.pathname})
   })
   function save(){
     try{
@@ -278,10 +290,21 @@
       form.append(replyLabel,stance,label,agree,el('p','Use 25–1,800 characters. Discuss the policy and cite reliable sources.'),submit)
       box.insertBefore(form,status)
     }
+    const isIssue=idea?.dataset.issue==='true'
+    const start=e=>{
+      if(!e.target.matches('textarea,input[type=text],input[name=title]'))return
+      window.gtag?.('event',idea?'idea_started':'comment_started',{content_id:location.pathname})
+      form.removeEventListener('input',start)
+    }
+    form.addEventListener('input',start)
     form.onsubmit=async e=>{
       e.preventDefault()
       if(submit.disabled)return
       const data=new FormData(form),fields=(idea?['title','problem','change']:['comment']).map(k=>data.get(k).trim())
+      if(isIssue){
+        fields[0]='Public issue — '+fields[0]
+        fields[2]='Remedies or evidence reported by the contributor — '+(fields[2]||'No proposed solution. Explore existing remedies first.')
+      }
       if(fields.some((v,i)=>v.length<(idea?(i?30:8):25))){status.textContent='Please add more detail to each field.';return}
       if(idea)$('#draft-status').textContent=''
       submit.disabled=true
@@ -291,6 +314,17 @@
         const published=result.state==='published'
         status.textContent=published?'Published. ':'Received for private review.'
         if(published&&idea)status.append(link('View your draft and track discussion','/ideas/?id='+result.id))
+        if(result.receipt){
+          const code=el('code',result.receipt)
+          const receiptBox=el('span','Save this private receipt to check your status later. ')
+          receiptBox.className='receipt'
+          receiptBox.append(code,btn('Copy receipt',async e=>{
+            const button=e.currentTarget
+            try{await navigator.clipboard.writeText(result.receipt);button.textContent='Receipt copied'}catch{button.textContent='Select and copy the code above'}
+          }),' · ',link('Track a submission','/track/'))
+          status.append(receiptBox)
+        }
+        if(published)window.gtag?.('event',idea?'idea_published':'comment_published',{content_id:location.pathname})
         form.reset();clearReply()
         window.gtag?.('event',idea?'idea_received':'comment_received',{moderation_state:result.state})
         await page().catch(()=>{})
