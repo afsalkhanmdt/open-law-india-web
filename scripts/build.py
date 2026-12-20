@@ -103,6 +103,10 @@ def add(key,url,label,desc,body,group="pages",index=True):
     ROUTES[key]=url
     PAGES[url]=(key,label,desc,body,group,index)
 
+def cards(rows):
+    icon='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg>'
+    return '<div class="grid">'+''.join('<a class="card" href="'+E(url,quote=True)+'">'+icon+'<h3>'+E(label)+'</h3><p>'+('Citizen draft · Not enacted' if url.startswith('/proposals/') else 'Explore the legal archive')+'</p><span class="go">Read more →</span></a>' for label,url in rows)+'</div>'
+
 def listing(rows):
     return '<input type="search" class="filter" id="static-filter" aria-label="Filter titles in this directory" placeholder="Filter titles in this directory"><p class="muted" id="static-count">'+str(len(rows))+' entries shown</p><div class="listing" id="static-list">'+''.join(link(label,url,"item") for label,url in rows)+"</div>"
 
@@ -182,7 +186,7 @@ def build():
         rows=[(title(x["name"]),href("laws/"+x["path"])) for x in dirs[path]]
         body=head(name,"Browse the archive by document or directory.")+notice()+link("View on GitHub",source(path,True))+listing(rows)
         add(k,ROUTES[k],name,f"Browse {name.lower()} in the Indian law archive.",body,"laws")
-    add("laws","/laws/","Browse Indian law","Browse constitutional articles, Central Acts and legal archive categories.",head("Browse Indian law","Explore the legal texts collected in the repository's main branch.")+notice()+listing([(name,href("laws/"+path)) for path,name in CATS]),"laws")
+    add("laws","/laws/","Browse Indian law","Browse constitutional articles, Central Acts and legal archive categories.",head("Browse Indian law","Explore the legal texts collected in the repository's main branch.")+notice()+cards([(name,href("laws/"+path)) for path,name in CATS]),"laws")
     prop_rows=[]
     for key,p in proposals:
         name=re.sub(r"^\[Public Law Proposal\]\s*(India:\s*)?","",p["title"],flags=re.I)
@@ -190,11 +194,11 @@ def build():
         body=head(name,"Public law proposal · #"+str(p["number"]))+notice("Open citizen draft — not enacted law. Status checked "+STAMP+". Verify current status on GitHub.")+link("Join discussion on GitHub",p["html_url"],"btn")+" "+link("Review changes",p["html_url"]+"/files")+markdown(texts[key])
         add(key,href(key),name,"Citizen draft for public discussion, not enacted law: "+name,body,"proposals")
     props=head("Citizen proposals","Review proposed laws and suggest amendments.")+notice("These drafts are not enacted law. Open proposals as of "+STAMP+".")
-    props+=link("How to contribute","/contribute/","btn")+ (listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+ "<p>"+link("Check live proposals on GitHub",GH+"/pulls")+"</p>"
+    props+=link("How to contribute","/contribute/","btn")+ (cards(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+ "<p>"+link("Check live proposals on GitHub",GH+"/pulls")+"</p>"
     add("proposals","/proposals/","Citizen proposals","Public legislative proposals for India, open for review.",props,"proposals")
     add("contribute","/contribute/","Contribute","Learn how to submit a citizen legislative proposal.",head("Contribute")+link("Fork the law repository",GH+"/fork","btn")+markdown(texts["guide"]))
     add("about","/about/","About Open Law India","Independent public initiative for legal transparency and citizen proposals.",head("About Open Law India","Independent and open.")+"<p>The archive originates from "+link("lexifina/india-law","https://github.com/lexifina/india-law")+". This is not a government website or a source of legal advice.</p>"+notice()+link("Archive methodology and limitations",GH+"/blob/main/README.md"))
-    home="<section class='hero'>"+head("Law belongs to the people.","Explore India's legal archive and review citizen proposals for new laws.")+"<div class='actions'>"+link("Browse laws","/laws/","btn")+link("Explore proposals","/proposals/","btn outline")+"</div></section>"+notice()+"<section class='section'><h2>Open proposals</h2>"+(listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+"</section><section class='section'><h2>Explore the archive</h2>"+listing([(name,href("laws/"+path)) for path,name in CATS]).replace('id="static-filter"','hidden').replace('id="static-count"','hidden').replace('id="static-list"','')+"</section>"
+    home="<section class='hero'>"+head("Law belongs to the people.","Explore India's legal archive and review citizen proposals for new laws.")+"<div class='actions'>"+link("Browse laws","/laws/","btn")+link("Explore proposals","/proposals/","btn outline")+"</div></section>"+notice()+"<section class='section'><h2>Open proposals</h2>"+(listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+"</section><section class='section'><h2>Explore the archive</h2>"+cards([(name,href("laws/"+path)) for path,name in CATS])+"</section>"
     add("","/","Open Law India","Browse Indian laws and contribute to public legislative proposals.",home)
     # The on-demand reader covers deeper archive paths without declaring every
     # one of the millions of archived documents an indexed page.
