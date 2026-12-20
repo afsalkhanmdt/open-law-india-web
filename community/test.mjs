@@ -5,7 +5,7 @@ import api from './worker.mjs'
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'))
 const env={DB:{batch:async qs=>qs.map(q=>q.run()),prepare(s){const q=db.prepare(s);return {first:()=>q.get(),all:()=>({results:q.all()}),run:()=>({meta:q.run()}),bind:(...args)=>({
- first:()=>q.get(...args),run:()=>({meta:q.run(...args)}),all:()=>({results:q.all(...args)})})}}},
+ first:()=>q.get(...args),run:()=>({meta:((r)=>({...r,last_row_id:r.lastInsertRowid}))(q.run(...args))}),all:()=>({results:q.all(...args)})})}}},
  AI:{run:async()=>({response:'PUBLISH'})},RATE_SECRET:'test'}
 const request=(text,topic='ideas',extra={})=>{
  const body=text?JSON.stringify({body:text,consent:true,...extra}):undefined
@@ -17,11 +17,11 @@ assert.equal((await request(test)).status,405)
 const health=()=>api.fetch(new Request('https://example.org/health'),env)
 assert.equal((await (await health()).json()).moderation,'review')
 db.exec("UPDATE readiness SET state='pending'")
-env.AI.run=async(_,v)=>({response:v.max_tokens===260?"Libraries shall offer paper copies of bills.":v.messages[1].content.includes('miracle')?'HOLD':'PUBLISH'})
+env.AI.run=async(_,v)=>({response:v.max_tokens===10?'PASS':v.max_tokens===260?"Libraries shall offer paper copies of bills.":v.messages[1].content.includes('miracle')?'HOLD':'PUBLISH'})
 assert.equal((await (await health()).json()).moderation,'passed')
 db.exec("UPDATE readiness SET state='on' WHERE state='passed'")
 assert.equal((await request(test,'private')).status,404)
-assert.equal((await (await request(test)).json()).state,'published')
+const live=await (await request(test)).json();assert.equal(live.state,'published')
 assert.equal((await request(test)).status,409)
 assert.equal((await (await request(test+' me@example.org')).json()).state,'held')
 env.AI.run=async()=>({response:'unsure'})
@@ -41,3 +41,15 @@ assert.equal((await request('flag',thread,{report:id})).status,200)
 assert.equal((await (await api.fetch(new Request('https://example.org/summary'),env)).json()).queue.pending,3)
 assert.equal((await (await request(test+' https://example.com',thread)).json()).state,'held')
 assert.ok(!(await (await api.fetch(new Request('https://example.org/feed.xml?topic=idea/1'),env)).text()).includes('example.com'))
+const lookup=receipt=>api.fetch(new Request('https://example.org/track',{method:'POST',headers:{Origin:'https://openlawindia.org','Content-Type':'application/json'},body:JSON.stringify({receipt})}),env)
+assert.equal((await (await lookup(live.receipt)).json()).state,'published')
+assert.equal((await lookup('2.'+live.receipt.split('.')[1])).status,404)
+db.exec('DELETE FROM limits')
+const held=await (await request('Please address this matter privately me@example.org')).json()
+assert.deepEqual(await (await lookup(held.receipt)).json(),{state:'under_review'})
+assert.equal((await (await api.fetch(new Request('https://example.org/qualified'),env)).json()).drafts.length,0)
+db.exec("UPDATE posts SET created=unixepoch()-90000,body=body||' https://sansad.in/ls/legislation/bills' WHERE id=1; UPDATE reports SET resolved=1")
+await request('A public library should also publish print instructions in accessible local languages.',thread,{stance:'Amendment'})
+const qualified=await (await api.fetch(new Request('https://example.org/qualified'),env)).json()
+assert.equal(qualified.drafts[0].id,1)
+assert.equal(qualified.drafts[0].versions.length,1)
