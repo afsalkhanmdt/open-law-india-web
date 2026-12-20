@@ -146,12 +146,20 @@ def recent_updates(proposals):
         ("delimitation-second-2026","The Delimitation (Second) Bill, 2026","2026-11-30","Provides a framework for redrawing electoral constituencies and reallocating seats under the linked legislative package."),
         ("union-territories-laws-second-2026","The Union Territories Laws (Amendment) Second Bill, 2026","2026-11-30","Part of the linked package adapting representation arrangements for Union Territories."),
     ]
+    details={
+        "constitution-amendment-132-2026":("158","Law and Justice","Constitution (107th Amendment) Act, 2026","https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedLoksabha/1581222026100519AM.pdf?source=legislation","Lok Sabha passed text",["Raises the Lok Sabha ceiling from 550 to 850 and the state assembly ceiling from 500 to 650.","Provides for a 50% increase in seats at the first delimitation and retains relative state shares until 2051.","Allows women's reservation to operate following delimitation without waiting for a future census."]),
+        "delimitation-second-2026":("159","Law and Justice","Act 23 of 2026","https://sansad.in/getFile/UploadedFiles/BillOffice/ratification/passed-delimitation.pdf?source=rscms","Text passed by both Houses",["Establishes a Delimitation Commission to redraw parliamentary and assembly constituencies.","Provides for draft proposals, public sittings and final constituency boundaries.","Existing legislatures remain unaffected until dissolution."]),
+        "union-territories-laws-second-2026":("160","Home Affairs","Act 22 of 2026","https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/UTs12162026113145AM.pdf?source=legislation","Assented bill text",["Amends the Government of Union Territories Act, 1963; Government of National Capital Territory of Delhi Act, 1991; and Jammu and Kashmir Reorganisation Act, 2019.","Aligns assembly representation and women's reservation in the relevant Union Territories with the linked constitutional and delimitation reforms."])
+    }
     rows=[]
     for slug,name,date,summary in bills:
         key="bills/"+slug
         url="/"+key+"/"
         ROUTES[key]=url
         body=head(name,"Government bill · Introduced "+date+" · Lok Sabha")+notice("Passed by both Houses; presidential assent reported on 12 December 2026. Status snapshot: 20 December 2026. Check official sources for commencement and final enacted text.")+"<section class='tldr'><h2>TL;DR — In simple terms</h2><p>"+E(summary)+"</p></section><h2>Official sources</h2><p>"+link("Parliament bill register",official)+"</p><p>"+link("Government explanation of the legislative package","https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/dec/doc_10769_20261216_15445801.pdf")+"</p><p>"+link("Parliamentary bulletin on assent","https://sansad.in/getFile/dms/fetch/42b650c0-3119-428d-b454-3eb6313cad92?source=dsp2rs")+"</p><p>Original individual bill PDF not yet archived here.</p>"
+        number,ministry,act,pdf,version,points=details[slug]
+        body=body.replace("<p>Original individual bill PDF not yet archived here.</p>","")
+        body+="<h2>Legislative record</h2><dl><dt>Bill number</dt><dd>"+E(number)+" of 2026</dd><dt>Ministry</dt><dd>"+E(ministry)+"</dd><dt>Lok Sabha passage</dt><dd>1 December 2026</dd><dt>Rajya Sabha passage</dt><dd>3 December 2026</dd><dt>Presidential assent</dt><dd>12 December 2026</dd><dt>Enacted as</dt><dd>"+E(act)+"</dd></dl><h2>Key provisions</h2><ul>"+"".join("<li>"+E(p)+"</li>" for p in points)+"</ul><p>Implementation depends on commencement notifications and the applicable delimitation process.</p><h2>Original bill document</h2><p>"+link("Read official PDF — "+version,pdf,"btn")+"</p><p>"+link("Government confirmation of assent","https://www.pib.gov.in/PressReleasePage.aspx?PRID=2348852&lang=1&reg=3")+" · "+link("Independent legislative analysis (PRS)","https://prsindia.org/billtrack/the-constitution-132nd-amendment-bill-2026")+"</p>"
         add(key,url,name,summary,body)
         rows.append((date,name,url,"Government bill"))
     for key,p in proposals:
