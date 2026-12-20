@@ -30,7 +30,7 @@
         el.hidden=!!query&&(exact?!(' '+title+' ').includes(' '+query+' '):!title.includes(query))
         if(!el.hidden)count++
       }
-      $('#static-count').textContent=count+' entries shown'
+      $('#static-count').textContent=count+(count===1?' entry shown':' entries shown')
     }
     filter.oninput()
   }
@@ -74,7 +74,7 @@
         }
         rows.sort((a,b)=>score(b)-score(a)||b.date.localeCompare(a.date))
         list.replaceChildren();pos=0;next()
-        $('#total').textContent=rows.length?rows.length+' results':'No matches. Try fewer words or clear a filter.'
+        $('#total').textContent=rows.length?rows.length+(rows.length===1?' result':' results'):'No matches. Try fewer words or clear a filter.'
       }
       more.onclick=next;input.oninput=kind.onchange=region.onchange=render
       $('.find').onsubmit=e=>{e.preventDefault();render()}
@@ -112,15 +112,25 @@
       const active=ordered.filter(([,t])=>count(t).recent)
       for(const a of links){
         const n=count(proposalTopics[a.pathname]).total
-        if(a.matches('.card,.item'))a.append(el('small',n+' comment'+(n===1?'':'s')))
+        if(a.matches('.card,.item'))a.append(el('small',' · '+n+' comment'+(n===1?'':'s')))
       }
       if(listing){
-        listing.append(el('strong',count('ideas').total+' citizen ideas · '+topics.filter(x=>x.topic!=='ideas').reduce((n,x)=>n+x.total,0)+' public comments'))
+        const plural=(n,label)=>n+' '+label+(n===1?'':'s')
+        const comments=topics.filter(x=>x.topic!=='ideas').reduce((n,x)=>n+x.total,0)
+        listing.append(el('strong',plural(count('ideas').total,'citizen idea')+' · '+plural(comments,'public comment')))
+        if(count('ideas').total){
+          const {posts}=await api(path('ideas'))
+          listing.append(el('h2','New citizen drafts'))
+          for(const p of posts.slice(0,5)){
+            const n=count('idea/'+p.id).total
+            listing.append(link(p.body.split('\n')[0]+' · '+plural(n,'comment'),'/ideas/?id='+p.id),el('br',''))
+          }
+        }
         if(active.length){
           listing.append(el('h2','Active discussions this week'))
           for(const [href,t] of active){
             const a=links.find(x=>x.pathname===href)
-            if(a)listing.append(link(a.querySelector('h3')?.textContent+' · '+count(t).recent+' this week',href+'#discussion'),el('br',''))
+            if(a)listing.append(link(a.querySelector('h3')?.textContent+' · '+plural(count(t).recent,'comment')+' this week',href+'#discussion'),el('br',''))
           }
         }
       }
@@ -155,7 +165,16 @@
     if(p.stance)article.append(' · ',el('strong',p.stance))
     if(idea){
       article.append(el('h4',p.body.split('\n')[0]),link('Read draft and discuss →','/ideas/?id='+p.id))
-    }else{article.append(el('p',p.body))}
+    }else{
+      article.append(el('p',p.body))
+      if(p.stance==='Amendment'&&detail){
+        const comparison=el('details','')
+        comparison.append(el('summary','Compare with the original clause'))
+        const clause=detail.querySelector('[data-clause]')
+        if(clause)comparison.append(el('p',compareClauses(clause.textContent,p.body).join('\n')||'Identical wording.'))
+        article.append(comparison)
+      }
+    }
     const actions=el('div','')
     actions.className='post-actions'
     actions.append(btn('Copy link',async e=>{
@@ -207,7 +226,9 @@
       const [title,...sections]=p.body.split('\n\n')
       $('main h1').textContent=title
       document.title=title+' | Open Law India'
-      detail.append(el('h2','Original suggestion'),el('p',sections.join('\n\n')||p.body),el('h2','Draft clause · Version 1'),el('p',p.draft||'No generated clause available.'),el('small','AI-assisted draft for discussion. Verify the wording and legal implications.'),el('h2','History'),el('p',date(p)+' · Submitted, screened and opened for discussion. Proposed amendments appear below.'))
+      const clause=el('p',p.draft||'No generated clause available.')
+      clause.dataset.clause='1'
+      detail.append(el('h2','Original suggestion'),el('p',sections.join('\n\n')||p.body),el('h2','Draft clause · Version 1'),clause,el('small','AI-assisted draft for discussion. Verify the wording and legal implications.'),el('h2','History'),el('p',date(p)+' · Submitted, screened and opened for discussion. Proposed amendments appear below.'))
     }
     await page()
     status.textContent=enabled?'':'Posting is paused.'
@@ -218,7 +239,7 @@
   }
   if(!idea){
     const draftTitle=$('main h1')
-    if(detail)draftTitle.after(link('Jump to discussion','#discussion'))
+    if(detail)draftTitle.after(link('Jump to discussion','#discussion'),' · ',link('Permanent link',location.pathname+'?id='+ideaId))
   }
   const follow=btn('',()=>{
     if(following[topic])delete following[topic]
@@ -236,7 +257,10 @@
   const bar=el('div','')
   bar.className='post-actions'
   bar.append(follow,link('Subscribe via RSS',endpoint+'/feed.xml?topic='+encodeURIComponent(topic)))
-  box.prepend(bar)
+  const h=box.querySelector('h2')
+  if(h)h.after(bar)
+  else box.prepend(bar)
+  bar.append(el('small','Follow to see new comments on the proposals page, or add the RSS link to your feed reader.'))
   window.addEventListener('hashchange',()=>jump().catch(()=>{}))
   if(enabled){
     const consent=$('#idea-consent')||Object.assign(el('input',''),{type:'checkbox',required:true})
