@@ -176,6 +176,46 @@ def snapshot(kind):
     return [json.loads(p.read_text()) for p in paths]
 
 
+# The register sometimes supplies a status without the corresponding date.
+_WITHDRAWAL = "https://sansad.in/getFile/dms/fetch/ae79da94-a3e2-4b03-bff2-14725ace21c1?source=dsp2#page=23"
+BULLETINS = {
+    ("lok-sabha-2026-107","Negatived"): ("2026-04-17","https://sansad.in/getFile/dms/fetch/2cfd4bea-adce-4e3a-b179-f0f85e425dd5?source=dsp2#page=6"),
+    ("lok-sabha-2026-108","Withdrawn"): ("2026-11-30",_WITHDRAWAL),
+    ("lok-sabha-2026-109","Withdrawn"): ("2026-11-30",_WITHDRAWAL),
+}
+
+def bill_timing(r):
+    history=[]
+    for event in r.get("history",[]):
+        label=event["event"]
+        if label.endswith(" (observed)"):
+            label=label.removesuffix(" (observed)")
+            evidence=BULLETINS.get((r["slug"],label))
+            if not evidence:
+                continue
+            event=dict(event,event=label,date=evidence[0],source=evidence[1])
+        history.append(event)
+    if r.get("observed"):
+        evidence=BULLETINS.get((r["slug"],r["status"]))
+        if evidence:
+            return evidence[0],r["status"],history
+        # Describe the dated event separately from the undated current status.
+        latest=max(history,key=lambda e:e["date"],default=None)
+        date,label=(latest["date"],latest["event"]) if latest else (r["date"],"Introduced")
+        return date,label+" · Current status: "+r["status"]+" (date unknown)",history
+    return r.get("statusDate",r["date"]),r["status"],history
+
+def draft_timing(content):
+    for line in content.splitlines()[:15]:
+        match=re.search(r"(?:^|\|\s*)(Original publication|Publication date|Prepared for public consultation)[:,]\s*([^|]+)",line.replace("*","").strip(),re.I)
+        if match:
+            for fmt,precision in [("%d %B %Y","%Y-%m-%d"),("%B %Y","%Y-%m"),("%Y-%m-%d","%Y-%m-%d")]:
+                try:
+                    return dt.datetime.strptime(match[2].strip(),fmt).strftime(precision),match[1]
+                except ValueError:
+                    continue
+    return "","Publication date unknown"
+
 def recent_updates(proposals):
     official="https://sansad.in/ls/legislation/bills"
     rows=[]
@@ -222,16 +262,15 @@ def recent_updates(proposals):
         if key in ROUTES: raise ValueError("Duplicate bill path")
         ROUTES[key]=url
         name=r["title"]
-        date=r.get("statusDate",r["date"])
-        status=r["status"]+(" (date first observed)" if r.get("observed") else "")
+        date,status,history=bill_timing(r)
         summary=r.get("summary") or "Government bill introduced in "+r["house"]+" on "+r["date"]+"."
-        body=head(name,region+" · "+status+" · "+date)+notice("Dates reflect available evidence. Assent alone does not establish commencement.")
+        body=head(name,region+" · "+date+" · "+status)+notice("Dates reflect available evidence. Assent alone does not establish commencement.")
         body+="<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section>"
         for label,field in [("Bill number","number"),("Ministry","ministry"),("Enacted as","act"),("Act number","actNumber"),("Act year","actYear")]:
             if r.get(field): body+="<p>"+label+" · "+E(str(r[field]))+"</p>"
-        if r.get("history"):
+        if history:
             body+="<h2>Legislative history</h2><ol>"
-            for event in r["history"]:
+            for event in history:
                 body+="<li>"+E(event["date"])+" · "+link(event["event"],event["source"])+"</li>"
             body+="</ol>"+link("Official register",r.get("source",official))
         docs=r.get("documents",{})
@@ -256,14 +295,17 @@ def recent_updates(proposals):
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,state+" · "+event))
     for key,p in proposals:
-        rows.append((p["changed"][:10],re.sub(r"^\[Public Law Proposal\]\s*","",p["title"],flags=re.I),href(key),"Citizen proposal"))
+        date,kind=p["timing"]
+        rows.append((date,re.sub(r"^\[Public Law Proposal\]\s*","",p["title"],flags=re.I),href(key),"Citizen proposal · "+kind))
     rows.sort(key=lambda x:x[0],reverse=True)
     def timeline(limit):
         items=[]
         for date,name,url,kind in rows[:limit]:
-            items.append("<li><time datetime='"+E(date)+"'>"+E(date)+"</time><div><small>"+E(kind)+"</small>"+link(name,url)+"</div></li>")
+            display=dt.datetime.strptime(date,"%Y-%m").strftime("%B %Y") if len(date)==7 else date
+            stamp="<time datetime='"+E(date)+"'>"+E(display)+"</time>" if date else "<span>Undated</span>"
+            items.append("<li>"+stamp+"<div><small>"+E(kind)+"</small>"+link(name,url)+"</div></li>")
         return "<ul>"+"".join(items)+"</ul>"
-    note="<p class='muted'>Selected Central and state bills and open citizen proposals. Dates reflect the latest recorded event or draft update. Government coverage is incomplete.</p>"
+    note="<p class='muted'>Selected Central and state bills and open citizen proposals. Dates show legislative events or draft publication and preparation dates. Month-only dates have no confirmed day. Government coverage is incomplete.</p>"
     ROUTES["recent"]="/recent/"
     add("recent","/recent/","Recent legislative history","Recent Central and state bills and citizen proposals.",head("Recent legislative history","Available records, newest dated entries first.")+"<section class='section recent-updates'>"+note+timeline(len(rows))+"<p>"+link("State bill source index","https://prsindia.org/bills/states")+" · "+link("Official Parliament register",official)+"</p></section>")
     return "<section class='section recent-updates'><h2>Recent bills and public proposals</h2>"+note+timeline(5)+link("View recent history","/recent/","btn outline")+"</section>"
@@ -325,6 +367,7 @@ def build():
     prop_rows=[]
     for key,p in proposals:
         name=re.sub(r"^\[Public Law Proposal\]\s*(India:\s*)?","",p["title"],flags=re.I)
+        p["timing"]=draft_timing(texts[key])
         prop_rows.append((name,href(key)))
         body=head(name,"Public law proposal · #"+str(p["number"]))+notice("Open public draft — not enacted law. This collection includes citizen proposals and independent published drafts. Check each entry for its author, source and legislative status. Status checked "+STAMP+".")+link("Join discussion on GitHub",p["html_url"],"btn")+" "+link("Review changes",p["html_url"]+"/files")+markdown(texts[key])
         add(key,href(key),name,"Citizen draft for public discussion, not enacted law: "+name,body,"proposals")
