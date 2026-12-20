@@ -233,7 +233,7 @@ def build():
     (OUT/"assets/routes.js").write_text("const SEO_ROUTES="+json.dumps(ROUTES,ensure_ascii=True)+";const SEO_REVERSE="+json.dumps(reverse,ensure_ascii=True)+";",encoding="utf-8")
     groups={"pages":[],"laws":[],"proposals":[]}
     for url,(key,label,desc,body,group,index) in PAGES.items():
-        if key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES:
+        if key not in ('', 'laws') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
             summary="<section class='tldr' aria-label='TL;DR'><h2>TL;DR — In simple terms</h2><p>"+E(CATEGORY_SUMMARIES.get(key) or PLAIN_SUMMARIES[key])+"</p><small>AI-written explanation of the archived text. Verify the original and current legal status.</small></section>"
             body=body.replace("</h1>","</h1>"+summary,1)
         page=re.sub(r"<title>.*?</title>","<title>"+E(label+(" | Open Law India" if label!="Open Law India" else ""))+"</title>",template,count=1)
