@@ -139,20 +139,25 @@ def write_xml(name,urls,index=False):
 def recent_updates(proposals):
     official="https://sansad.in/ls/legislation/bills"
     bills=[
-        ("The Constitution (One Hundred and Thirty-second Amendment) Bill, 2026","2026-11-30"),
-        ("The Delimitation (Second) Bill, 2026","2026-11-30"),
-        ("The Union Territories Laws (Amendment) Second Bill, 2026","2026-11-30"),
-        ("The Tribunals Reforms Bill, 2026","2026-08-10"),
-        ("The Mines and Minerals (Development and Regulation) Amendment Bill, 2026","2026-08-10"),
+        ("constitution-amendment-132-2026","The Constitution (One Hundred and Thirty-second Amendment) Bill, 2026","2026-11-30","Part of a legislative package concerning parliamentary and assembly representation and women's reservation."),
+        ("delimitation-second-2026","The Delimitation (Second) Bill, 2026","2026-11-30","Provides a framework for redrawing electoral constituencies and reallocating seats under the linked legislative package."),
+        ("union-territories-laws-second-2026","The Union Territories Laws (Amendment) Second Bill, 2026","2026-11-30","Part of the linked package adapting representation arrangements for Union Territories."),
     ]
-    rows=[(date,name,official,"Government bill") for name,date in bills]
+    rows=[]
+    for slug,name,date,summary in bills:
+        key="bills/"+slug
+        url="/"+key+"/"
+        ROUTES[key]=url
+        body=head(name,"Government bill · Introduced "+date+" · Lok Sabha")+notice("Passed by both Houses; presidential assent reported on 12 December 2026. Status snapshot: 20 December 2026. Check official sources for commencement and final enacted text.")+"<section class='tldr'><h2>TL;DR — In simple terms</h2><p>"+E(summary)+"</p></section><h2>Official sources</h2><p>"+link("Parliament bill register",official)+"</p><p>"+link("Government explanation of the legislative package","https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/dec/doc_10769_20261216_15445801.pdf")+"</p><p>"+link("Parliamentary bulletin on assent","https://sansad.in/getFile/dms/fetch/42b650c0-3119-428d-b454-3eb6313cad92?source=dsp2rs")+"</p><p>Original individual bill PDF not yet archived here.</p>"
+        add(key,url,name,summary,body)
+        rows.append((date,name,url,"Government bill"))
     for key,p in proposals:
         rows.append((p["created_at"][:10],re.sub(r"^\\[Public Law Proposal\\]\\s*","",p["title"],flags=re.I),href(key),"Citizen proposal"))
     rows.sort(key=lambda x:x[0],reverse=True)
     items=[]
     for date,name,url,kind in rows[:5]:
         items.append("<li><time datetime='"+E(date)+"'>"+E(date)+"</time><div><small>"+E(kind)+"</small>"+link(name,url)+"</div></li>")
-    return "<section class='section recent-updates'><h2>Recent bills and public proposals</h2><p class='muted'>Government bill snapshot: 20 December 2026. Citizen proposals refreshed with each build. Bills and citizen drafts are not necessarily enacted law.</p><ul>"+"".join(items)+"</ul>"+link("All government bills",official)+" · "+link("All citizen proposals","/proposals/")+"</section>"
+    return "<section class='section recent-updates'><h2>Recent bills and public proposals</h2><p class='muted'>Government bill snapshot: 20 December 2026. Citizen proposals refreshed with each build. Bills and citizen drafts are not necessarily enacted law.</p><ul>"+"".join(items)+"</ul>"+link("Official bill register",official)+" · "+link("All citizen proposals","/proposals/")+"</section>"
 
 def build():
     dirs={path:contents(path) for path,_ in CATS}
