@@ -160,6 +160,7 @@ def recent_updates(proposals):
         number,ministry,act,pdf,version,points=details[slug]
         body=body.replace("<p>Original individual bill PDF not yet archived here.</p>","")
         body+="<h2>Legislative record</h2><dl><dt>Bill number</dt><dd>"+E(number)+" of 2026</dd><dt>Ministry</dt><dd>"+E(ministry)+"</dd><dt>Lok Sabha passage</dt><dd>1 December 2026</dd><dt>Rajya Sabha passage</dt><dd>3 December 2026</dd><dt>Presidential assent</dt><dd>12 December 2026</dd><dt>Enacted as</dt><dd>"+E(act)+"</dd></dl><h2>Key provisions</h2><ul>"+"".join("<li>"+E(p)+"</li>" for p in points)+"</ul><p>Implementation depends on commencement notifications and the applicable delimitation process.</p><h2>Original bill document</h2><p>"+link("Read official PDF — "+version,pdf,"btn")+"</p><p>"+link("Government confirmation of assent","https://www.pib.gov.in/PressReleasePage.aspx?PRID=2348852&lang=1&reg=3")+" · "+link("Independent legislative analysis (PRS)","https://prsindia.org/billtrack/the-constitution-132nd-amendment-bill-2026")+"</p>"
+        body+="<section class='bill-document'><h2>Original document reader</h2><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill PDF'><p>Inline PDF unavailable. "+link("Open source PDF",pdf)+"</p></object></section>"
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,"Central · Introduced"))
     state_records=[
@@ -171,11 +172,16 @@ def recent_updates(proposals):
         ("Kerala","shops","The Kerala Shops and Commercial Establishments (Amendment) Bill, 2026","2026-11-26","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill38-2026KL.pdf","Gazette publication","Proposes amendments to shops and commercial establishments legislation."),
         ("Kerala","university-laws","The University Laws (Amendment) Bill, 2026","2026-11-20","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill33-2026KL.pdf","Gazette publication","Concerns amendments to university laws.")
     ]
+    verified_summaries={"fire-safety":"The bill amends Maharashtra's 2006 fire safety law. Educational and institutional buildings up to 45 metres could be permitted subject to prescribed firefighting installations; taller buildings would require state permission and specified safety safeguards. It introduces a statutory building-use classification, expands permitted Fire Protection Fund expenditure to training centres and facility maintenance, and requires fire officers or supervisors in malls, multiplexes and warehouses exceeding 20,000 square metres. It also proposes a fee exemption where a developer provides and maintains a fire station until handover. The proposal shifts several technical references from the National Building Code to state rules and schedules. Source: clauses 2–11 and statement of objects and reasons."}
+    def pdf_reader(pdf):
+        return "<section class='bill-document'><h2>Read the original bill</h2><p>"+link("Open source PDF in a separate page",pdf)+"</p><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Original bill PDF'><p>Inline PDF unavailable in this browser. "+link("Open PDF",pdf)+"</p></object></section>"
     for state,slug,name,date,pdf,event,summary in state_records:
+        summary=verified_summaries.get(slug,summary+" Detailed clause-level summary pending source verification.")
         key="bills/"+state.lower()+"/"+slug+"-2026"
         url="/"+key+"/"
         ROUTES[key]=url
         body=head(name,state+" · "+event+" · "+date)+notice("Bill document located; current passage, assent and commencement status not independently confirmed.")+"<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section><h2>Source document</h2><p>"+link("Read bill PDF (via PRS Legislative Research)",pdf,"btn")+"</p><p>"+link("State bill index","https://prsindia.org/bills/states")+"</p>"
+        body+="<section class='bill-document'><h2>Original document reader</h2><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill PDF'><p>Inline PDF unavailable. "+link("Open source PDF",pdf)+"</p></object></section>"
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,state+" · "+event))
     for key,p in proposals:
