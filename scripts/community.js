@@ -20,7 +20,8 @@
     if(!out.children.length)out.textContent='No line differences.'
   }
   const form=$('#idea')
-  if(form)form.onsubmit=e=>{
+  if(form)form.onsubmit=e=>e.preventDefault()
+  if(form)$("#download-copy").onclick=e=>{
     e.preventDefault()
     const f=new FormData(form),a=document.createElement('a')
     const draft=['# '+f.get('title'),'## Problem',f.get('problem'),'## Proposed change',f.get('change')].join('\n\n')
@@ -73,6 +74,7 @@
   const feed=element('div',''),status=element('p','')
   status.setAttribute('role','status')
   box.append(status,feed)
+  status.textContent='Checking posting availability…'
   async function refresh(){
     const res=await fetch(url)
     if(!res.ok)throw Error()
@@ -86,23 +88,26 @@
     }
     return enabled
   }
-  try{if(!await refresh())return}catch{status.textContent='Public posting is temporarily unavailable. Please try again later.';return}
-  const idea=document.querySelector('#idea'),form=element('form','')
+  try{if(!await refresh())throw Error();status.textContent=''}catch{status.textContent='Public posting is temporarily unavailable. Please try again later.';return}
+  const idea=document.querySelector('#idea'),form=idea||element('form','')
   if(!idea){
     const label=element('label','Your comment or proposed amendment')
     label.append(Object.assign(document.createElement('textarea'),{name:'comment',required:true,minLength:25,maxLength:1800}))
     form.append(label)
   }
-  const consent=Object.assign(document.createElement('input'),{type:'checkbox',required:true})
+  const consent=document.querySelector('#idea-consent')||Object.assign(document.createElement('input'),{type:'checkbox',required:true})
   const label=element('label',' I agree to automated screening and public display. I have left out personal information.')
-  label.prepend(consent)
-  const submit=element('button',idea?'Submit public idea':'Post comment')
+  if(!idea)label.prepend(consent)
+  const submit=document.querySelector('#idea-submit')||element('button','Post comment')
+  if(!idea){
   submit.className='btn'
   form.append(label,element('p','No account required. Posts are citizen opinions. Review the privacy and participation rules before submitting.'),submit)
   box.insertBefore(form,status)
+  }
   form.onsubmit=async e=>{
     e.preventDefault()
-    if(idea&&!idea.reportValidity())return
+    if(submit.disabled)return
+    if(idea)document.querySelector("#draft-status").textContent=""
     const data=new FormData(idea||form)
     const body=(idea?['title','problem','change']:['comment']).map(k=>data.get(k).trim()).join('\n\n')
     submit.disabled=true
@@ -115,10 +120,11 @@
       }
       const result=await response.json()
       status.textContent=result.state==='published'?'Published.':'Received for review. This entry is private until approved.'
-      form.reset();idea?.reset()
+      form.reset()
       window.gtag?.('event',idea?'idea_received':'comment_received',{moderation_state:result.state})
       await refresh().catch(()=>{})
     }catch{status.textContent='Unable to confirm submission. Keep a copy and refresh.'}
     finally{submit.disabled=false}
   }
+  submit.disabled=false
 })()
