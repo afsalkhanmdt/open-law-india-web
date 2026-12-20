@@ -3,6 +3,7 @@
 import concurrent.futures as cf
 import datetime as dt
 import html
+import hashlib
 import json
 import os
 import pathlib
@@ -346,7 +347,7 @@ def build():
     js=js.replace("href:'#/'","href:'/'")
     js=js.replace("&&/^\\\\d+$/.test(path)","&&/^\\d+$/.test(path)")
     js=js.replace("let g=++generation;app.replaceChildren();let parts=location.hash.replace(/^#\\/?/,'').split('/');",
-       """let g=++generation;let legacy=location.hash.startsWith('#/');let normalized=location.pathname.endsWith('/')?location.pathname:location.pathname+'/';let key=legacy?location.hash.slice(2):normalized==='/reader/'?(new URLSearchParams(location.search).get('path')||'laws'):(SEO_REVERSE[normalized]||'');let staticPage=!legacy&&normalized!='/reader/'&&Object.prototype.hasOwnProperty.call(SEO_REVERSE,normalized);if(staticPage&&app.querySelector('h1'))return;if(!staticPage){app.replaceChildren();if(normalized!=='/reader/'&&!legacy&&normalized!=='/'){app.textContent='Page not found. Please return to the archive overview.';return}}let parts=key.split('/');""")
+       """let g=++generation;let legacy=location.hash.startsWith('#/');let normalized=location.pathname.endsWith('/')?location.pathname:location.pathname+'/';let key=legacy?location.hash.slice(2):normalized==='/reader/'?(new URLSearchParams(location.search).get('path')||'laws'):(SEO_REVERSE[normalized]||'');let staticPage=!legacy&&normalized!='/reader/'&&Object.prototype.hasOwnProperty.call(SEO_REVERSE,normalized);if(!legacy&&app.hasAttribute('data-static'))return;if(!staticPage){app.replaceChildren();if(normalized!=='/reader/'&&!legacy&&normalized!=='/'){app.textContent='Page not found. Please return to the archive overview.';return}}let parts=key.split('/');""")
     js=js.replace("updateSideNav(page,path);window.scrollTo(0,0);if(page==='laws')",
        """updateSideNav(page,path);if(staticPage){const input=document.querySelector('#static-filter'),list=document.querySelector('#static-list'),count=document.querySelector('#static-count');if(input&&list&&count){input.addEventListener('input',()=>{const q=input.value.toLowerCase().trim();let n=0;for(const item of list.children){item.hidden=!item.textContent.toLowerCase().includes(q);item.style.display=item.hidden?'none':'';if(!item.hidden)n++}count.textContent=n+' entries shown'})}return}window.scrollTo(0,0);if(page==='laws')""")
     if "SEO_REVERSE[normalized]" not in js or "if(staticPage)" not in js or "return SEO_ROUTES[key]" not in js:raise ValueError("Template routing changed")
@@ -362,6 +363,10 @@ def build():
     (OUT/"assets/site.js").write_text(js,encoding="utf-8")
     reverse={v:k for k,v in ROUTES.items() if k!="@reader"}
     (OUT/"assets/routes.js").write_text("const SEO_ROUTES="+json.dumps(ROUTES,ensure_ascii=True)+";const SEO_REVERSE="+json.dumps(reverse,ensure_ascii=True)+";",encoding="utf-8")
+    # Refresh cached scripts when either the route table or router changes.
+    for asset in ("routes.js","site.js"):
+        version=hashlib.sha256((OUT/"assets"/asset).read_bytes()).hexdigest()[:16]
+        template=template.replace('/assets/'+asset+'"','/assets/'+asset+'?v='+version+'"')
     groups={"pages":[],"laws":[],"proposals":[]}
     for url,(key,label,desc,body,group,index) in PAGES.items():
         if key not in ('', 'laws') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
@@ -378,7 +383,8 @@ gtag('js',new Date());
 gtag('config','G-6PSB6QYQCQ',{'allow_google_signals':false,'allow_ad_personalization_signals':false});
 </script></head>""",1)
         page=page.replace("</head>",('<link rel="canonical" href="'+E(SITE+url,quote=True)+'">' if index else '<meta name="robots" content="noindex,follow">')+"</head>",1)
-        page=page.replace('id="app" aria-live="polite"></div>','id="app" aria-live="polite">'+body+'</div>',1)
+        marker=' data-static' if key!='@reader' else ''
+        page=page.replace('id="app" aria-live="polite"></div>','id="app" aria-live="polite"'+marker+'>'+body+'</div>',1)
         target=OUT/url.strip("/")/"index.html";target.parent.mkdir(parents=True,exist_ok=True);target.write_text(page,encoding="utf-8")
         if index:groups[group].append(url)
     for group,urls in groups.items():write_xml("sitemap-"+group+".xml",urls)
@@ -386,6 +392,9 @@ gtag('config','G-6PSB6QYQCQ',{'allow_google_signals':false,'allow_ad_personaliza
     (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+SITE+"/sitemap.xml\n",encoding="utf-8")
     (OUT/".nojekyll").touch()
     (OUT/"CNAME").write_text("openlawindia.org\n",encoding="utf-8")
+    for url in re.findall(r'<a href="([^"]+)"',PAGES["/recent/"][3]):
+        if url.startswith("/") and (url not in PAGES or not (OUT/url.strip("/")/"index.html").is_file()):
+            raise ValueError("Missing recent history destination: "+url)
     assert (OUT/"index.html").exists()
     for url in sum(groups.values(),[]): assert (OUT/url.strip("/")/"index.html").is_file()
     print("Indexed:", {g:len(u) for g,u in groups.items()}, "optional failures:",len(FAILURES))
