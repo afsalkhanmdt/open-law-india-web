@@ -183,37 +183,6 @@ def recent_updates(proposals):
     draft=("child-care-protection-rehabilitation-2026","The Child (Care, Protection & Rehabilitation) Bill, 2026","2026-12-02","Preliminary draft proposing amendments to the Juvenile Justice (Care and Protection of Children) Act, 2015; published for public consultation.")
     records.append(dict(slug=draft[0], title=draft[1], date=draft[2], summary=draft[3],
                         status="Consultation draft", pdf="https://www.wcd.gov.in/public/images/uploaded/1796212965_cxxURWytmh.pdf"))
-    for r in records:
-        slug=r["slug"]
-        if not re.fullmatch("[a-z0-9.-]+",slug) or slug in (".",".."):
-            raise ValueError("Invalid bill path")
-        key="bills/"+slug
-        url="/"+key+"/"
-        if key in ROUTES: raise ValueError("Duplicate bill path")
-        ROUTES[key]=url
-        name=r["title"]
-        date=r.get("statusDate",r["date"])
-        status=r["status"]
-        summary=r.get("summary") or "Government bill introduced in "+r["house"]+" on "+r["date"]+"."
-        body=head(name,"Central · "+status+" · "+date)+notice("Dates reflect available evidence. Assent alone does not establish commencement.")
-        body+="<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section>"
-        for label,field in [("Bill number","number"),("Ministry","ministry"),("Enacted as","act"),("Act number","actNumber"),("Act year","actYear")]:
-            if r.get(field): body+="<p>"+label+" · "+E(str(r[field]))+"</p>"
-        if r.get("history"):
-            body+="<h2>Legislative history</h2><ol>"
-            for event in r["history"]:
-                body+="<li>"+E(event["date"])+" · "+link(event["event"],event["source"])+"</li>"
-            body+="</ol>"+link("Parliament register",r.get("source",official))
-        docs=r.get("documents",{})
-        pdf=r.get("pdf") or docs.get("billPassedInBothHousesFile") or docs.get("billIntroducedFile")
-        for field,label in [("billIntroducedFile","Introduced text"),("billPassedInLSFile","Lok Sabha text"),("billPassedInRSFile","Rajya Sabha text"),("billPassedInBothHousesFile","Both Houses"),("billGazettedFile","Gazette"),("reportFile","Committee report")]:
-            if docs.get(field): body+="<p>"+link(label,docs[field])+"</p>"
-        if pdf and pdf.startswith(("https://sansad.in/getFile/","https://www.wcd.gov.in/")):
-            body+="<p>"+link("Official document",pdf,"btn")+"</p>"
-            if r.get("pdf"): body+=bill_full_text(pdf)
-            body+="<object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill document'></object>"
-        add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
-        rows.append((date,name,url,"Central · "+status))
     state_records=[
         ("Maharashtra","fire-safety","The Maharashtra Fire Prevention and Life Safety Measures (Amendment) Bill, 2026","2026-12-11","https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill99of2026MH.pdf","Introduced","Proposes changes to building height permissions, fire safety requirements, occupancy classifications and the Fire Protection Fund."),
         ("Kerala","sports-welfare","The Kerala Sportspersons’ Welfare, Sports Development and Governance Bill, 2026","2026-12-02","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill41-2026KL.pdf","Gazette publication","Concerns sportsperson welfare, sports development and governance."),
@@ -233,7 +202,49 @@ def recent_updates(proposals):
     })
     def pdf_reader(pdf):
         return "<section class='bill-document'><h2>Read the original bill</h2><p>"+link("Open source PDF in a separate page",pdf)+"</p><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Original bill PDF'><p>Inline PDF unavailable in this browser. "+link("Open PDF",pdf)+"</p></object></section>"
+    known_kerala={"41":"sports-welfare","34":"university-laws-2","35":"fiscal-responsibility","37":"psc-universities","38":"shops","33":"university-laws"}
+    published=set()
+    for r in records:
+        slug=r["slug"]
+        if not re.fullmatch("[a-z0-9.-]+",slug) or slug in (".",".."):
+            raise ValueError("Invalid bill path")
+        region=r.get("jurisdiction","Central")
+        key="bills/"+slug
+        if region=="Kerala":
+            alias=known_kerala.get(r["number"])
+            if alias:
+                published.add(alias)
+                key="bills/kerala/"+alias+"-2026"
+                r["summary"]=verified_summaries.get(alias)
+            r["summary"]=r.get("summary") or "Published by the Kerala Legislative Assembly. Passage and assent have not been verified."
+        url="/"+key+"/"
+        if key in ROUTES: raise ValueError("Duplicate bill path")
+        ROUTES[key]=url
+        name=r["title"]
+        date=r.get("statusDate",r["date"])
+        status=r["status"]
+        summary=r.get("summary") or "Government bill introduced in "+r["house"]+" on "+r["date"]+"."
+        body=head(name,region+" · "+status+" · "+date)+notice("Dates reflect available evidence. Assent alone does not establish commencement.")
+        body+="<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section>"
+        for label,field in [("Bill number","number"),("Ministry","ministry"),("Enacted as","act"),("Act number","actNumber"),("Act year","actYear")]:
+            if r.get(field): body+="<p>"+label+" · "+E(str(r[field]))+"</p>"
+        if r.get("history"):
+            body+="<h2>Legislative history</h2><ol>"
+            for event in r["history"]:
+                body+="<li>"+E(event["date"])+" · "+link(event["event"],event["source"])+"</li>"
+            body+="</ol>"+link("Official register",r.get("source",official))
+        docs=r.get("documents",{})
+        pdf=r.get("pdf") or docs.get("billPassedInBothHousesFile") or docs.get("billIntroducedFile")
+        for field,label in [("billIntroducedFile","Introduced text"),("billPassedInLSFile","Lok Sabha text"),("billPassedInRSFile","Rajya Sabha text"),("billPassedInBothHousesFile","Both Houses"),("billGazettedFile","Gazette"),("reportFile","Committee report")]:
+            if docs.get(field): body+="<p>"+link(label,docs[field])+"</p>"
+        if pdf and pdf.startswith(("https://sansad.in/getFile/","https://www.wcd.gov.in/","https://www.niyamasabha.org/","https://niyamasabha.org/")):
+            body+="<p>"+link("Official document",pdf,"btn")+"</p>"
+            if region=="Central" and r.get("pdf"): body+=bill_full_text(pdf)
+            body+="<object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill document'></object>"
+        add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
+        rows.append((date,name,url,region+" · "+status))
     for state,slug,name,date,pdf,event,summary in state_records:
+        if slug in published: continue
         summary=verified_summaries.get(slug,summary+" Detailed clause-level summary pending source verification.")
         key="bills/"+state.lower()+"/"+slug+"-2026"
         url="/"+key+"/"
