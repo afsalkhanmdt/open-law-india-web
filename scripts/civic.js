@@ -1,6 +1,9 @@
 (()=>{
   const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
   const path=location.pathname
+  const locale=document.documentElement.lang||'en'
+  const messages={en:{bookmarked:'Bookmarked on this browser. Find it under More.',removed:'Bookmark removed.',unavailable:'Storage unavailable.'}}
+  const strings=messages[locale]||messages.en
   const track=(name,params={})=>window.gtag?.('event',name,{content_id:path,...params})
   function read(key,fallback){
     try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
@@ -18,9 +21,9 @@
     bookmark.onclick=()=>{
       if(saved[path])delete saved[path]
       else saved[path]=$('main h1').textContent
-      if(!write('oli-saved',saved)){$('#feedback').textContent='Storage unavailable.';return}
+      if(!write('oli-saved',saved)){$('#feedback').textContent=strings.unavailable;return}
       bookmark.setAttribute('aria-pressed',String(!!saved[path]))
-      $('#feedback').textContent=saved[path]?'Bookmarked on this browser. Find it under More.':'Bookmark removed.'
+      $('#feedback').textContent=saved[path]?strings.bookmarked:strings.removed
       if(saved[path])track('bookmark_added')
     }
   }
@@ -105,6 +108,18 @@
   const archive=$('.paper')?.closest('details')
   if(archive&&location.hash.match(/^#(doc-|note-)/))archive.open=true
   const draft=$('#draft')
+  if($('#matches')){
+    for(const link of all('.topics a')){
+      if(link.search===location.search)link.setAttribute('aria-current','page')
+    }
+  }
+  if($('#discussion')){
+    document.addEventListener('discussion-ready',()=>{
+      const box=$('#discussion')
+      const help=box.querySelector('h2+p')||box.querySelector('p')
+      if(help)help.textContent='Choose a position or write a comment. Your contribution will be screened before publication.'
+    })
+  }
   if(draft){
     const reveal=()=>{if(location.hash.startsWith('#doc-'))draft.open=true}
     reveal();addEventListener('hashchange',reveal)
@@ -138,7 +153,7 @@
   }
   // Count only published positions. Never infer a vote from a button click.
   async function counts(){
-    for(const node of all('[data-count]')){
+    await Promise.all(all('[data-count]').map(async node=>{
       const topic=node.dataset.count
       try{
         const r=await fetch('https://openlawindia-community.afsalkhanmdt.workers.dev/posts?topic='+encodeURIComponent(topic))
@@ -148,7 +163,7 @@
         const label=n('Support')+' support · '+n('Oppose')+' oppose · '+posts.length+' comment'+(posts.length===1?'':'s')
         node.textContent=(more?'Latest 50 · ':'')+label
       }catch{node.textContent='Discussion counts unavailable'}
-    }
+    }))
   }
   counts()
   document.addEventListener('posted',counts)

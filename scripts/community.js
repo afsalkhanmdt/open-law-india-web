@@ -368,6 +368,7 @@
         if(published)window.gtag?.('event',idea?'idea_published':'comment_published',{content_id:location.pathname})
         form.reset();clearReply();status.scrollIntoView({block:'center'});form.querySelector('select')?.dispatchEvent(new Event('change'));document.dispatchEvent(new Event('posted'))
         window.gtag?.('event',idea?'idea_received':'comment_received',{moderation_state:result.state})
+        if(!idea&&data.get('stance')==='Amendment')window.gtag?.('event','amendment_received',{content_id:location.pathname})
         await page().catch(()=>{})
       }catch(err){status.textContent=err.message}
       finally{submit.disabled=false}

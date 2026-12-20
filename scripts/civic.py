@@ -91,7 +91,7 @@ def proposal(record,others,text,markdown,discussion):
     <h2>How could this affect you?</h2><p>{esc(impact)}</p>
     <h2>Potential benefits and concerns</h2><p><strong>Benefit</strong> · {esc(benefit)}</p><p><strong>Concern</strong> · {esc(concern)}</p>
     <div class="actions"><button data-stance="Support">Support</button><button data-stance="Oppose">Oppose</button></div>
-    <p>Choose a position and post a comment to have it counted. Counts reflect published comments, including repeat contributions.</p>
+    <p>Post a comment to register your position. Counts include repeat comments.</p>
     <small data-count="{esc(key)}">Positions are counted with published comments.</small>
     <p><a class="btn" href="#discussion">Share your opinion</a></p>
     <h2>Key provisions</h2><ul>{''.join('<li>'+esc(s)+'</li>' for s in points)}</ul>

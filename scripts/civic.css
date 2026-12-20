@@ -112,7 +112,7 @@ label:has([type=checkbox]){min-height:44px;cursor:pointer}
 }
 @media(min-width:920px){
  .primary{position:static;box-shadow:none;border:none;gap:22px}
- .primary>*{font-size:.94rem;flex-direction:row;gap:7px!important;min-height:70px!important}
+ .primary>*{flex:none;white-space:nowrap;font-size:.94rem;flex-direction:row;gap:7px!important;min-height:70px!important}
  .primary [aria-current]{background:none;box-shadow:inset 0 -3px var(--green)}
  #nav-toggle{display:none}
  #sidebar{top:72px;right:max(6%,calc((100% - 960px)/2))}
@@ -133,3 +133,18 @@ label:has([type=checkbox]){min-height:44px;cursor:pointer}
 .find select{width:100%}
 .ui-icon+span{margin-inline-start:5px}
 html[dir=rtl] .tools a{margin-left:auto;margin-right:0}
+/* Keep the first result visible on a phone. */
+#app:has(#matches) .topics{display:flex;flex-wrap:wrap;gap:6px}
+#app:has(#matches) .topics a{min-height:44px;padding:6px 10px;border-radius:24px}
+#app:has(#matches) .topics svg{display:none}
+#app:has(#matches) .find:not(.global){display:grid;grid-template-columns:1fr 1fr}
+#app:has(#matches) select{padding-inline:7px}
+#app:has(#matches) .lead{font-size:.93rem}
+#discussion .post-actions small{display:none}
+.community .post-actions small{font-size:.86rem}
+#discussion .post-actions{margin-bottom:10px}
+.community:has(#idea){display:flex;flex-direction:column}
+.community:has(#idea)>.post-actions{order:1}
+input,textarea{scroll-margin-block:72px 100px}
+@media(min-width:700px){#app:has(#matches) .find:not(.global){grid-template-columns:repeat(4,1fr)}}
+.topics a[aria-current]{background:var(--soft);border-color:var(--green)}
