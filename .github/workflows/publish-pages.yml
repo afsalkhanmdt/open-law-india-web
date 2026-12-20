@@ -20,6 +20,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Generate crawlable pages and XML sitemaps
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/build.py
       - name: Check generated JavaScript
         run: node --check dist/assets/site.js && node --check dist/assets/routes.js
