@@ -119,9 +119,9 @@ def cards(rows):
         "Central Gazette":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/></svg>',
         "Central Ordinances":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 3h10M7 7v14h10V7M10 11v6M14 11v6"/></svg>'
     }
-    descriptions={"/laws/"+path:CATEGORY_SUMMARIES.get("laws/"+path,"Browse this collection in the legal archive.") for path,_ in CATS}
+    descriptions={"/laws/"+path+"/":CATEGORY_SUMMARIES.get("laws/"+path,"Browse this collection in the legal archive.") for path,_ in CATS}
     descriptions.update({url:"Citizen draft · Not enacted" for _,url in rows if url.startswith("/proposals/")})
-    descriptions["/laws/central/amending-acts"]="Amending Acts change existing laws by adding, replacing or removing provisions. Read them with the original Act and subsequent amendments."
+    descriptions["/laws/central/amending-acts/"]="Amending Acts change existing laws by adding, replacing or removing provisions. Read them with the original Act and subsequent amendments."
     return '<div class="grid">'+''.join('<a class="card" href="'+E(url,quote=True)+'">'+icons.get(label,icons["Central Acts"])+'<h3>'+E(label)+'</h3><p>'+E(descriptions.get(url,"Browse this collection in the legal archive."))+'</p><span class="go">Read more →</span></a>' for label,url in rows)+'</div>'
 
 def listing(rows):
