@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Build a crawlable, bounded snapshot of the public law archive for GitHub Pages."""
+import concurrent.futures as cf
+import datetime as dt
+import html
+import json
+import os
+import pathlib
+import re
+import shutil
+import sys
+import time
+import urllib.parse as up
+import urllib.request as ur
+import xml.etree.ElementTree as ET
+
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+OUT=ROOT/"dist"
+SITE="https://openlawindia.org"
+REPO="afsalkhanmdt/open-law-india"
+GH="https://github.com/"+REPO
+API="https://api.github.com/repos/"+REPO
+RAW="https://raw.githubusercontent.com/"
+CATS=[("constitution","Constitution"),("central/acts","Central Acts"),("central/amending-acts","Amending Acts"),("central/gazette","Central Gazette"),("central/ordinances","Ordinances"),("states","State laws"),("union-territories","Union territories"),("regulators","Regulations"),("courts","Court judgments"),("tribunals","Tribunal orders")]
+NOTICE="Independent archive: coverage is incomplete and may not reflect the latest amendments, commencement dates or law currently in force. Verify against official sources."
+STAMP=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+E=html.escape
+PAGES={}
+ROUTES={}
+FAILURES=[]
+
+def encoded(path):
+    return up.quote(path,safe="/")
+
+def get(url,as_json=False):
+    headers={"User-Agent":"OpenLawIndia-Pages/1.0","Accept":"application/vnd.github+json" if as_json else "text/plain"}
+    # The optional GitHub Actions token is restricted to the website repository.
+    # Public data is fetched without a token; no token ever reaches a visitor.
+    for i in range(3):
+        try:
+            with ur.urlopen(ur.Request(url,headers=headers),timeout=35) as r:
+                b=r.read(5*1024*1024+1)
+                if len(b)>5*1024*1024: raise ValueError("source too large")
+                return json.loads(b) if as_json else b.decode("utf-8")
+        except Exception:
+            if i==2: raise
+            time.sleep(1.5*(i+1))
+
+def contents(path):
+    value=get(API+"/contents/"+encoded(path)+"?ref=main",True)
+    if not isinstance(value,list): raise ValueError("Not a directory: "+path)
+    return [x for x in value if x.get("type") in ("dir","file")]
+
+def raw(path,repo=REPO,ref="main"):
+    return get(RAW+repo+"/"+ref+"/"+encoded(path))
+
+def source(path,folder=False):
+    return GH+("/tree/main/" if folder else "/blob/main/")+encoded(path)
+
+def title(path):
+    return path.rsplit("/",1)[-1].removesuffix(".md").replace("-"," ").title()
+
+def href(key):
+    return ROUTES.get(key,"/reader/?path="+up.quote(key,safe=""))
+
+def link(label,url,cls=""):
+    return '<a href="'+E(url,quote=True)+'"'+(' class="'+E(cls,quote=True)+'"' if cls else '')+'>'+E(label)+'</a>'
+
+def head(label,description=""):
+    return "<h1>"+E(label)+"</h1>"+("<p class='lead'>"+E(description)+"</p>" if description else "")
+
+def notice(text=NOTICE):
+    return "<div class='notice'>"+E(text)+"</div>"
+
+def markdown(text):
+    # Render escaped source text only. No executable HTML or untrusted links.
+    parts=[]; paragraph=[]; items=[]; fence=False; code=[]
+    def flush():
+        if paragraph: parts.append("<p>"+E(" ".join(paragraph))+"</p>"); paragraph.clear()
+        if items: parts.append("<ul>"+"".join("<li>"+E(x)+"</li>" for x in items)+"</ul>");items.clear()
+    for line in text.splitlines():
+        if line.startswith("\x60\x60\x60"):
+            flush()
+            if fence: parts.append("<pre>"+E("\n".join(code))+"</pre>");code.clear()
+            fence=not fence;continue
+        if fence:code.append(line);continue
+        if not line.strip(): flush();continue
+        m=re.match(r"^(#{1,6})\s+(.*)$",line)
+        if m:
+            flush();n=min(4,len(m.group(1))+1);parts.append(f"<h{n}>"+E(m.group(2))+f"</h{n}>");continue
+        m=re.match(r"^\s*[-*]\s+(.*)$",line)
+        if m:
+            if paragraph:flush()
+            items.append(m.group(1));continue
+        if items:flush()
+        paragraph.append(line)
+    flush()
+    if code:parts.append("<pre>"+E("\n".join(code))+"</pre>")
+    return "<article class='paper'>"+"".join(parts)+"</article>"
+
+def add(key,url,label,desc,body,group="pages",index=True):
+    if not url.startswith("/") or ".." in url.split("/"): raise ValueError(url)
+    ROUTES[key]=url
+    PAGES[url]=(key,label,desc,body,group,index)
+
+def listing(rows):
+    return '<input type="search" class="filter" id="static-filter" aria-label="Filter titles in this directory" placeholder="Filter titles in this directory"><p class="muted" id="static-count">'+str(len(rows))+' entries shown</p><div class="listing" id="static-list">'+''.join(link(label,url,"item") for label,url in rows)+"</div>"
+
+def fetch_optional(task):
+    key,path,repo,ref=task
+    try:return key,raw(path,repo,ref)
+    except Exception as exc:
+        FAILURES.append(f"{key}: {type(exc).__name__}")
+        return key,None
+
+def fetch_many(tasks):
+    with cf.ThreadPoolExecutor(max_workers=8) as executor:
+        return dict(executor.map(fetch_optional,tasks))
+
+def write_xml(name,urls,index=False):
+    ns="http://www.sitemaps.org/schemas/sitemap/0.9"
+    ET.register_namespace("",ns)
+    root=ET.Element(f"{{{ns}}}"+("sitemapindex" if index else "urlset"))
+    for url in sorted(set(urls)):
+        entry=ET.SubElement(root,f"{{{ns}}}"+("sitemap" if index else "url"))
+        ET.SubElement(entry,f"{{{ns}}}loc").text=SITE+url
+    ET.ElementTree(root).write(OUT/name,encoding="utf-8",xml_declaration=True)
+
+def build():
+    dirs={path:contents(path) for path,_ in CATS}
+    acts=[x for x in dirs["central/acts"] if x["type"]=="dir"]
+    articles=[x for x in dirs["constitution"] if x["type"]=="file" and re.fullmatch(r"art-[\w-]+\.md",x["name"])]
+    if not acts or not articles:raise ValueError("Missing archive indexes; refusing incomplete deployment")
+    tasks=[("guide","CONTRIBUTING.md",REPO,"main")]
+    tasks += [("laws/"+x["path"],x["path"]+"/README.md",REPO,"main") for x in acts]
+    tasks += [("laws/"+x["path"],x["path"],REPO,"main") for x in articles]
+    proposals=[]
+    for page in range(1,11):
+        rows=get(API+f"/pulls?state=open&per_page=100&page={page}",True)
+        for p in rows:
+            if p.get("base",{}).get("ref")!="main":continue
+            if not (p["title"].startswith("[Public Law Proposal]") or any(l["name"]=="public-law-proposal" for l in p.get("labels",[]))):continue
+            files=get(API+f"/pulls/{p['number']}/files?per_page=100",True)
+            f=next((x for x in files if re.fullmatch(r"proposals/india/[^/]+\.md",x["filename"]) and x["status"]!="removed"),None)
+            if not f or not p.get("head",{}).get("repo"):continue
+            key="proposals/"+str(p["number"])
+            proposals.append((key,p))
+            tasks.append((key,f["filename"],p["head"]["repo"]["full_name"],p["head"]["sha"]))
+        if len(rows)<100:break
+    # Fail closed when core content cannot be retrieved. Optional individual
+    # source omissions are never advertised as full, indexable document pages.
+    texts=fetch_many(tasks)
+    if not texts.get("guide"):raise ValueError("Contribution guide unavailable")
+    if sum(bool(texts.get("laws/"+x["path"])) for x in articles)<len(articles)*0.9:
+        raise ValueError("Too many constitution articles unavailable")
+    if sum(bool(texts.get("laws/"+x["path"])) for x in acts)<len(acts)*0.9:
+        raise ValueError("Too many Act summaries unavailable")
+    if any(not texts.get(k) for k,_ in proposals):raise ValueError("Proposal text unavailable")
+    # Allocate URLs before writing indexes and links.
+    for path,name in CATS: ROUTES["laws/"+path]="/laws/"+encoded(path)+"/"
+    ROUTES.update({"":"/","laws":"/laws/","proposals":"/proposals/","contribute":"/contribute/","about":"/about/"})
+    for x in acts:
+        k="laws/"+x["path"]
+        if texts.get(k): ROUTES[k]="/"+encoded(k)+"/"
+    for x in articles:
+        k="laws/"+x["path"]
+        if texts.get(k): ROUTES[k]="/"+encoded(k.removesuffix(".md"))+"/"
+    for k,p in proposals:ROUTES[k]="/"+k+"/"
+    for x in acts:
+        k="laws/"+x["path"]; t=texts.get(k)
+        if not t:continue
+        name=re.sub(r"^#+\s*","",t.splitlines()[0]).strip() or title(x["path"])
+        body=head(name,"Act record in the Open Law India archive")+notice()+link("Browse individual sections","/reader/?path="+up.quote(k,safe=""),"btn")+ " "+link("Original archive",source(x["path"],True))+markdown(t)
+        add(k,ROUTES[k],name,f"Read the archive record and source documents for {name}.",body,"laws")
+    for x in articles:
+        k="laws/"+x["path"];t=texts.get(k)
+        if not t:continue
+        name="Constitution of India — "+title(x["path"]).replace("Art ","Article ",1)
+        add(k,ROUTES[k],name,f"Read {name} from the legal archive.",head(name)+notice()+link("Original article and version history",source(x["path"]))+markdown(t),"laws")
+    for path,name in CATS:
+        k="laws/"+path
+        rows=[(title(x["name"]),href("laws/"+x["path"])) for x in dirs[path]]
+        body=head(name,"Browse the archive by document or directory.")+notice()+link("View on GitHub",source(path,True))+listing(rows)
+        add(k,ROUTES[k],name,f"Browse {name.lower()} in the Indian law archive.",body,"laws")
+    add("laws","/laws/","Browse Indian law","Browse constitutional articles, Central Acts and legal archive categories.",head("Browse Indian law","Explore the legal texts collected in the repository's main branch.")+notice()+listing([(name,href("laws/"+path)) for path,name in CATS]),"laws")
+    prop_rows=[]
+    for key,p in proposals:
+        name=re.sub(r"^\[Public Law Proposal\]\s*(India:\s*)?","",p["title"],flags=re.I)
+        prop_rows.append((name,href(key)))
+        body=head(name,"Public law proposal · #"+str(p["number"]))+notice("Open citizen draft — not enacted law. Status checked "+STAMP+". Verify current status on GitHub.")+link("Join discussion on GitHub",p["html_url"],"btn")+" "+link("Review changes",p["html_url"]+"/files")+markdown(texts[key])
+        add(key,href(key),name,"Citizen draft for public discussion, not enacted law: "+name,body,"proposals")
+    props=head("Citizen proposals","Review proposed laws and suggest amendments.")+notice("These drafts are not enacted law. Open proposals as of "+STAMP+".")
+    props+=link("How to contribute","/contribute/","btn")+ (listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+ "<p>"+link("Check live proposals on GitHub",GH+"/pulls")+"</p>"
+    add("proposals","/proposals/","Citizen proposals","Public legislative proposals for India, open for review.",props,"proposals")
+    add("contribute","/contribute/","Contribute","Learn how to submit a citizen legislative proposal.",head("Contribute")+link("Fork the law repository",GH+"/fork","btn")+markdown(texts["guide"]))
+    add("about","/about/","About Open Law India","Independent public initiative for legal transparency and citizen proposals.",head("About Open Law India","Independent and open.")+"<p>The archive originates from "+link("lexifina/india-law","https://github.com/lexifina/india-law")+". This is not a government website or a source of legal advice.</p>"+notice()+link("Archive methodology and limitations",GH+"/blob/main/README.md"))
+    home="<section class='hero'>"+head("Law belongs to the people.","Explore India's legal archive and review citizen proposals for new laws.")+"<div class='actions'>"+link("Browse laws","/laws/","btn")+link("Explore proposals","/proposals/","btn outline")+"</div></section>"+notice()+"<section class='section'><h2>Open proposals</h2>"+(listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+"</section><section class='section'><h2>Explore the archive</h2>"+listing([(name,href("laws/"+path)) for path,name in CATS]).replace('id="static-filter"','hidden').replace('id="static-count"','hidden').replace('id="static-list"','')+"</section>"
+    add("","/","Open Law India","Browse Indian laws and contribute to public legislative proposals.",home)
+    # The on-demand reader covers deeper archive paths without declaring every
+    # one of the millions of archived documents an indexed page.
+    add("@reader","/reader/","Archive reader","Browse documents not pre-rendered in the sitemap.",head("Archive reader","Loading document from the public repository."),index=False)
+    template=(ROOT/"index.html").read_text(encoding="utf-8")
+    css=re.search(r"<style>(.*?)</style>",template,re.S).group(1)
+    js=re.search(r"<script>(.*?)</script>",template,re.S).group(1)
+    js=js.replace("const route=(section,path='')=>'#/'+section+(path?'/'+enc(path):'');",
+       "const route=(section,path='')=>{const key=section+(path?'/'+path:'');return SEO_ROUTES[key]||('/reader/?path='+encodeURIComponent(key))};")
+    js=js.replace("String(v).startsWith('#/')?v:safeURL(v)","String(v).startsWith('#/')||(String(v).startsWith('/')&&!String(v).startsWith('//'))?v:safeURL(v)")
+    js=js.replace("href:'#/'","href:'/'")
+    js=js.replace("&&/^\\\\d+$/.test(path)","&&/^\\d+$/.test(path)")
+    js=js.replace("let g=++generation;app.replaceChildren();let parts=location.hash.replace(/^#\\/?/,'').split('/');",
+       """let g=++generation;let legacy=location.hash.startsWith('#/');let normalized=location.pathname.endsWith('/')?location.pathname:location.pathname+'/';let key=legacy?location.hash.slice(2):normalized==='/reader/'?(new URLSearchParams(location.search).get('path')||'laws'):(SEO_REVERSE[normalized]||'');let staticPage=!legacy&&normalized!='/reader/'&&Object.prototype.hasOwnProperty.call(SEO_REVERSE,normalized);if(!staticPage)app.replaceChildren();let parts=key.split('/');""")
+    js=js.replace("updateSideNav(page,path);window.scrollTo(0,0);if(page==='laws')",
+       """updateSideNav(page,path);if(staticPage){const input=document.querySelector('#static-filter'),list=document.querySelector('#static-list'),count=document.querySelector('#static-count');if(input&&list&&count){input.addEventListener('input',()=>{const q=input.value.toLowerCase().trim();let n=0;for(const item of list.children){item.hidden=!item.textContent.toLowerCase().includes(q);item.style.display=item.hidden?'none':'';if(!item.hidden)n++}count.textContent=n+' entries shown'})}return}window.scrollTo(0,0);if(page==='laws')""")
+    if "SEO_REVERSE[normalized]" not in js or "if(staticPage)" not in js or "return SEO_ROUTES[key]" not in js:raise ValueError("Template routing changed")
+    template=re.sub(r"<style>.*?</style>",'<link rel="stylesheet" href="/assets/site.css">',template,flags=re.S)
+    template=re.sub(r"<script>.*?</script>",'<script src="/assets/routes.js"></script><script src="/assets/site.js"></script>',template,flags=re.S)
+    template=template.replace('href="#/"','href="/"')
+    nav=link("Overview","/","side-link")+'<p class="side-label">Legal archive</p>'+link("All laws","/laws/","side-link")+''.join(link(name,href("laws/"+path),"side-link") for path,name in CATS)+'<p class="side-label">Public proposals</p>'+link("Open proposals","/proposals/","side-link")+link("How to contribute","/contribute/","side-link")+link("About","/about/","side-link")
+    template=template.replace('aria-label="Law and proposal navigation"></nav>','aria-label="Law and proposal navigation">'+nav+'</nav>')
+    if OUT.exists():shutil.rmtree(OUT)
+    (OUT/"assets").mkdir(parents=True)
+    (OUT/"assets/site.css").write_text(css,encoding="utf-8")
+    (OUT/"assets/site.js").write_text(js,encoding="utf-8")
+    reverse={v:k for k,v in ROUTES.items() if k!="@reader"}
+    (OUT/"assets/routes.js").write_text("const SEO_ROUTES="+json.dumps(ROUTES,ensure_ascii=True)+";const SEO_REVERSE="+json.dumps(reverse,ensure_ascii=True)+";",encoding="utf-8")
+    groups={"pages":[],"laws":[],"proposals":[]}
+    for url,(key,label,desc,body,group,index) in PAGES.items():
+        page=re.sub(r"<title>.*?</title>","<title>"+E(label+(" | Open Law India" if label!="Open Law India" else ""))+"</title>",template,count=1)
+        page=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="'+E(desc,quote=True)+'">',page,count=1)
+        page=page.replace("</head>",('<link rel="canonical" href="'+E(SITE+url,quote=True)+'">' if index else '<meta name="robots" content="noindex,follow">')+"</head>",1)
+        page=page.replace('id="app" aria-live="polite"></div>','id="app" aria-live="polite">'+body+'</div>',1)
+        target=OUT/url.strip("/")/"index.html";target.parent.mkdir(parents=True,exist_ok=True);target.write_text(page,encoding="utf-8")
+        if index:groups[group].append(url)
+    for group,urls in groups.items():write_xml("sitemap-"+group+".xml",urls)
+    write_xml("sitemap.xml",["/sitemap-"+g+".xml" for g in groups],True)
+    (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+SITE+"/sitemap.xml\n",encoding="utf-8")
+    (OUT/".nojekyll").touch()
+    (OUT/"CNAME").write_text("openlawindia.org\n",encoding="utf-8")
+    assert (OUT/"index.html").exists()
+    for url in sum(groups.values(),[]): assert (OUT/url.strip("/")/"index.html").is_file()
+    print("Indexed:", {g:len(u) for g,u in groups.items()}, "optional failures:",len(FAILURES))
+    if FAILURES:print("\n".join(FAILURES[:20]))
+if __name__=="__main__":build()
