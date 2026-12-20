@@ -219,6 +219,7 @@ def build():
     template=template.replace('aria-label="Law and proposal navigation"></nav>','aria-label="Law and proposal navigation">'+nav+'</nav>')
     if OUT.exists():shutil.rmtree(OUT)
     (OUT/"assets").mkdir(parents=True)
+    (OUT/"favicon.svg").write_text("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><rect width=\"100\" height=\"100\" rx=\"20\" fill=\"#142c49\"/><g stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M50 23V76 M31 77H69 M20 35H80 M29 35L17 58H41Z M71 35L59 58H83Z\"/><path d=\"M17 58Q29 72 41 58 M59 58Q71 72 83 58\"/></g><rect x=\"25\" y=\"85\" width=\"17\" height=\"4\" rx=\"2\" fill=\"#ff9933\"/><rect x=\"42\" y=\"85\" width=\"16\" height=\"4\" fill=\"white\"/><rect x=\"58\" y=\"85\" width=\"17\" height=\"4\" rx=\"2\" fill=\"#138808\"/></svg>",encoding="utf-8")
     (OUT/"assets/site.css").write_text(css,encoding="utf-8")
     (OUT/"assets/site.js").write_text(js,encoding="utf-8")
     reverse={v:k for k,v in ROUTES.items() if k!="@reader"}
@@ -227,6 +228,7 @@ def build():
     for url,(key,label,desc,body,group,index) in PAGES.items():
         page=re.sub(r"<title>.*?</title>","<title>"+E(label+(" | Open Law India" if label!="Open Law India" else ""))+"</title>",template,count=1)
         page=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="'+E(desc,quote=True)+'">',page,count=1)
+        page=page.replace("</head>", '<link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>',1)
         page=page.replace("</head>", """<script async src="https://www.googletagmanager.com/gtag/js?id=G-6PSB6QYQCQ"></script>
 <script>
 window.dataLayer=window.dataLayer||[];
