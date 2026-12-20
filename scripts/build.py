@@ -309,7 +309,7 @@ def build():
     for key,p in proposals:
         name=re.sub(r"^\[Public Law Proposal\]\s*(India:\s*)?","",p["title"],flags=re.I)
         prop_rows.append((name,href(key)))
-        body=head(name,"Public law proposal · #"+str(p["number"]))+notice("Open citizen draft — not enacted law. Status checked "+STAMP+". Verify current status on GitHub.")+link("Join discussion on GitHub",p["html_url"],"btn")+" "+link("Review changes",p["html_url"]+"/files")+markdown(texts[key])
+        body=head(name,"Public law proposal · #"+str(p["number"]))+notice("Open public draft — not enacted law. This collection includes citizen proposals and independent published drafts. Check each entry for its author, source and legislative status. Status checked "+STAMP+".")+link("Join discussion on GitHub",p["html_url"],"btn")+" "+link("Review changes",p["html_url"]+"/files")+markdown(texts[key])
         add(key,href(key),name,"Citizen draft for public discussion, not enacted law: "+name,body,"proposals")
     props=head("Citizen proposals","Review proposed laws and suggest amendments.")+notice("These drafts are not enacted law. Open proposals as of "+STAMP+".")
     props+=link("How to contribute","/contribute/","btn")+ (cards(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+ "<p>"+link("Check live proposals on GitHub",proposal_gh+"/pulls")+"</p>"
