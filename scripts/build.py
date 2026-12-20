@@ -222,7 +222,7 @@ def recent_updates(proposals):
         ROUTES[key]=url
         name=r["title"]
         date=r.get("statusDate",r["date"])
-        status=r["status"]
+        status=r["status"]+(" (date first observed)" if r.get("observed") else "")
         summary=r.get("summary") or "Government bill introduced in "+r["house"]+" on "+r["date"]+"."
         body=head(name,region+" · "+status+" · "+date)+notice("Dates reflect available evidence. Assent alone does not establish commencement.")
         body+="<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section>"
@@ -255,7 +255,7 @@ def recent_updates(proposals):
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,state+" · "+event))
     for key,p in proposals:
-        rows.append((p["changed"][:10],re.sub(r"^\\[Public Law Proposal\\]\\s*","",p["title"],flags=re.I),href(key),"Citizen proposal"))
+        rows.append((p["changed"][:10],re.sub(r"^\[Public Law Proposal\]\s*","",p["title"],flags=re.I),href(key),"Citizen proposal"))
     rows.sort(key=lambda x:x[0],reverse=True)
     def timeline(limit):
         items=[]
