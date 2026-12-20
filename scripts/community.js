@@ -65,7 +65,7 @@
 })()
 
 ;(async function discussion(){
-  const endpoint='' // Set to the verified Worker origin after provisioning.
+  const endpoint='https://openlawindia-community.afsalkhanmdt.workers.dev'
   const box=document.querySelector('.community[data-topic]')
   if(!endpoint||!box)return
   const url=endpoint+'/posts?topic='+encodeURIComponent(box.dataset.topic)
@@ -86,7 +86,7 @@
     }
     return enabled
   }
-  try{if(!await refresh())return}catch{status.textContent='Public posting is temporarily unavailable.';return}
+  try{if(!await refresh())return}catch{status.textContent='Public posting is temporarily unavailable. Please try again later.';return}
   const idea=document.querySelector('#idea'),form=element('form','')
   if(!idea){
     const label=element('label','Your comment or proposed amendment')
