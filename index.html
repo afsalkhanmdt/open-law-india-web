@@ -86,6 +86,7 @@ decorateIcons();const iconObserver=new MutationObserver(decorateIcons);iconObser
 
 // Extractive previews only: never infer legal obligations or current status.
 function addReadingPreview(){
+ if(location.pathname==='/'&&(!location.hash||location.hash==='#/'))return;
  if(app.querySelector('.tldr'))return;
  const paper=app.querySelector('.paper'), heading=app.querySelector('h1');
  if(!heading)return;
