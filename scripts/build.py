@@ -41,6 +41,9 @@ def get(url,as_json=False):
     headers={"User-Agent":"OpenLawIndia-Pages/1.0","Accept":"application/vnd.github+json" if as_json else "text/plain"}
     # The optional GitHub Actions token is restricted to the website repository.
     # Public data is fetched without a token; no token ever reaches a visitor.
+    token=os.environ.get('GITHUB_TOKEN')
+    if token and up.urlparse(url).hostname=='api.github.com':
+        headers['Authorization']='Bearer '+token
     for i in range(3):
         try:
             with ur.urlopen(ur.Request(url,headers=headers),timeout=35) as r:
