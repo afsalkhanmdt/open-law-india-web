@@ -112,8 +112,12 @@ def add(key,url,label,desc,body,group="pages",index=True):
     PAGES[url]=(key,label,desc,body,group,index)
 
 def cards(rows):
-    icon='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg>'
-    return '<div class="grid">'+''.join('<a class="card" href="'+E(url,quote=True)+'">'+icon+'<h3>'+E(label)+'</h3><p>'+('Citizen draft · Not enacted' if url.startswith('/proposals/') else 'Explore the legal archive')+'</p><span class="go">Read more →</span></a>' for label,url in rows)+'</div>'
+    icon='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg>'
+    descriptions={url:CATEGORY_SUMMARIES.get("laws/"+path,"Browse this collection in the legal archive.") for path,_ in []}
+    descriptions={"/laws/"+path:CATEGORY_SUMMARIES.get("laws/"+path,"Browse this collection in the legal archive.") for path,_ in CATS}
+    descriptions.update({url:"Citizen draft · Not enacted" for _,url in rows if url.startswith("/proposals/")})
+    descriptions["/laws/central/amending-acts"]="Amending Acts alter existing laws. This collection includes amendment Acts as enacted, with their provisions and legal effect."
+    return '<div class="grid">'+''.join('<a class="card" href="'+E(url,quote=True)+'">'+icon+'<h3>'+E(label)+'</h3><p>'+E(descriptions.get(url,"Browse this collection in the legal archive."))+'</p><span class="go">Read more →</span></a>' for label,url in rows)+'</div>'
 
 def listing(rows):
     return '<input type="search" class="filter" id="static-filter" aria-label="Filter titles in this directory" placeholder="Filter titles in this directory"><p class="muted" id="static-count">'+str(len(rows))+' entries shown</p><div class="listing" id="static-list">'+''.join(link(label,url,"item") for label,url in rows)+"</div>"
