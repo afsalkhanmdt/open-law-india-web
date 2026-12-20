@@ -117,7 +117,7 @@
     document.addEventListener('discussion-ready',()=>{
       const box=$('#discussion')
       const help=box.querySelector('h2+p')||box.querySelector('p')
-      if(help)help.textContent='Choose a position or write a comment. Your contribution will be screened before publication.'
+      if(help)help.textContent='Comments are optional and do not change your vote. Your contribution will be screened before publication.'
     })
   }
   if(draft){
@@ -151,20 +151,74 @@
     }
     for(const a of all('a[href="#discussion"]'))a.onclick=()=>track('discussion_join')
   }
-  // Count only published positions. Never infer a vote from a button click.
-  async function counts(){
-    await Promise.all(all('[data-count]').map(async node=>{
-      const topic=node.dataset.count
+  // Keep the random key for each proposal on this browser. Never put it in URLs or analytics.
+  for(const box of all('[data-ballot]')){
+    const topic=box.dataset.ballot
+    const url='https://openlawindia-community.afsalkhanmdt.workers.dev/votes?topic='+encodeURIComponent(topic)
+    const key='oli-vote:'+topic
+    const buttons=[...box.querySelectorAll('[data-choice]')]
+    const status=box.querySelector('[role=status]')
+    const comments=box.querySelector('[data-comments]')
+    const retry=box.querySelector('[data-retry]')
+    let mine=0,busy=false,again=false
+    async function update(choice){
+      if(busy){again=true;return}
+      busy=true
+      retry.hidden=true
+      buttons.forEach(b=>b.disabled=true)
+      const writing=choice!==undefined
+      if(writing)status.textContent='Saving vote…'
+      let token
       try{
-        const r=await fetch('https://openlawindia-community.afsalkhanmdt.workers.dev/posts?topic='+encodeURIComponent(topic))
-        if(!r.ok)throw Error()
-        const {posts,more}=await r.json()
-        const n=s=>posts.filter(p=>p.stance===s).length
-        const label=n('Support')+' support · '+n('Oppose')+' oppose · '+posts.length+' comment'+(posts.length===1?'':'s')
-        node.textContent=(more?'Latest 50 · ':'')+label
-      }catch{node.textContent='Discussion counts unavailable'}
-    }))
+        token=localStorage.getItem(key)
+        if(!token&&writing){
+          token=crypto.randomUUID().replaceAll('-','')
+          localStorage.setItem(key,token)
+        }
+      }catch{
+        if(writing){
+          status.textContent='Allow storage on this site to vote.'
+          buttons.forEach(b=>b.disabled=false)
+          busy=false
+          return
+        }
+      }
+      try{
+        const r=await fetch(url,{signal:AbortSignal.timeout(12000),...(token?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,choice})}:{})})
+        if(!r.ok)throw Error(String(r.status))
+        const data=await r.json()
+        if(![-1,0,1].includes(data.mine)||![data.up,data.down,data.comments].every(Number.isInteger))throw Error()
+        mine=data.mine
+        buttons.forEach(b=>{
+          const value=Number(b.dataset.choice)
+          b.setAttribute('aria-pressed',String(mine===value))
+          b.querySelector('span').textContent=value===1?data.up:data.down
+          b.disabled=false
+        })
+        comments.textContent=data.comments+(data.comments===1?' comment':' comments')
+        if(writing)box.dispatchEvent(new Event('vote-saved'))
+        status.textContent=mine===1?'Upvoted. Tap again to undo.':mine===-1?'Downvoted. Tap again to undo.':writing?'Vote removed.':''
+      }catch(error){
+        status.textContent=error.message==='429'?'Voting limit reached. Try again later.':writing?'Vote unconfirmed. Reload totals to check.':'Voting unavailable.'
+        retry.hidden=false
+      }finally{
+        busy=false
+        if(again){again=false;update()}
+      }
+    }
+    for(const b of buttons)b.onclick=()=>{
+      const value=Number(b.dataset.choice)
+      update(value===mine?0:value)
+    }
+    retry.onclick=()=>update()
+    document.addEventListener('posted',()=>update())
+    window.addEventListener('pageshow',e=>{if(e.persisted)update()})
+    window.addEventListener('storage',e=>{if(e.key===key||!e.key)update()})
+    if('BroadcastChannel' in window){
+      const channel=new BroadcastChannel(key)
+      channel.onmessage=()=>update()
+      box.addEventListener('vote-saved',()=>channel.postMessage('refresh'))
+    }
+    update()
   }
-  counts()
-  document.addEventListener('posted',counts)
 })()

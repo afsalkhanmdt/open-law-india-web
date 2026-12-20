@@ -148,3 +148,9 @@ html[dir=rtl] .tools a{margin-left:auto;margin-right:0}
 input,textarea{scroll-margin-block:72px 100px}
 @media(min-width:700px){#app:has(#matches) .find:not(.global){grid-template-columns:repeat(4,1fr)}}
 .topics a[aria-current]{background:var(--soft);border-color:var(--green)}
+.ballot{margin-top:auto;padding-top:8px}
+.ballot .actions{gap:6px}
+.ballot [data-choice]{padding:8px 10px;font-size:.94rem;white-space:nowrap;min-height:44px}
+.ballot [data-choice] span{font-variant-numeric:tabular-nums}
+.ballot [role=status]{display:block;line-height:1.5;margin-top:4px}
+.ballot [hidden]{display:none}

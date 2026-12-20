@@ -69,12 +69,21 @@ GUIDES={
     ["Name responsible officers and set service standards.","Offer tracking and help centres.","Provide for deemed approval and expedited service."])
 }
 
+def ballot(key,url):
+    return f"""<div class="ballot" data-ballot="{esc(key)}" role="group" aria-label="Vote on this proposal">
+    <div class="actions">
+    <button type="button" disabled data-choice="1" aria-pressed="false">↑ Upvote <span>–</span></button>
+    <button type="button" disabled data-choice="-1" aria-pressed="false">↓ Downvote <span>–</span></button></div>
+    <small role="status"></small><button type="button" hidden data-retry>Reload totals</button>
+    <a class="counts" href="{esc(url)}#discussion">{icon('Comment')}<span data-comments>Join the discussion</span></a>
+    <noscript>Enable JavaScript to vote.</noscript></div>"""
+
 def cards(records):
     items=''
     for key,url,name,p,guide in records:
         items+=f"""<article class="panel"><small class="stamp">Open for discussion</small>
         <h3><a href="{esc(url)}">{esc(name)}{icon('Arrow')}</a></h3><p>{esc(guide[0])}</p>
-        <a class="counts" href="{esc(url)}#discussion" data-count="{esc(key)}">{icon('Comment')}Join the discussion</a></article>"""
+        {ballot(key,url)}</article>"""
     return '<div class="grid">'+items+'</div>' if items else '<p>No open drafts at present.</p>'
 
 def proposal(record,others,text,markdown,discussion):
@@ -90,10 +99,8 @@ def proposal(record,others,text,markdown,discussion):
     <section class='tldr'><h2>In simple terms</h2><p>{esc(intro)}</p><a href="#discussion">Join the discussion ↓</a></section>
     <h2>How could this affect you?</h2><p>{esc(impact)}</p>
     <h2>Potential benefits and concerns</h2><p><strong>Benefit</strong> · {esc(benefit)}</p><p><strong>Concern</strong> · {esc(concern)}</p>
-    <div class="actions"><button data-stance="Support">Support</button><button data-stance="Oppose">Oppose</button></div>
-    <p>Post a comment to register your position. Counts include repeat comments.</p>
-    <small data-count="{esc(key)}">Positions are counted with published comments.</small>
-    <p><a class="btn" href="#discussion">Share your opinion</a></p>
+    {ballot(key,url)}
+    <p>One vote per browser. Tap again to undo or choose the other side to switch. Comments are optional. These results are an informal poll.</p>
     <h2>Key provisions</h2><ul>{''.join('<li>'+esc(s)+'</li>' for s in points)}</ul>
     <button data-stance="Amendment">Suggest a clause amendment</button>
     <details id="draft"><summary>Full legislative draft{' (PDF) and background' if pdf else ''}</summary>{full}{markdown(text)}</details>
