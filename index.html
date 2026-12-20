@@ -86,7 +86,9 @@ decorateIcons();const iconObserver=new MutationObserver(decorateIcons);iconObser
 
 // Extractive previews only: never infer legal obligations or current status.
 function addReadingPreview(){
- if(location.pathname==='/'&&(!location.hash||location.hash==='#/'))return;
+ if((!location.hash||location.hash==='#/')&&['/','/laws','/laws/'].includes(location.pathname))return;
+ if(/^#\/laws\/?$/.test(location.hash))return;
+ if(location.pathname==='/reader/'&&new URLSearchParams(location.search).get('path')==='laws')return;
  if(app.querySelector('.tldr'))return;
  const paper=app.querySelector('.paper'), heading=app.querySelector('h1');
  if(!heading)return;
