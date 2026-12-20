@@ -14,3 +14,16 @@
 :focus-visible{outline:3px solid var(--green);outline-offset:3px}
 [hidden]{display:none!important}
 @media(max-width:480px){.header-tools{gap:6px}.top .brand .ui-icon{display:none}.top{gap:5px;flex-wrap:wrap}.find button{width:100%}}
+.reading,.post-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.post-actions{margin:6px 0 14px}
+.post-actions a,.post-actions button{font-size:.94rem}
+.community select{display:block;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin:12px 0;font:inherit}
+.community form .btn{display:block;margin-top:14px}
+.community label{display:block;margin:10px 0}
+.comment{border-top:1px solid var(--line);padding:20px 0 0;scroll-margin-top:20px}
+.comment:target{border-left:4px solid var(--green);padding-left:14px;background:var(--accent-soft)}
+.comment p,#idea-details p{white-space:pre-wrap;overflow-wrap:anywhere}
+#discussion,#ideas{scroll-margin-top:16px}
+#participation a{display:inline-block;padding:5px 0}
+#changes p{border-left:3px solid var(--green);padding:10px 16px;background:var(--white)}
+.card small,.item small{color:var(--muted);margin-left:8px}

@@ -1,9 +1,9 @@
 (async function(){
   const $=s=>document.querySelector(s)
   function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
-  const share=$('.share')
+  const share=$('button.share:not(#download-copy)')
   if(share)share.onclick=async()=>{
-    const url=location.origin+location.pathname
+    const url=location.origin+location.pathname+(location.pathname==='/ideas/'?location.search:'')
     try{
       if(navigator.share)await navigator.share({url,title:document.title})
       else {await navigator.clipboard.writeText(url);share.textContent='Link copied'}
@@ -11,13 +11,28 @@
     }catch(e){if(e.name!=='AbortError')share.textContent=url}
   }
   if($('#compare'))$('#compare').onclick=()=>{
-    const lines=id=>$(id).value.split(/\r?\n/)
-    const a=lines('#before'),b=lines('#after'),out=$('#changes')
+    const out=$('#changes')
     out.replaceChildren()
-    for(let i=0;i<Math.max(a.length,b.length);i++){
-      if(a[i]!==b[i])out.append(node('p','Line '+(i+1)+'\nEarlier — '+(a[i]??'[absent]')+'\nRevised — '+(b[i]??'[absent]')))
+    try{
+      const changes=compareClauses($('#before').value,$('#after').value)
+      for(const change of changes)out.append(node('p',change))
+      if(!changes.length)out.textContent='No line differences.'
+    }catch(err){out.textContent=err.message}
+  }
+  const norm=s=>s.toLowerCase().replace(/\bart(?:icle)?[.\s-]*0*(\d+)\b[ -]([a-z])\b/g,'article $1$2').replace(/\bart(?:icle)?[.\s-]*0*(\d+)/g,'article $1').replace(/\b0+(?=\d)/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+  const filter=$('#static-filter')
+  if(filter){
+    const links=Array.from($('#static-list').children).map(el=>[el,norm(el.textContent)])
+    filter.oninput=()=>{
+      const query=norm(filter.value),exact=/^article \d+[a-z]*$/.test(query)
+      let count=0
+      for(const [el,title] of links){
+        el.hidden=!!query&&(exact?!(' '+title+' ').includes(' '+query+' '):!title.includes(query))
+        if(!el.hidden)count++
+      }
+      $('#static-count').textContent=count+' entries shown'
     }
-    if(!out.children.length)out.textContent='No line differences.'
+    filter.oninput()
   }
   const form=$('#idea')
   if(form)form.onsubmit=e=>e.preventDefault()
@@ -38,7 +53,6 @@
       if(!response.ok)throw Error()
       const data=await response.json()
       for(const r of [...new Set(data.map(x=>x.region).filter(Boolean))].sort())region.add(new Option(r,r))
-      const norm=s=>s.toLowerCase().replace(/\b0+(?=\d)/g,'').replace(/[^a-z0-9]+/g,' ').trim()
       for(const x of data)x.search=norm([x.title,x.summary,x.url,x.event,x.date].join(' '))
       let rows,pos
       function next(){
@@ -52,8 +66,12 @@
       }
       function render(){
         const q=norm(input.value),words=q.split(' ')
-        rows=data.filter(x=>(!kind.value||kind.value===x.type)&&(!region.value||region.value===x.region)&&words.every(w=>x.search.includes(w)))
-        const score=x=>{const title=norm(x.title);return title===q?3:title.endsWith(" "+q)?2:Number(title.includes(q))}
+        const exactArticle=/^article \d+[a-z]*$/.test(q)
+        rows=data.filter(x=>(!exactArticle||(' '+norm(x.title)+' ').includes(' '+q+' '))&&(!kind.value||kind.value===x.type)&&(!region.value||region.value===x.region)&&words.every(w=>x.search.includes(w)))
+        const score=x=>{
+          const title=norm(x.title)
+          return title===q?4:(' '+title+' ').includes(' '+q+' ')?3:title.includes(q)?2:1
+        }
         rows.sort((a,b)=>score(b)-score(a)||b.date.localeCompare(a.date))
         list.replaceChildren();pos=0;next()
         $('#total').textContent=rows.length?rows.length+' results':'No matches. Try fewer words or clear a filter.'
@@ -67,64 +85,195 @@
 
 ;(async function discussion(){
   const endpoint='https://openlawindia-community.afsalkhanmdt.workers.dev'
-  const box=document.querySelector('.community[data-topic]')
-  if(!endpoint||!box)return
-  const url=endpoint+'/posts?topic='+encodeURIComponent(box.dataset.topic)
-  const element=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text})
-  const feed=element('div',''),status=element('p','')
+  const $=s=>document.querySelector(s)
+  const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text})
+  const link=(title,href)=>Object.assign(el('a',title),{href})
+  const btn=(title,fn)=>Object.assign(el('button',title),{type:'button',className:'share',onclick:fn})
+  const box=$('.community[data-topic]')
+  const ideaId=Number(new URLSearchParams(location.search).get('id'))
+  const detail=$('#idea-details')
+  if(detail)box.dataset.topic='idea/'+ideaId
+  const topic=box?.dataset.topic
+  const api=async(path,data)=>{
+    const r=await fetch(endpoint+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+    if(!r.ok)throw Error(({409:'This entry already exists.',429:'Posting limit reached. Try again next hour.',400:'Check the entry and try again.'})[r.status]||'Service unavailable. Keep a copy and refresh.')
+    return r.json()
+  }
+  const path=t=>'/posts?topic='+encodeURIComponent(t)
+  let following={}
+  try{following=JSON.parse(localStorage.getItem('oli-follow')||'{}')||{}}catch{}
+  const listing=$('#participation')
+  if(listing||location.pathname==='/'||location.pathname==='/tools/'){
+    try{
+      const {topics}=await api('/summary')
+      const count=t=>topics.find(x=>x.topic===t)||{total:0,recent:0,latest:0}
+      const links=[...document.querySelectorAll('main a')].filter(a=>proposalTopics[a.pathname])
+      const ordered=Object.entries(proposalTopics).sort((a,b)=>count(b[1]).recent-count(a[1]).recent)
+      const active=ordered.filter(([,t])=>count(t).recent)
+      for(const a of links){
+        const n=count(proposalTopics[a.pathname]).total
+        if(a.matches('.card,.item'))a.append(el('small',n+' comment'+(n===1?'':'s')))
+      }
+      if(listing){
+        listing.append(el('strong',count('ideas').total+' citizen ideas · '+topics.filter(x=>x.topic!=='ideas').reduce((n,x)=>n+x.total,0)+' public comments'))
+        if(active.length){
+          listing.append(el('h2','Active discussions this week'))
+          for(const [href,t] of active){
+            const a=links.find(x=>x.pathname===href)
+            if(a)listing.append(link(a.querySelector('h3')?.textContent+' · '+count(t).recent+' this week',href+'#discussion'),el('br',''))
+          }
+        }
+      }
+      const saved=Object.entries(following).filter(([,v])=>v?.url?.startsWith('/')&&!v.url.startsWith('//'))
+      if(saved.length){
+        const section=el('section','')
+        section.append(el('h2','Following on this browser'))
+        for(const [t,v] of saved)section.append(link(v.title+(count(t).latest>v.latest?' · New activity':''),v.url+'#discussion'),el('br',''))
+        $('main h1').parentNode.append(section)
+      }
+    }catch{if(listing)listing.textContent='Discussion counts unavailable.'}
+  }
+  if(!box)return
+  const idea=$('#idea'),form=idea||el('form',''),status=el('p',''),feed=el('div','')
   status.setAttribute('role','status')
+  feed.id=idea?'ideas':'comments'
   box.append(status,feed)
   status.textContent='Checking posting availability…'
-  async function refresh(){
-    const res=await fetch(url)
-    if(!res.ok)throw Error()
-    const {posts,enabled}=await res.json()
-    feed.replaceChildren(element('h3',box.dataset.topic==='ideas'?'Recent citizen ideas':'Recent comments'))
-    if(!posts.length)feed.append(element('p','No published entries yet.'))
-    for(const post of posts){
-      const text=element('p',post.body)
-      text.style.whiteSpace='pre-wrap'
-      feed.append(element('small','#'+post.id+' · '+new Date(post.created*1000).toLocaleDateString('en-IN')),text)
+  const postPath=path(topic)
+  const date=p=>new Date(p.created*1000).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})
+  
+  let parent=null,latest=0,enabled=false
+  const replyLabel=el('p','')
+  const clearReply=()=>{parent=null;replyLabel.replaceChildren()}
+  function entry(p){
+    const article=el('article','')
+    article.id='comment-'+p.id
+    article.className='comment'
+    const permanent=link('#'+p.id+' · '+date(p),'#'+article.id)
+    article.append(permanent)
+    if(p.parent)article.append(' · ',link('Reply to #'+p.parent,'#comment-'+p.parent))
+    if(p.stance)article.append(' · ',el('strong',p.stance))
+    if(idea){
+      article.append(el('h4',p.body.split('\n')[0]),link('Read draft and discuss →','/ideas/?id='+p.id))
+    }else{article.append(el('p',p.body))}
+    const actions=el('div','')
+    actions.className='post-actions'
+    actions.append(btn('Copy link',async e=>{
+      const button=e.currentTarget
+      try{await navigator.clipboard.writeText(permanent.href);button.textContent='Link copied'}catch{button.textContent=permanent.href}
+    }))
+    if(!idea&&enabled)actions.append(btn('Reply',()=>{
+      parent=p.id
+      replyLabel.replaceChildren('Replying to #'+parent+' · ',btn('Cancel reply',clearReply))
+      form.elements.comment.focus()
+    }))
+    if(enabled)actions.append(btn('Report',async e=>{
+      const button=e.currentTarget
+      if(!confirm('Flag this contribution for private review?'))return
+      try{await api(postPath,{report:p.id});button.textContent='Reported';button.disabled=true}catch(err){button.textContent=err.message}
+    }))
+    article.append(actions)
+    return article
+  }
+  async function page(before=0){
+    const data=await api(postPath+(before?'&before='+before:''))
+    enabled=data.enabled
+    if(!before){
+      latest=data.posts[0]?.id||0
+      feed.replaceChildren(el('h3',idea?'Recent citizen ideas':'Recent comments'))
+      if(!data.posts.length)feed.append(el('p','No published entries yet.'))
     }
-    return enabled
+    for(const post of data.posts)if(!feed.querySelector('#comment-'+post.id))feed.append(entry(post))
+    if(data.more)feed.append(btn('Older entries',async e=>{
+      const b=e.currentTarget
+      b.disabled=true
+      try{await page(data.posts.at(-1).id);b.remove()}catch{b.disabled=false;b.textContent='Retry loading older entries'}
+    }))
   }
-  try{if(!await refresh())throw Error();status.textContent=''}catch{status.textContent='Public posting is temporarily unavailable. Please try again later.';return}
-  const idea=document.querySelector('#idea'),form=idea||element('form','')
+  async function jump(){
+    const id=Number(location.hash.match(/^#comment-(\d+)$/)?.[1])
+    if(id&&!$('#comment-'+id)){
+      const p=(await api(postPath+'&id='+id)).posts[0]
+      if(p)feed.append(entry(p))
+    }
+    if(id)$('#comment-'+id)?.scrollIntoView()
+    else if(location.hash==='#ideas'||location.hash==='#discussion')$(location.hash)?.scrollIntoView()
+  }
+  try{
+    if(detail){
+      if(!Number.isSafeInteger(ideaId)||ideaId<1)throw Error()
+      const p=(await api(path('ideas')+'&id='+ideaId)).posts[0]
+      if(!p)throw Error()
+      const [title,...sections]=p.body.split('\n\n')
+      $('main h1').textContent=title
+      document.title=title+' | Open Law India'
+      detail.append(el('h2','Original suggestion'),el('p',sections.join('\n\n')||p.body),el('h2','Draft clause · Version 1'),el('p',p.draft||'No generated clause available.'),el('small','AI-assisted draft for discussion. Verify the wording and legal implications.'),el('h2','History'),el('p',date(p)+' · Submitted, screened and opened for discussion. Proposed amendments appear below.'))
+    }
+    await page()
+    status.textContent=enabled?'':'Posting is paused.'
+  }catch{
+    status.textContent='Discussion unavailable. Refresh or try again later.'
+    if(detail)detail.append(link('Browse public ideas','/contribute/#ideas'))
+    return
+  }
   if(!idea){
-    const label=element('label','Your comment or proposed amendment')
-    label.append(Object.assign(document.createElement('textarea'),{name:'comment',required:true,minLength:25,maxLength:1800}))
-    form.append(label)
+    const draftTitle=$('main h1')
+    if(detail)draftTitle.after(link('Jump to discussion','#discussion'))
   }
-  const consent=document.querySelector('#idea-consent')||Object.assign(document.createElement('input'),{type:'checkbox',required:true})
-  const label=element('label',' I agree to automated screening and public display. I have left out personal information.')
-  if(!idea)label.prepend(consent)
-  const submit=document.querySelector('#idea-submit')||element('button','Post comment')
-  if(!idea){
-  submit.className='btn'
-  form.append(label,element('p','No account required. Posts are citizen opinions. Review the privacy and participation rules before submitting.'),submit)
-  box.insertBefore(form,status)
-  }
-  form.onsubmit=async e=>{
-    e.preventDefault()
-    if(submit.disabled)return
-    if(idea)document.querySelector("#draft-status").textContent=""
-    const data=new FormData(idea||form)
-    const body=(idea?['title','problem','change']:['comment']).map(k=>data.get(k).trim()).join('\n\n')
-    submit.disabled=true
-    status.textContent='Checking your entry…'
+  const follow=btn('',()=>{
+    if(following[topic])delete following[topic]
+    else following[topic]={title:$('main h1').textContent,url:location.pathname+location.search,latest}
+    save()
+  })
+  function save(){
     try{
-      const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body,consent:consent.checked})})
-      if(!response.ok){
-        status.textContent=({409:'This entry already exists.',429:'Posting limit reached. Try again next hour.',400:'Check the entry length and try again.'})[response.status]||'Unable to confirm submission. Keep a copy.'
-        return
-      }
-      const result=await response.json()
-      status.textContent=result.state==='published'?'Published.':'Received for review. This entry is private until approved.'
-      form.reset()
-      window.gtag?.('event',idea?'idea_received':'comment_received',{moderation_state:result.state})
-      await refresh().catch(()=>{})
-    }catch{status.textContent='Unable to confirm submission. Keep a copy and refresh.'}
-    finally{submit.disabled=false}
+      localStorage.setItem('oli-follow',JSON.stringify(following))
+      follow.textContent=following[topic]?'Unfollow on this browser':'Follow on this browser'
+    }catch{follow.textContent='Browser storage unavailable'}
   }
-  submit.disabled=false
+  if(following[topic])following[topic].latest=latest
+  save()
+  const bar=el('div','')
+  bar.className='post-actions'
+  bar.append(follow,link('Subscribe via RSS',endpoint+'/feed.xml?topic='+encodeURIComponent(topic)))
+  box.prepend(bar)
+  window.addEventListener('hashchange',()=>jump().catch(()=>{}))
+  if(enabled){
+    const consent=$('#idea-consent')||Object.assign(el('input',''),{type:'checkbox',required:true})
+    const submit=$('#idea-submit')||el('button','Post comment')
+    if(!idea){
+      const stance=el('select','')
+      stance.name='stance'
+      stance.setAttribute('aria-label','Contribution type')
+      for(const t of ['Comment','Support','Oppose','Amendment'])stance.add(new Option(t,t))
+      const label=el('label','Your comment or proposed amendment')
+      label.append(Object.assign(el('textarea',''),{name:'comment',required:true,minLength:25,maxLength:1800}))
+      const agree=el('label',' I agree to automated screening and public display. I have left out personal information.')
+      agree.prepend(consent)
+      submit.className='btn'
+      form.append(replyLabel,stance,label,agree,el('p','Use 25–1,800 characters. Discuss the policy and cite reliable sources.'),submit)
+      box.insertBefore(form,status)
+    }
+    form.onsubmit=async e=>{
+      e.preventDefault()
+      if(submit.disabled)return
+      const data=new FormData(form),fields=(idea?['title','problem','change']:['comment']).map(k=>data.get(k).trim())
+      if(fields.some((v,i)=>v.length<(idea?(i?30:8):25))){status.textContent='Please add more detail to each field.';return}
+      if(idea)$('#draft-status').textContent=''
+      submit.disabled=true
+      status.textContent='Checking your entry…'
+      try{
+        const result=await api(postPath,{body:fields.join('\n\n'),consent:consent.checked,parent,stance:data.get('stance')})
+        const published=result.state==='published'
+        status.textContent=published?'Published. ':'Received for private review.'
+        if(published&&idea)status.append(link('View your draft and track discussion','/ideas/?id='+result.id))
+        form.reset();clearReply()
+        window.gtag?.('event',idea?'idea_received':'comment_received',{moderation_state:result.state})
+        await page().catch(()=>{})
+      }catch(err){status.textContent=err.message}
+      finally{submit.disabled=false}
+    }
+    submit.disabled=false
+  }
+  await jump().catch(()=>{})
 })()
