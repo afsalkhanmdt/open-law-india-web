@@ -161,14 +161,36 @@ def recent_updates(proposals):
         body=body.replace("<p>Original individual bill PDF not yet archived here.</p>","")
         body+="<h2>Legislative record</h2><dl><dt>Bill number</dt><dd>"+E(number)+" of 2026</dd><dt>Ministry</dt><dd>"+E(ministry)+"</dd><dt>Lok Sabha passage</dt><dd>1 December 2026</dd><dt>Rajya Sabha passage</dt><dd>3 December 2026</dd><dt>Presidential assent</dt><dd>12 December 2026</dd><dt>Enacted as</dt><dd>"+E(act)+"</dd></dl><h2>Key provisions</h2><ul>"+"".join("<li>"+E(p)+"</li>" for p in points)+"</ul><p>Implementation depends on commencement notifications and the applicable delimitation process.</p><h2>Original bill document</h2><p>"+link("Read official PDF — "+version,pdf,"btn")+"</p><p>"+link("Government confirmation of assent","https://www.pib.gov.in/PressReleasePage.aspx?PRID=2348852&lang=1&reg=3")+" · "+link("Independent legislative analysis (PRS)","https://prsindia.org/billtrack/the-constitution-132nd-amendment-bill-2026")+"</p>"
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
-        rows.append((date,name,url,"Government bill"))
+        rows.append((date,name,url,"Central · Introduced"))
+    state_records=[
+        ("Maharashtra","fire-safety","The Maharashtra Fire Prevention and Life Safety Measures (Amendment) Bill, 2026","2026-12-11","https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill99of2026MH.pdf","Introduced","Proposes changes to building height permissions, fire safety requirements, occupancy classifications and the Fire Protection Fund."),
+        ("Kerala","sports-welfare","The Kerala Sportspersons’ Welfare, Sports Development and Governance Bill, 2026","2026-12-02","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill41-2026KL.pdf","Gazette publication","Concerns sportsperson welfare, sports development and governance."),
+        ("Kerala","university-laws-2","The University Laws (Amendment) (No.2) Bill, 2026","2026-11-29","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill34-2026KL.pdf","Gazette publication","Proposes amendments to university laws."),
+        ("Kerala","fiscal-responsibility","The Kerala Fiscal Responsibility (Amendment) Bill, 2026","2026-11-29","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill35-2026KL.pdf","Gazette publication","Proposes changes to fiscal responsibility legislation."),
+        ("Kerala","psc-universities","The Kerala Public Service Commission (Additional Functions as Respects the Services under the Universities) Amendment Bill, 2026","2026-11-29","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill37-2026KL.pdf","Gazette publication","Concerns Public Service Commission functions relating to university services."),
+        ("Kerala","shops","The Kerala Shops and Commercial Establishments (Amendment) Bill, 2026","2026-11-26","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill38-2026KL.pdf","Gazette publication","Proposes amendments to shops and commercial establishments legislation."),
+        ("Kerala","university-laws","The University Laws (Amendment) Bill, 2026","2026-11-20","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill33-2026KL.pdf","Gazette publication","Concerns amendments to university laws.")
+    ]
+    for state,slug,name,date,pdf,event,summary in state_records:
+        key="bills/"+state.lower()+"/"+slug+"-2026"
+        url="/"+key+"/"
+        ROUTES[key]=url
+        body=head(name,state+" · "+event+" · "+date)+notice("Bill document located; current passage, assent and commencement status not independently confirmed.")+"<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section><h2>Source document</h2><p>"+link("Read bill PDF (via PRS Legislative Research)",pdf,"btn")+"</p><p>"+link("State bill index","https://prsindia.org/bills/states")+"</p>"
+        add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
+        rows.append((date,name,url,state+" · "+event))
     for key,p in proposals:
         rows.append((p["created_at"][:10],re.sub(r"^\\[Public Law Proposal\\]\\s*","",p["title"],flags=re.I),href(key),"Citizen proposal"))
     rows.sort(key=lambda x:x[0],reverse=True)
-    items=[]
-    for date,name,url,kind in rows[:5]:
-        items.append("<li><time datetime='"+E(date)+"'>"+E(date)+"</time><div><small>"+E(kind)+"</small>"+link(name,url)+"</div></li>")
-    return "<section class='section recent-updates'><h2>Recent bills and public proposals</h2><p class='muted'>Government bill snapshot: 20 December 2026. Citizen proposals refreshed with each build. Bills and citizen drafts are not necessarily enacted law.</p><ul>"+"".join(items)+"</ul>"+link("Official bill register",official)+" · "+link("All citizen proposals","/proposals/")+"</section>"
+    def timeline(limit):
+        items=[]
+        for date,name,url,kind in rows[:limit]:
+            items.append("<li><time datetime='"+E(date)+"'>"+E(date)+"</time><div><small>"+E(kind)+"</small>"+link(name,url)+"</div></li>")
+        return "<ul>"+"".join(items)+"</ul>"
+    note="<p class='muted'>Selected Central and state bills and open citizen proposals. Dates refer to introduction, Gazette publication or proposal submission as indicated. Government coverage is incomplete.</p>"
+    ROUTES["recent"]="/recent/"
+    add("recent","/recent/","Recent legislative history","Recent Central and state bills and citizen proposals.",head("Recent legislative history","Up to 40 available records, newest dated entries first.")+"<section class='section recent-updates'>"+note+timeline(40)+"<p>"+link("State bill source index","https://prsindia.org/bills/states")+" · "+link("Official Parliament register",official)+"</p></section>")
+    return "<section class='section recent-updates'><h2>Recent bills and public proposals</h2>"+note+timeline(5)+link("View recent history","/recent/","btn outline")+"</section>"
+
 
 def build():
     dirs={path:contents(path) for path,_ in CATS}
@@ -259,7 +281,7 @@ def build():
     template=re.sub(r"<style>.*?</style>",'<link rel="stylesheet" href="/assets/site.css">',template,flags=re.S)
     template=re.sub(r"<script>.*?</script>",'<script src="/assets/routes.js"></script><script src="/assets/site.js"></script>',template,flags=re.S)
     template=template.replace('href="#/"','href="/"')
-    nav=link("Overview","/","side-link")+'<p class="side-label">Legal archive</p>'+link("All laws","/laws/","side-link")+''.join(link(name,href("laws/"+path),"side-link") for path,name in CATS)+'<p class="side-label">Public proposals</p>'+link("Open proposals","/proposals/","side-link")+link("How to contribute","/contribute/","side-link")+link("About","/about/","side-link")
+    nav=link("Overview","/","side-link")+link("Recent history","/recent/","side-link")+'<p class="side-label">Legal archive</p>'+link("All laws","/laws/","side-link")+''.join(link(name,href("laws/"+path),"side-link") for path,name in CATS)+'<p class="side-label">Public proposals</p>'+link("Open proposals","/proposals/","side-link")+link("How to contribute","/contribute/","side-link")+link("About","/about/","side-link")
     template=template.replace('aria-label="Law and proposal navigation"></nav>','aria-label="Law and proposal navigation">'+nav+'</nav>')
     if OUT.exists():shutil.rmtree(OUT)
     (OUT/"assets").mkdir(parents=True)
