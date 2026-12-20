@@ -28,6 +28,24 @@ body{font-size:15px;line-height:1.65}header{background:var(--white)}.top{max-wid
 html[data-theme="dark"] .tldr{background:linear-gradient(120deg,#203348,#192735);border-color:#405c78;border-left-color:#8bb9e9;color:#e1ebf7;box-shadow:none}html[data-theme="dark"] .tldr h2{color:#b9d9fa}html[data-theme="dark"] .tldr small{border-color:#40556b;color:#aebfd2}
 @media(max-width:680px){.tldr{padding:18px 16px;margin:18px 0 22px}.tldr h2{font-size:17px;gap:9px}.tldr p,.tldr li{font-size:15px}}
 .recent-updates{margin:32px 0;padding:24px;border:1px solid currentColor;border-radius:12px;border-color:var(--border,#a0a0a055)}.recent-updates ul{list-style:none;padding:0;margin:16px 0}.recent-updates li{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid #8883;align-items:baseline}.recent-updates time{font-size:13px;white-space:nowrap;opacity:.75;font-variant-numeric:tabular-nums}.recent-updates small{display:block;font-size:12px;opacity:.7;margin-top:5px}.recent-updates li a{font-weight:600}@media(max-width:600px){.recent-updates{padding:16px}.recent-updates li{flex-direction:column;gap:5px}}
+
+/* Compact masthead and legislative reading pages */
+header .top{min-height:56px;padding-top:8px;padding-bottom:8px}
+header .top .brand{font-size:20px}
+header .brand .ui-icon{width:24px;height:24px}
+header .theme-toggle{width:34px;height:34px}
+.bill-detail{max-width:850px;margin:0 auto;padding:clamp(18px,3vw,32px);background:var(--white);border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.shell main .bill-detail h1{font-size:clamp(23px,3vw,34px);line-height:1.25;letter-spacing:-.02em;margin:8px 0 12px}
+.bill-detail .lead{font-size:14px;line-height:1.5}
+.bill-detail h2{font-size:20px;line-height:1.35;margin:26px 0 12px}
+.bill-detail .tldr h2{font-size:17px;margin:0 0 8px}
+.bill-detail .notice{font-size:13px;padding:12px 14px}
+.bill-detail dl{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr);margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.bill-detail dt,.bill-detail dd{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.bill-detail dt{font-weight:650;background:var(--paper);color:var(--muted)}
+.bill-detail ul{padding-left:22px}.bill-detail li{margin:8px 0}
+.bill-detail .btn{font-size:14px;padding:9px 14px}
+@media(max-width:600px){header .top .brand{font-size:17px}.bill-detail{padding:16px}.bill-detail dl{grid-template-columns:1fr}.bill-detail dt{border-bottom:0;padding-bottom:3px}.bill-detail dd{padding-top:4px}}
 </style></head><body><header><div class="wrap top"><a class="brand" href="#/"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M3 7h18M6 7l-4 8h8zM18 7l-4 8h8z"/></svg><span style="color:var(--ink)">Open Law <span>India</span></span></a><div class="header-tools"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg></button><a class="header-source" href="https://github.com/afsalkhanmdt/open-law-india">View source on GitHub ↗</a><button class="mobile-menu" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span> Menu</button></div></div></header><div class="shell"><aside class="sidebar" id="sidebar"><nav id="side-nav" aria-label="Law and proposal navigation"></nav></aside><main><div class="wrap" id="app" aria-live="polite"></div></main></div><footer><div class="wrap foot"><div>Open Law India · Independent citizen initiative<br>Not a government website or a source of legal advice.</div><div><a href="https://github.com/afsalkhanmdt/open-law-india">Law repository</a><a href="https://github.com/lexifina/india-law">Archive source</a></div></div></footer>
 <script>
 'use strict';
