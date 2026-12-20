@@ -561,7 +561,7 @@ def build():
     template=re.sub(r"<script>.*?</script>",'<script src="/assets/routes.js"></script><script src="/assets/site.js"></script>',template,flags=re.S)
     template=template.replace('href="#/"','href="/"')
     css+=(ROOT/"scripts/community.css").read_text()
-    template=template.replace('class="header-tools">','class="header-tools"><a href="/search/">Search</a>').replace('<div><a href="https://github.com/afsalkhanmdt/open-law-india">','<div><a href="/privacy/">Privacy</a><a href="/tools/">Feeds and data</a><a href="https://github.com/afsalkhanmdt/open-law-india">')
+    template=template.replace('class="header-tools">','class="header-tools"><a href="/search/">Search</a>').replace('<div><a href="https://github.com/afsalkhanmdt/open-law-india">','<div><a href="/privacy/">Privacy</a><a href="/updates.xml">RSS Feed</a><a href="https://github.com/afsalkhanmdt/open-law-india">')
     nav=link("Overview","/","side-link")+link("Search","/search/","side-link")+link("Follow and compare","/tools/","side-link")+link("Recent history","/recent/","side-link")+'<p class="side-label">Legal archive</p>'+link("All laws","/laws/","side-link")+''.join(link(name,href("laws/"+path),"side-link") for path,name in CATS)+'<p class="side-label">Public proposals</p>'+link("Public issues","/issues/","side-link")+link("Open proposals","/proposals/","side-link")+link("Track a submission","/track/","side-link")+link("How to contribute","/contribute/","side-link")+link("About","/about/","side-link")
     template=template.replace('aria-label="Law and proposal navigation"></nav>','aria-label="Law and proposal navigation">'+nav+'</nav>')
     if OUT.exists():shutil.rmtree(OUT)
