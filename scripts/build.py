@@ -163,7 +163,7 @@ def recent_updates(proposals):
     official="https://sansad.in/ls/legislation/bills"
     bills=[
         ("child-care-protection-rehabilitation-2026","The Child (Care, Protection & Rehabilitation) Bill, 2026","2026-12-02","Preliminary draft proposing amendments to the Juvenile Justice (Care and Protection of Children) Act, 2015; published for public consultation."),
-        ("constitution-amendment-132-2026","The Constitution (One Hundred and Thirty-second Amendment) Bill, 2026","The Constitution (One Hundred and Thirty-second Amendment) Bill, 2026","2026-11-30","Part of a legislative package concerning parliamentary and assembly representation and women's reservation."),
+        ("constitution-amendment-132-2026","The Constitution (One Hundred and Thirty-second Amendment) Bill, 2026","2026-11-30","Part of a legislative package concerning parliamentary and assembly representation and women's reservation."),
         ("delimitation-second-2026","The Delimitation (Second) Bill, 2026","2026-11-30","Provides a framework for redrawing electoral constituencies and reallocating seats under the linked legislative package."),
         ("union-territories-laws-second-2026","The Union Territories Laws (Amendment) Second Bill, 2026","2026-11-30","Part of the linked package adapting representation arrangements for Union Territories."),
     ]
