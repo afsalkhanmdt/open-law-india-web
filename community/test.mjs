@@ -52,4 +52,4 @@ db.exec("UPDATE posts SET created=unixepoch()-90000,body=body||' https://sansad.
 await request('A public library should also publish print instructions in accessible local languages.',thread,{stance:'Amendment'})
 const qualified=await (await api.fetch(new Request('https://example.org/qualified'),env)).json()
 assert.equal(qualified.drafts[0].id,1)
-assert.equal(qualified.drafts[0].versions.length,1)
+assert.equal(qualified.drafts[0].versions.length,2)

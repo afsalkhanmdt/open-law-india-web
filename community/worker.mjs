@@ -77,7 +77,7 @@ async function route(req,env){
     const drafts=[]
     for(const row of results){
       if(!/https:\/\/(?:[\w-]+\.)*(?:gov\.in|nic\.in|sansad\.in|sci\.gov\.in)\/[\w/-]+/i.test(row.body))continue
-      const versions=await sql("SELECT id,body,created FROM posts WHERE topic=? AND state='published' AND stance='Amendment' AND length(body)>=60 AND NOT EXISTS(SELECT 1 FROM reports WHERE post=posts.id AND resolved=0) ORDER BY id LIMIT 20",'idea/'+row.id).all()
+      const versions=await sql("SELECT id,body,created FROM posts JOIN details ON details.post=posts.id WHERE topic=? AND state='published' AND details.stance='Amendment' AND length(body)>=60 AND NOT EXISTS(SELECT 1 FROM reports WHERE post=posts.id AND resolved=0) ORDER BY id LIMIT 20",'idea/'+row.id).all()
       if(versions.results.length)drafts.push({...row,versions:versions.results})
       if(drafts.length>=20)break
     }
