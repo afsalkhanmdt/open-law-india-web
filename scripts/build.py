@@ -160,7 +160,7 @@ def recent_updates(proposals):
         number,ministry,act,pdf,version,points=details[slug]
         body=body.replace("<p>Original individual bill PDF not yet archived here.</p>","")
         body+="<h2>Legislative record</h2><dl><dt>Bill number</dt><dd>"+E(number)+" of 2026</dd><dt>Ministry</dt><dd>"+E(ministry)+"</dd><dt>Lok Sabha passage</dt><dd>1 December 2026</dd><dt>Rajya Sabha passage</dt><dd>3 December 2026</dd><dt>Presidential assent</dt><dd>12 December 2026</dd><dt>Enacted as</dt><dd>"+E(act)+"</dd></dl><h2>Key provisions</h2><ul>"+"".join("<li>"+E(p)+"</li>" for p in points)+"</ul><p>Implementation depends on commencement notifications and the applicable delimitation process.</p><h2>Original bill document</h2><p>"+link("Read official PDF — "+version,pdf,"btn")+"</p><p>"+link("Government confirmation of assent","https://www.pib.gov.in/PressReleasePage.aspx?PRID=2348852&lang=1&reg=3")+" · "+link("Independent legislative analysis (PRS)","https://prsindia.org/billtrack/the-constitution-132nd-amendment-bill-2026")+"</p>"
-        add(key,url,name,summary,body)
+        add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,"Government bill"))
     for key,p in proposals:
         rows.append((p["created_at"][:10],re.sub(r"^\\[Public Law Proposal\\]\\s*","",p["title"],flags=re.I),href(key),"Citizen proposal"))
