@@ -34,6 +34,42 @@ async function quality(idea,clause,ai){
     {role:'user',content:JSON.stringify({idea,clause})}],temperature:0,max_tokens:10})
   return verdict?.response?.trim()==='PASS'
 }
+let votesReady=false
+async function ballot(req,env,topic,sql,ready){
+  if(!topic.startsWith('proposals/'))return reply({},404)
+  if(!votesReady){
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS votes(topic TEXT NOT NULL, voter TEXT NOT NULL, choice INTEGER NOT NULL CHECK(choice IN (-1,1)), PRIMARY KEY(topic,voter)) WITHOUT ROWID').run()
+    votesReady=true
+  }
+  let voter=''
+  if(req.method==='POST'){
+    const size=Number(req.headers.get('content-length'))
+    if(req.headers.get('content-type')!=='application/json'||!(size>0&&size<=180))return reply({},400)
+    const data=await req.json().catch(()=>null)
+    if(typeof data?.token!=='string'||!/^[a-f0-9]{32}$/.test(data.token)||![undefined,-1,0,1].includes(data.choice))return reply({},400)
+    const secret=(await env.DB.prepare('SELECT value FROM salts WHERE id=1').first()).value
+    const key=await receiptKey(secret)
+    const id=async input=>Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode('vote:'+input))),b=>b.toString(16).padStart(2,'0')).join('')
+    voter=await id(topic+':'+data.token)
+    // A token alone retrieves the saved selection without changing it.
+    if(data.choice!==undefined){
+      if(await ready()!=='on')return reply({},503)
+      const ip=req.headers.get('CF-Connecting-IP')
+      if(!ip)return reply({},403)
+      const hour=Math.floor(Date.now()/3600000)
+      const bucket='vote-'+await id('rate:'+hour+':'+ip)
+      await env.DB.prepare('DELETE FROM limits WHERE expires < unixepoch()').run()
+      for(const [name,max] of [[bucket,60],['votes-'+hour,1500]]){
+        const row=await sql('INSERT INTO limits(bucket,expires) VALUES(?,unixepoch()+7200) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits',name).first()
+        if(row.hits>max)return reply({},429)
+      }
+      if(data.choice===0)await sql('DELETE FROM votes WHERE topic=? AND voter=?',topic,voter).run()
+      else await sql('INSERT INTO votes(topic,voter,choice) VALUES(?,?,?) ON CONFLICT(topic,voter) DO UPDATE SET choice=excluded.choice',topic,voter,data.choice).run()
+    }
+  }else if(req.method!=='GET')return reply({},405)
+  const totals=await sql("SELECT count(*) FILTER(WHERE choice=1) AS up,count(*) FILTER(WHERE choice=-1) AS down,coalesce(max(CASE WHEN voter=? THEN choice END),0) AS mine,(SELECT count(*) FROM posts WHERE topic=? AND state='published') AS comments FROM votes WHERE topic=?",voter,topic,topic).first()
+  return reply(totals)
+}
 async function route(req,env){
   const path=new URL(req.url).pathname
   const ready=async()=> (await env.DB.prepare('SELECT state FROM readiness WHERE id=1').first()).state
@@ -94,6 +130,7 @@ async function route(req,env){
   }
   if(req.headers.get('Origin')!==origin)return reply({},403)
   if(req.method==='OPTIONS')return new Response(null,{headers})
+  if(path==='/votes')return ballot(req,env,topic,sql,ready)
   if(path!=='/posts')return reply({},404)
   if(req.method==='GET'){
     const cursor=Number(url.searchParams.get('before'))||Number.MAX_SAFE_INTEGER

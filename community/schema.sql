@@ -13,3 +13,4 @@ CREATE TABLE IF NOT EXISTS details(post INTEGER PRIMARY KEY, parent INTEGER, sta
 CREATE TABLE IF NOT EXISTS reports(post INTEGER PRIMARY KEY, created INTEGER DEFAULT (unixepoch()), resolved INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS queue_state ON posts(state,id);
 CREATE VIEW IF NOT EXISTS moderation_queue AS SELECT p.id,p.topic,p.created,p.body,CASE WHEN p.state='held' THEN 'held' ELSE 'reported' END AS reason FROM posts p LEFT JOIN reports r ON r.post=p.id WHERE p.state='held' OR (p.state='published' AND r.resolved=0);
+CREATE TABLE IF NOT EXISTS votes(topic TEXT NOT NULL, voter TEXT NOT NULL, choice INTEGER NOT NULL CHECK(choice IN (-1,1)), PRIMARY KEY(topic,voter)) WITHOUT ROWID;
