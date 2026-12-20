@@ -52,7 +52,7 @@
       function render(){
         const q=norm(input.value),words=q.split(' ')
         rows=data.filter(x=>(!kind.value||kind.value===x.type)&&(!region.value||region.value===x.region)&&words.every(w=>x.search.includes(w)))
-        const score=x=>Number(norm(x.title).includes(q))
+        const score=x=>{const title=norm(x.title);return title===q?3:title.endsWith(" "+q)?2:Number(title.includes(q))}
         rows.sort((a,b)=>score(b)-score(a)||b.date.localeCompare(a.date))
         list.replaceChildren();pos=0;next()
         $('#total').textContent=rows.length?rows.length+' results':'No matches. Try fewer words or clear a filter.'
@@ -61,5 +61,64 @@
       $('.find').onsubmit=e=>{e.preventDefault();render()}
       render()
     }catch{$('#total').textContent='Search unavailable. Reload or use the archive menu.'}
+  }
+})()
+
+;(async function discussion(){
+  const endpoint='' // Set to the verified Worker origin after provisioning.
+  const box=document.querySelector('.community[data-topic]')
+  if(!endpoint||!box)return
+  const url=endpoint+'/posts?topic='+encodeURIComponent(box.dataset.topic)
+  const element=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text})
+  const feed=element('div',''),status=element('p','')
+  status.setAttribute('role','status')
+  box.append(status,feed)
+  async function refresh(){
+    const res=await fetch(url)
+    if(!res.ok)throw Error()
+    const {posts,enabled}=await res.json()
+    feed.replaceChildren(element('h3',box.dataset.topic==='ideas'?'Recent citizen ideas':'Recent comments'))
+    if(!posts.length)feed.append(element('p','No published entries yet.'))
+    for(const post of posts){
+      const text=element('p',post.body)
+      text.style.whiteSpace='pre-wrap'
+      feed.append(element('small','#'+post.id+' · '+new Date(post.created*1000).toLocaleDateString('en-IN')),text)
+    }
+    return enabled
+  }
+  try{if(!await refresh())return}catch{status.textContent='Public posting is temporarily unavailable.';return}
+  const idea=document.querySelector('#idea'),form=element('form','')
+  if(!idea){
+    const label=element('label','Your comment or proposed amendment')
+    label.append(Object.assign(document.createElement('textarea'),{name:'comment',required:true,minLength:25,maxLength:1800}))
+    form.append(label)
+  }
+  const consent=Object.assign(document.createElement('input'),{type:'checkbox',required:true})
+  const label=element('label',' I agree to automated screening and public display. I have left out personal information.')
+  label.prepend(consent)
+  const submit=element('button',idea?'Submit public idea':'Post comment')
+  submit.className='btn'
+  form.append(label,element('p','No account required. Posts are citizen opinions. Review the privacy and participation rules before submitting.'),submit)
+  box.insertBefore(form,status)
+  form.onsubmit=async e=>{
+    e.preventDefault()
+    if(idea&&!idea.reportValidity())return
+    const data=new FormData(idea||form)
+    const body=(idea?['title','problem','change']:['comment']).map(k=>data.get(k).trim()).join('\n\n')
+    submit.disabled=true
+    status.textContent='Checking your entry…'
+    try{
+      const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body,consent:consent.checked})})
+      if(!response.ok){
+        status.textContent=({409:'This entry already exists.',429:'Posting limit reached. Try again next hour.',400:'Check the entry length and try again.'})[response.status]||'Unable to confirm submission. Keep a copy.'
+        return
+      }
+      const result=await response.json()
+      status.textContent=result.state==='published'?'Published.':'Received for review. This entry is private until approved.'
+      form.reset();idea?.reset()
+      window.gtag?.('event',idea?'idea_received':'comment_received',{moderation_state:result.state})
+      await refresh().catch(()=>{})
+    }catch{status.textContent='Unable to confirm submission. Keep a copy and refresh.'}
+    finally{submit.disabled=false}
   }
 })()
