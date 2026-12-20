@@ -112,6 +112,27 @@ def markdown(text):
     if code:parts.append("<pre>"+E("\n".join(code))+"</pre>")
     return "<article class='paper'>"+"".join(parts)+"</article>"
 
+def reading_order(key,body):
+    # Render a source extract at build time so the preview never jumps on load.
+    paper="<article class='paper'>"
+    preview="<section class='tldr'"
+    if key.startswith(("laws/","proposals/")) and paper in body and preview not in body:
+        paragraphs=re.findall(r"<(?:p|li)>([^<]+)</(?:p|li)>",body.split(paper,1)[1].split("</article>",1)[0])
+        lines=[html.unescape(t).strip() for t in paragraphs]
+        selected=[t for t in lines if 55<=len(t)<=420 and not re.match(r"^(https?:|source:|copyright|[|])",t,re.I)][:3]
+        if selected:
+            summary="<section class='tldr'><h2>TL;DR — Quick overview</h2><ul>"+"".join("<li>"+E(t)+"</li>" for t in selected)+"</ul><small>Selected excerpts from the source. Check the full text below.</small></section>"
+        else:
+            summary="<section class='tldr'><h2>Quick overview</h2><p>No short extract is available. Read the source text below.</p></section>"
+        body=body.replace("</h1>","</h1>"+summary,1)
+    if key.startswith(("laws/","proposals/","bills/")):
+        if body.count(preview)!=1 or any(body.index(preview)>body.index(marker) for marker in (paper,"<object ","<div class=\"listing\"","<div class=\"grid\"") if marker in body):
+            raise ValueError("Missing or misplaced summary: "+key)
+    if key.startswith("proposals/"):
+        if not body.index("</article>") < body.index('class="community"'):
+            raise ValueError("Misplaced discussion: "+key)
+    return body
+
 def add(key,url,label,desc,body,group="pages",index=True):
     if not url.startswith("/") or ".." in url.split("/"): raise ValueError(url)
     ROUTES[key]=url
@@ -270,7 +291,7 @@ def recent_updates(proposals):
         date,status,history=bill_timing(r)
         summary=r.get("summary") or "Government bill introduced in "+r["house"]+" on "+r["date"]+"."
         body=head(name,region+" · "+date+" · "+status)+notice("Dates reflect available evidence. Assent alone does not establish commencement.")
-        body+="<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section>"
+        body+="<section class='tldr'><h2>TL;DR — In simple terms</h2><p>"+E(summary)+"</p></section>"
         for label,field in [("Bill number","number"),("Ministry","ministry"),("Enacted as","act"),("Act number","actNumber"),("Act year","actYear")]:
             if r.get(field): body+="<p>"+label+" · "+E(str(r[field]))+"</p>"
         if history:
@@ -294,7 +315,7 @@ def recent_updates(proposals):
         key="bills/"+state.lower()+"/"+slug+"-2026"
         url="/"+key+"/"
         ROUTES[key]=url
-        body=head(name,state+" · "+event+" · "+date)+notice("Bill document located; current passage, assent and commencement status not independently confirmed.")+"<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section><h2>Source document</h2><p>"+link("Read bill PDF (via PRS Legislative Research)",pdf,"btn")+"</p><p>"+link("State bill index","https://prsindia.org/bills/states")+"</p>"
+        body=head(name,state+" · "+event+" · "+date)+notice("Bill document located; current passage, assent and commencement status not independently confirmed.")+"<section class='tldr'><h2>TL;DR — In simple terms</h2><p>"+E(summary)+"</p></section><h2>Source document</h2><p>"+link("Read bill PDF (via PRS Legislative Research)",pdf,"btn")+"</p><p>"+link("State bill index","https://prsindia.org/bills/states")+"</p>"
         body+=bill_full_text(pdf)
         body+="<section class='bill-document'><h2>Original document reader</h2><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill PDF'><p>Inline PDF unavailable. "+link("Open source PDF",pdf)+"</p></object></section>"
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
@@ -375,9 +396,13 @@ def build():
         name=re.sub(r"^\[Public Law Proposal\]\s*(India:\s*)?","",p["title"],flags=re.I)
         p["timing"]=draft_timing(texts[key])
         prop_rows.append((name,href(key)))
-        body=head(name,"Public law proposal · #"+str(p["number"]))+notice("Open public draft — not enacted law. This collection includes citizen proposals and independent published drafts. Check each entry for its author, source and legislative status. Status checked "+STAMP+".")+discussion(key)+link("Join discussion on GitHub",p["html_url"],"btn")+" "+link("Review changes",p["html_url"]+"/files")+markdown(texts[key])
+        body=head(name,"Public law proposal · #"+str(p["number"]))
         if "Software Security and User Protection" in name:
-            body=body.replace("<section class=\"community", """<section class="tldr"><h2>What would change?</h2><p>This citizen draft asks what software providers should do to protect people from security flaws. It could affect anyone who relies on apps or digital services.</p><p>Consider whether the proposed duties would reduce harm and how smaller developers could meet them. Read the draft below before suggesting an amendment.</p></section><section class="community""",1)
+            body+="""<section class='tldr'><h2>TL;DR — What would change?</h2><p>This citizen draft asks what software providers should do to protect people from security flaws. It could affect anyone who relies on apps or digital services.</p><p>Consider whether the proposed duties would reduce harm and how smaller developers could meet them. Read the draft below before suggesting an amendment.</p></section>"""
+        body+=notice("Open public draft — not enacted law. This collection includes citizen proposals and independent published drafts. Check each entry for its author, source and legislative status. Status checked "+STAMP+".")
+        body+=markdown(texts[key])
+        body+="<p>"+link("Review changes",p["html_url"]+"/files")+" · "+link("Join discussion on GitHub",p["html_url"])+"</p>"
+        body+=discussion(key)
         add(key,href(key),name,"Citizen draft for public discussion, not enacted law: "+name,body,"proposals")
     props=head("Citizen proposals","Review proposed laws and suggest amendments.")+notice("These drafts are not enacted law. Open proposals as of "+STAMP+".")
     props+=link("How to contribute","/contribute/","btn")+ (cards(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+ "<p>"+link("Check live proposals on GitHub",proposal_gh+"/pulls")+"</p>"
@@ -454,6 +479,7 @@ def build():
         if key not in ('', 'laws') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
             summary="<section class='tldr' aria-label='TL;DR'><h2>TL;DR — In simple terms</h2><p>"+E(CATEGORY_SUMMARIES.get(key) or PLAIN_SUMMARIES[key])+"</p><small>AI-written explanation of the archived text. Verify the original and current legal status.</small></section>"
             body=body.replace("</h1>","</h1>"+summary,1)
+        body=reading_order(key,body)
         page=re.sub(r"<title>.*?</title>",lambda _: "<title>"+E(label+(" | Open Law India" if label!="Open Law India" else ""))+"</title>",template,count=1)
         page=re.sub(r'<meta name="description" content="[^"]*">',lambda _: '<meta name="description" content="'+E(desc,quote=True)+'">',page,count=1)
         page=page.replace("</head>", '<link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>',1)
