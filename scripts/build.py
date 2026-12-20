@@ -112,12 +112,17 @@ def add(key,url,label,desc,body,group="pages",index=True):
     PAGES[url]=(key,label,desc,body,group,index)
 
 def cards(rows):
-    icon='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg>'
-    descriptions={url:CATEGORY_SUMMARIES.get("laws/"+path,"Browse this collection in the legal archive.") for path,_ in []}
+    icons={
+        "Constitution":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M3 7h18M6 7l-4 8h8zM18 7l-4 8h8z"/></svg>',
+        "Central Acts":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h8"/></svg>',
+        "Amending Acts":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>',
+        "Central Gazette":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/></svg>',
+        "Central Ordinances":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 3h10M7 7v14h10V7M10 11v6M14 11v6"/></svg>'
+    }
     descriptions={"/laws/"+path:CATEGORY_SUMMARIES.get("laws/"+path,"Browse this collection in the legal archive.") for path,_ in CATS}
     descriptions.update({url:"Citizen draft · Not enacted" for _,url in rows if url.startswith("/proposals/")})
-    descriptions["/laws/central/amending-acts"]="Amending Acts alter existing laws. This collection includes amendment Acts as enacted, with their provisions and legal effect."
-    return '<div class="grid">'+''.join('<a class="card" href="'+E(url,quote=True)+'">'+icon+'<h3>'+E(label)+'</h3><p>'+E(descriptions.get(url,"Browse this collection in the legal archive."))+'</p><span class="go">Read more →</span></a>' for label,url in rows)+'</div>'
+    descriptions["/laws/central/amending-acts"]="Amending Acts change existing laws by adding, replacing or removing provisions. Read them with the original Act and subsequent amendments."
+    return '<div class="grid">'+''.join('<a class="card" href="'+E(url,quote=True)+'">'+icons.get(label,icons["Central Acts"])+'<h3>'+E(label)+'</h3><p>'+E(descriptions.get(url,"Browse this collection in the legal archive."))+'</p><span class="go">Read more →</span></a>' for label,url in rows)+'</div>'
 
 def listing(rows):
     return '<input type="search" class="filter" id="static-filter" aria-label="Filter titles in this directory" placeholder="Filter titles in this directory"><p class="muted" id="static-count">'+str(len(rows))+' entries shown</p><div class="listing" id="static-list">'+''.join(link(label,url,"item") for label,url in rows)+"</div>"
