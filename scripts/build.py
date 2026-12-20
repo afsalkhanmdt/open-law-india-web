@@ -139,6 +139,26 @@ def write_xml(name,urls,index=False):
     ET.ElementTree(root).write(OUT/name,encoding="utf-8",xml_declaration=True)
 
 
+def bill_full_text(pdf):
+    # Fetch public legislative documents only; preserve original PDF as authority.
+    import subprocess
+    import tempfile
+    try:
+        if up.urlparse(pdf).hostname not in ("sansad.in","prsindia.org","www.niyamasabha.org"): raise ValueError("Unsupported document host")
+        with ur.urlopen(ur.Request(pdf,headers={"User-Agent":"OpenLawIndia/1.0"}),timeout=25) as response:
+            data=response.read(25*1024*1024+1)
+        if len(data)>25*1024*1024 or not data.startswith(b"%PDF"):raise ValueError("Invalid or oversized PDF")
+        with tempfile.TemporaryDirectory() as tmp:
+            path=pathlib.Path(tmp)/"bill.pdf"
+            path.write_bytes(data)
+            result=subprocess.run(["pdftotext","-layout",str(path),"-"],capture_output=True,timeout=45,check=True)
+            content=result.stdout.decode("utf-8",errors="replace").strip()
+        if len(content)<200:raise ValueError("No usable text layer")
+        return "<section class='bill-document'><h2>Full bill text</h2><p class='muted'>Automatically extracted from the source PDF. Formatting and characters may differ; consult the original for authoritative wording.</p><details open><summary>Read searchable document text</summary><pre style='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit'>"+E(content)+"</pre></details></section>"
+    except Exception as exc:
+        print("Bill text unavailable:",pdf,type(exc).__name__)
+        return "<p class='muted'>Searchable text could not be extracted. Please consult the original PDF below.</p>"
+
 def recent_updates(proposals):
     official="https://sansad.in/ls/legislation/bills"
     bills=[
@@ -160,6 +180,7 @@ def recent_updates(proposals):
         number,ministry,act,pdf,version,points=details[slug]
         body=body.replace("<p>Original individual bill PDF not yet archived here.</p>","")
         body+="<h2>Legislative record</h2><dl><dt>Bill number</dt><dd>"+E(number)+" of 2026</dd><dt>Ministry</dt><dd>"+E(ministry)+"</dd><dt>Lok Sabha passage</dt><dd>1 December 2026</dd><dt>Rajya Sabha passage</dt><dd>3 December 2026</dd><dt>Presidential assent</dt><dd>12 December 2026</dd><dt>Enacted as</dt><dd>"+E(act)+"</dd></dl><h2>Key provisions</h2><ul>"+"".join("<li>"+E(p)+"</li>" for p in points)+"</ul><p>Implementation depends on commencement notifications and the applicable delimitation process.</p><h2>Original bill document</h2><p>"+link("Read official PDF — "+version,pdf,"btn")+"</p><p>"+link("Government confirmation of assent","https://www.pib.gov.in/PressReleasePage.aspx?PRID=2348852&lang=1&reg=3")+" · "+link("Independent legislative analysis (PRS)","https://prsindia.org/billtrack/the-constitution-132nd-amendment-bill-2026")+"</p>"
+        body+=bill_full_text(pdf)
         body+="<section class='bill-document'><h2>Original document reader</h2><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill PDF'><p>Inline PDF unavailable. "+link("Open source PDF",pdf)+"</p></object></section>"
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,"Central · Introduced"))
@@ -173,6 +194,13 @@ def recent_updates(proposals):
         ("Kerala","university-laws","The University Laws (Amendment) Bill, 2026","2026-11-20","https://prsindia.org/files/bills_acts/bills_states/kerala/2026/Bill33-2026KL.pdf","Gazette publication","Concerns amendments to university laws.")
     ]
     verified_summaries={"fire-safety":"The bill amends Maharashtra's 2006 fire safety law. Educational and institutional buildings up to 45 metres could be permitted subject to prescribed firefighting installations; taller buildings would require state permission and specified safety safeguards. It introduces a statutory building-use classification, expands permitted Fire Protection Fund expenditure to training centres and facility maintenance, and requires fire officers or supervisors in malls, multiplexes and warehouses exceeding 20,000 square metres. It also proposes a fee exemption where a developer provides and maintains a fire station until handover. The proposal shifts several technical references from the National Building Code to state rules and schedules. Source: clauses 2–11 and statement of objects and reasons."}
+    verified_summaries.update({
+        "sports-welfare":"The proposal establishes state and district sports authorities, provides for athlete rights and welfare, regulates sports organisations, and addresses ethical competition, infrastructure, employment and dispute resolution. It seeks to consolidate existing sports legislation.",
+        "fiscal-responsibility":"Clause 2 revises the fiscal deficit limits under section 4 of the 2003 Act. The proposed annual limits for 2021–22 through 2025–26 are 4.5%, 4%, 3.5%, 3.5% and 3.5% of GSDP. The limits incorporate specified conditional borrowing allowances. Clause 1 proposes retrospective commencement on 1 April 2021.",
+        "shops":"Clause 2 changes section 20 of the 1960 Act. The proposal permits night work by groups of at least two women, replacing the previous five-person group requirement. Written consent, workplace surveillance, security and safe transport remain central safeguards. The financial memorandum anticipates no expenditure from the state Consolidated Fund.",
+        "university-laws":"The proposal amends seven university statutes, including those governing Kerala, Calicut, Mahatma Gandhi, Kannur, Kerala Agricultural, Sree Sankaracharya Sanskrit and National University of Advanced Legal Studies.",
+        "university-laws-2":"The published December erratum clarifies that the stated objective concerns uniformity in vice-chancellors’ terms of office."
+    })
     def pdf_reader(pdf):
         return "<section class='bill-document'><h2>Read the original bill</h2><p>"+link("Open source PDF in a separate page",pdf)+"</p><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Original bill PDF'><p>Inline PDF unavailable in this browser. "+link("Open PDF",pdf)+"</p></object></section>"
     for state,slug,name,date,pdf,event,summary in state_records:
@@ -181,6 +209,7 @@ def recent_updates(proposals):
         url="/"+key+"/"
         ROUTES[key]=url
         body=head(name,state+" · "+event+" · "+date)+notice("Bill document located; current passage, assent and commencement status not independently confirmed.")+"<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section><h2>Source document</h2><p>"+link("Read bill PDF (via PRS Legislative Research)",pdf,"btn")+"</p><p>"+link("State bill index","https://prsindia.org/bills/states")+"</p>"
+        body+=bill_full_text(pdf)
         body+="<section class='bill-document'><h2>Original document reader</h2><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill PDF'><p>Inline PDF unavailable. "+link("Open source PDF",pdf)+"</p></object></section>"
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,state+" · "+event))
