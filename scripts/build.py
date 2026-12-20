@@ -136,18 +136,23 @@ def write_xml(name,urls,index=False):
     ET.ElementTree(root).write(OUT/name,encoding="utf-8",xml_declaration=True)
 
 
-def recent_updates():
-    try:
-        rows=get(API+"/commits?sha=main&per_page=10",True)
-        items=[]
-        for row in rows:
-            commit=row["commit"]
-            message=commit["message"].splitlines()[0]
-            date=commit["committer"]["date"][:10]
-            items.append("<li><time datetime=\'"+E(date)+"\'>"+E(date)+"</time><div>"+link(message,row["html_url"])+"<small>Commit "+E(row["sha"][:7])+"</small></div></li>")
-        return "<section class='section recent-updates'><h2>Recent archive updates</h2><p class='muted'>Latest changes to the archive, not necessarily changes to law in force. Last checked: "+E(STAMP)+".</p><ul>"+"".join(items)+"</ul>"+link("View full change history",GH+"/commits/main/")+"</section>"
-    except Exception:
-        return "<section class='section'><h2>Recent archive updates</h2><p>Update history temporarily unavailable.</p>"+link("View change history on GitHub",GH+"/commits/main/")+"</section>"
+def recent_updates(proposals):
+    official="https://sansad.in/ls/legislation/bills"
+    bills=[
+        ("The Constitution (One Hundred and Thirty-second Amendment) Bill, 2026","2026-11-30"),
+        ("The Delimitation (Second) Bill, 2026","2026-11-30"),
+        ("The Union Territories Laws (Amendment) Second Bill, 2026","2026-11-30"),
+        ("The Tribunals Reforms Bill, 2026","2026-08-10"),
+        ("The Mines and Minerals (Development and Regulation) Amendment Bill, 2026","2026-08-10"),
+    ]
+    rows=[(date,name,official,"Government bill") for name,date in bills]
+    for key,p in proposals:
+        rows.append((p["created_at"][:10],re.sub(r"^\\[Public Law Proposal\\]\\s*","",p["title"],flags=re.I),href(key),"Citizen proposal"))
+    rows.sort(key=lambda x:x[0],reverse=True)
+    items=[]
+    for date,name,url,kind in rows[:5]:
+        items.append("<li><time datetime='"+E(date)+"'>"+E(date)+"</time><div><small>"+E(kind)+"</small>"+link(name,url)+"</div></li>")
+    return "<section class='section recent-updates'><h2>Recent bills and public proposals</h2><p class='muted'>Government bill snapshot: 20 December 2026. Citizen proposals refreshed with each build. Bills and citizen drafts are not necessarily enacted law.</p><ul>"+"".join(items)+"</ul>"+link("All government bills",official)+" · "+link("All citizen proposals","/proposals/")+"</section>"
 
 def build():
     dirs={path:contents(path) for path,_ in CATS}
@@ -218,7 +223,7 @@ def build():
     add("contribute","/contribute/","Contribute","Learn how to submit a citizen legislative proposal.",head("Contribute")+link("Fork the law repository",GH+"/fork","btn")+markdown(texts["guide"]))
     add("about","/about/","About Open Law India","Independent public initiative for legal transparency and citizen proposals.",head("About Open Law India","Independent and open.")+"<p>The archive originates from "+link("lexifina/india-law","https://github.com/lexifina/india-law")+". This is not a government website or a source of legal advice.</p>"+notice()+link("Archive methodology and limitations",GH+"/blob/main/README.md"))
     home="<section class='hero'>"+head("Law belongs to the people.","Explore India's legal archive and review citizen proposals for new laws.")+"<div class='actions'>"+link("Browse laws","/laws/","btn")+link("Explore proposals","/proposals/","btn outline")+"</div></section>"+notice()+"<section class='section'><h2>Open proposals</h2>"+(listing(prop_rows) if prop_rows else "<p>No open public legislative proposals.</p>")+"</section><section class='section'><h2>Explore the archive</h2>"+cards([(name,href("laws/"+path)) for path,name in CATS])+"</section>"
-    add("","/","Open Law India","Browse Indian laws and contribute to public legislative proposals.",home+recent_updates())
+    add("","/","Open Law India","Browse Indian laws and contribute to public legislative proposals.",home.replace("</section>","</section>"+recent_updates(proposals),1))
     # The on-demand reader covers deeper archive paths without declaring every
     # one of the millions of archived documents an indexed page.
     add("@reader","/reader/","Archive reader","Browse documents not pre-rendered in the sitemap.",head("Archive reader","Loading document from the public repository."),index=False)
