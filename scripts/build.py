@@ -227,6 +227,13 @@ def build():
     for url,(key,label,desc,body,group,index) in PAGES.items():
         page=re.sub(r"<title>.*?</title>","<title>"+E(label+(" | Open Law India" if label!="Open Law India" else ""))+"</title>",template,count=1)
         page=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="'+E(desc,quote=True)+'">',page,count=1)
+        page=page.replace("</head>", """<script async src="https://www.googletagmanager.com/gtag/js?id=G-6PSB6QYQCQ"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+gtag('config','G-6PSB6QYQCQ',{'allow_google_signals':false,'allow_ad_personalization_signals':false});
+</script></head>""",1)
         page=page.replace("</head>",('<link rel="canonical" href="'+E(SITE+url,quote=True)+'">' if index else '<meta name="robots" content="noindex,follow">')+"</head>",1)
         page=page.replace('id="app" aria-live="polite"></div>','id="app" aria-live="polite">'+body+'</div>',1)
         target=OUT/url.strip("/")/"index.html";target.parent.mkdir(parents=True,exist_ok=True);target.write_text(page,encoding="utf-8")
