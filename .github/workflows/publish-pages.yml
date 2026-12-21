@@ -4,6 +4,7 @@ on:
     branches: [main]
   schedule:
     - cron: '13 1 * * *'
+    - cron: '43 4 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,8 +12,30 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - id: check
+        env:
+          SLOT: ${{ github.event.schedule }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          needed=true
+          if [ "$SLOT" = '43 4 * * *' ]; then
+            if curl -fsSL --retry 2 --max-time 15 https://openlawindia.org/data-revisions.txt -o live.txt; then
+              needed=false
+              for repo in bills proposals; do
+                sha=$(gh api "repos/afsalkhanmdt/open-law-india-$repo/commits/main" --jq .sha) || needed=true
+                grep -Fxq "$repo $sha" live.txt || needed=true
+              done
+            fi
+          fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
   build:
-    if: github.repository == 'afsalkhanmdt/open-law-india-web' && github.ref == 'refs/heads/main'
+    needs: refresh
+    if: needs.refresh.outputs.needed == 'true' && github.repository == 'afsalkhanmdt/open-law-india-web' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -37,7 +60,11 @@ jobs:
       - name: Generate crawlable pages and XML sitemaps
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/build.py
+        run: |
+          python3 scripts/build.py
+          for repo in bills proposals; do
+            echo "$repo $(git -C data/$repo rev-parse HEAD)"
+          done > dist/data-revisions.txt
       - name: Check generated JavaScript
         run: node --check dist/assets/site.js && node --check dist/assets/routes.js
       - uses: actions/upload-pages-artifact@v4
@@ -73,8 +100,8 @@ jobs:
           git commit -m 'Record monthly Pages deployment'
           git push origin HEAD:main
   exceptions:
-    needs: [build, deploy, checkpoint]
-    if: always() && github.ref == 'refs/heads/main'
+    needs: [refresh, build, deploy, checkpoint]
+    if: always() && needs.refresh.outputs.needed != 'false' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       issues: write

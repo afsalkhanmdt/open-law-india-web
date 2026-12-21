@@ -363,7 +363,11 @@ def recent_updates(proposals):
             body+="<h2>Legislative history</h2><ol>"
             for event in history:
                 body+="<li>"+E(event["date"])+" · "+link(event["event"],event["source"])+"</li>"
-            body+="</ol>"+link("Official register",r.get("source",official))
+            body+="</ol>"+link("Official source",r.get("source",official))
+        if r.get("agenda"):
+            body+="<p>Parliament listed this bill for the session. The date shown is the bulletin date. Introduction has yet to be confirmed.</p>"
+        if r.get("pdf","").startswith("https://mls.org.in/"):
+            body+="<p>"+link("Assembly bill text",r["pdf"],"btn")+"</p>"
         docs=r.get("documents",{})
         pdf=r.get("pdf") or docs.get("billPassedInBothHousesFile") or docs.get("billIntroducedFile")
         for field,label in [("billIntroducedFile","Introduced text"),("billPassedInLSFile","Lok Sabha text"),("billPassedInRSFile","Rajya Sabha text"),("billPassedInBothHousesFile","Both Houses"),("billGazettedFile","Gazette"),("reportFile","Committee report")]:
