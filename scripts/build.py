@@ -769,6 +769,7 @@ def build():
     if pending:
         write_xml("sitemap-pending.xml", pending)
         maps.append("/sitemap-pending.xml")
+    maps.extend(court_maps())
     write_xml("sitemap.xml", maps, True)
     (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+SITE+"/sitemap.xml\n",encoding="utf-8")
     (OUT/".nojekyll").touch()
