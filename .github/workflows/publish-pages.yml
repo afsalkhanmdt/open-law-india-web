@@ -29,6 +29,11 @@ jobs:
           repository: afsalkhanmdt/open-law-india-proposals
           path: data/proposals
           persist-credentials: false
+      - name: Restore frozen court sitemap files
+        uses: actions/cache@v4
+        with:
+          path: .court-snapshot
+          key: court-snapshot-20261221-v1
       - name: Generate crawlable pages and XML sitemaps
         env:
           GITHUB_TOKEN: ${{ github.token }}

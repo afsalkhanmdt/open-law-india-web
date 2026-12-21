@@ -447,8 +447,7 @@ def add_snapshots():
 
 
 def court_maps():
-    """Stream tracked paths only. Never check out the multi-million-document archive."""
-    import gzip, subprocess, tempfile
+    """Publish the reader and reuse the existing court sitemap files."""
     order=OUT/"laws/courts/order"
     order.mkdir(parents=True,exist_ok=True)
     (order/"index.html").write_text(r"""<!doctype html><html lang="en"><head>
@@ -462,7 +461,7 @@ def court_maps():
 (async()=>{
  const id=new URLSearchParams(location.search).get('id')||'', body=document.querySelector('article');
  function fail(msg){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m);body.textContent=msg}
- if(!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2})\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.');
+ if(!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.');
  const path='courts/'+id+'.md', repo='afsalkhanmdt/open-law-india';
  const canonical=document.createElement('link');canonical.rel='canonical';canonical.href='https://openlawindia.org/laws/courts/order/?id='+id;document.head.append(canonical);
  document.querySelector('#original').href='https://github.com/'+repo+'/blob/main/'+path;
@@ -482,42 +481,39 @@ def court_maps():
  }catch{fail('This decision could not be loaded. Open the archive source below.')}
 })();
 </script></body></html>""",encoding="utf-8")
-    files=[]
-    def shard(kind,number,rows):
-        name=f"sitemap-courts-{kind}-{number:04}.xml.gz"
-        with gzip.GzipFile(filename=str(OUT/name),mode="wb",compresslevel=3,mtime=0) as f:
-            f.write(b'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
-            f.write(b''.join(rows))
-            f.write(b'</urlset>')
-        files.append('/'+name)
-    with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["git","clone","--depth=1","--filter=blob:none","--no-checkout","--single-branch",
-                        "https://github.com/"+REPO+".git",tmp],check=True,timeout=540)
-        for kind in ["supreme-court","high-courts"]:
-            rows=[];count=number=total=skipped=0
-            prefix=b'<url><loc>https://openlawindia.org/laws/courts/order/?id='
-            with subprocess.Popen(["git","-C",tmp,"ls-tree","-r","--name-only","HEAD","--","courts/"+kind],stdout=subprocess.PIPE) as proc:
-                for line in proc.stdout:
-                    total+=1
-                    if not line.endswith(b'.md\n'):
-                        if skipped<3:print("Other file:",line[:140])
-                        skipped+=1
-                        continue
-                    slug=line[7:-4]
-                    if not re.fullmatch(rb'(?:supreme-court/\d{4}/\d{2}|high-courts/[\w-]+/[\w-]+/\d{4}/\d{2}/\d{2})/[\w.-]+',slug) or b'..' in slug:
-                        if skipped<3:print("Other path:",line[:140])
-                        skipped+=1
-                        continue
-                    rows.append(prefix+slug+b'</loc></url>\n')
-                    count+=1
-                    if len(rows)==45000:
-                        number+=1;shard(kind,number,rows);rows=[]
-                if proc.wait():raise RuntimeError("Cannot enumerate court records")
-            if rows:shard(kind,number+1,rows)
-            if not count:raise ValueError("Missing "+kind)
-            print(kind,count,"tracked files:",total,"excluded:",skipped,flush=True)
-    write_xml("sitemap-courts.xml",files,True)
-    return files
+    # Frozen 2026-12-21 snapshot. Never traverse the archive on a website build.
+    cache=ROOT/".court-snapshot"
+    cache.mkdir(exist_ok=True)
+    names=["sitemap-courts-supreme-court-0001.xml.gz"]+[
+        f"sitemap-courts-high-courts-{n:04}.xml.gz" for n in range(1,314)]
+    index="sitemap-courts.xml"
+    def restore(name):
+        path=cache/name
+        for attempt in range(3):
+            try:
+                if path.is_file():
+                    data=path.read_bytes()
+                else:
+                    with ur.urlopen(SITE+"/"+name,timeout=35) as response:
+                        data=response.read(4*1024*1024)
+                if name==index:
+                    locations=[e.text for e in ET.fromstring(data).findall(".//{*}loc")]
+                    if sorted(locations)!=sorted(SITE+"/"+n for n in names):
+                        raise ValueError("Unexpected court sitemap index")
+                elif len(data)<100 or not data.startswith(b"\x1f\x8b") or len(data)>=4*1024*1024:
+                    raise ValueError("Invalid court sitemap "+name)
+                if not path.exists():path.write_bytes(data)
+                shutil.copyfile(path,OUT/name)
+                return
+            except Exception:
+                path.unlink(missing_ok=True)
+                if attempt==2:raise
+                time.sleep(1+attempt)
+    print("Reusing court snapshot:",sum((cache/n).is_file() for n in [index]+names),"cached files",flush=True)
+    restore(index)
+    with cf.ThreadPoolExecutor(max_workers=12) as pool:
+        list(pool.map(restore,names))
+    return ["/"+n for n in names]
 
 def build():
     add_community_pages()
