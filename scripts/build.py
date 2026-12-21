@@ -645,7 +645,65 @@ def build():
         old.mkdir(exist_ok=True,parents=True)
         (old/"index.html").write_text(f'<!doctype html><html lang="en"><head><title>Open Law India</title><link rel="canonical" href="{SITE}{dest}"><script>location.replace("{dest}"+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url={dest}"></noscript></head><body><a href="{dest}">Read this proposal</a></body></html>')
     for group,urls in groups.items():write_xml("sitemap-"+group+".xml",urls)
-    write_xml("sitemap.xml",["/sitemap-"+g+".xml" for g in groups],True)
+    # Search Console URL Inspection snapshot, 2026-12-21. Only include live canonical pages.
+    pending_snapshot = {
+        "/laws/central/acts/",
+        "/laws/central/acts/actuaries-act-2006/",
+        "/laws/central/acts/apprentices-act-1961/",
+        "/laws/central/acts/assam-university-act-1989/",
+        "/laws/central/acts/bills-of-lading-act-2025/",
+        "/laws/central/acts/boilers-act-2025/",
+        "/laws/central/acts/citizenship-act-1955/",
+        "/laws/central/acts/coastal-shipping-act-2025/",
+        "/laws/central/acts/code-on-wages-2019/",
+        "/laws/central/acts/companies-act-2013/",
+        "/laws/central/acts/competition-act-2002/",
+        "/laws/central/acts/dam-safety-act-2021/",
+        "/laws/central/acts/delhi-sales-tax-act-1975/",
+        "/laws/central/acts/depositories-act-1996/",
+        "/laws/central/acts/designs-act-2000/",
+        "/laws/central/acts/electricity-act-2003/",
+        "/laws/central/acts/haj-committee-act-1959/",
+        "/laws/central/acts/haj-committee-act-2002/",
+        "/laws/central/acts/income-tax-act-2025/",
+        "/laws/central/acts/indian-antarctic-act-2022/",
+        "/laws/central/acts/indian-ports-act-2025/",
+        "/laws/central/acts/interest-act-1978/",
+        "/laws/central/acts/judges-inquiry-act-1968/",
+        "/laws/central/acts/limitation-act-1963/",
+        "/laws/central/acts/mediation-act-2023/",
+        "/laws/central/acts/navy-act-1957/",
+        "/laws/central/acts/passports-act-1967/",
+        "/laws/central/acts/pharmacy-act-1948/",
+        "/laws/central/acts/post-office-act-2023/",
+        "/laws/central/acts/public-records-act-1993/",
+        "/laws/central/acts/tokyo-convention-act-1975/",
+        "/laws/central/amending-acts/",
+        "/laws/constitution/",
+        "/laws/constitution/art-369/",
+        "/laws/constitution/art-371/",
+        "/laws/constitution/art-372/",
+        "/laws/constitution/art-374/",
+        "/laws/constitution/art-378/",
+        "/laws/constitution/art-379/",
+        "/laws/constitution/art-380/",
+        "/laws/constitution/art-381/",
+        "/laws/constitution/art-382/",
+        "/laws/constitution/art-384/",
+        "/laws/constitution/art-386/",
+        "/laws/constitution/art-389/",
+        "/laws/courts/",
+        "/laws/regulators/",
+        "/laws/states/",
+        "/laws/tribunals/",
+        "/laws/union-territories/",
+    }
+    pending = pending_snapshot.intersection(groups["laws"])
+    maps = ["/sitemap-"+g+".xml" for g in groups]
+    if pending:
+        write_xml("sitemap-pending.xml", pending)
+        maps.append("/sitemap-pending.xml")
+    write_xml("sitemap.xml", maps, True)
     (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+SITE+"/sitemap.xml\n",encoding="utf-8")
     (OUT/".nojekyll").touch()
     (OUT/"CNAME").write_text("openlawindia.org\n",encoding="utf-8")
