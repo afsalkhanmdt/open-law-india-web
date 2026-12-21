@@ -72,8 +72,8 @@ GUIDES={
 def ballot(key,url):
     return f"""<div class="ballot" data-ballot="{esc(key)}" role="group" aria-label="Vote on this proposal">
     <div class="actions">
-    <button type="button" disabled data-choice="1" aria-pressed="false">↑ Upvote <span>–</span></button>
-    <button type="button" disabled data-choice="-1" aria-pressed="false">↓ Downvote <span>–</span></button></div>
+    <button type="button" disabled data-choice="1" aria-pressed="false" aria-label="Upvote" title="Upvote"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;pointer-events:none"><path d="M5 11l7-7 7 7M12 4v16"/></svg> <span>–</span></button>
+    <button type="button" disabled data-choice="-1" aria-pressed="false" aria-label="Downvote" title="Downvote"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;pointer-events:none"><path d="M5 13l7 7 7-7M12 20V4"/></svg> <span>–</span></button></div>
     <small role="status"></small><button type="button" hidden data-retry>Reload totals</button>
     <a class="counts" href="{esc(url)}#discussion">{icon('Comment')}<span data-comments>Join the discussion</span></a>
     <noscript>Enable JavaScript to vote.</noscript></div>"""
