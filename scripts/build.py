@@ -474,7 +474,8 @@ def court_maps():
  const r=await fetch('https://raw.githubusercontent.com/'+repo+'/main/'+path);
  if(!r.ok)throw Error();
  const text=(await r.text()).replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
- const meta=parts?parts[1]:'', field=k=>(meta.match(new RegExp('^'+k+': (.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
+ const meta=parts?parts[1]:'', value=k=>(meta.match(new RegExp('^'+k+': (.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
+ const field=k=>{const v=value(k)?.trim();return v && /[a-z0-9]/i.test(v) && !/^(null|unknown|n\/a|none)$/i.test(v)?v:''};
  title((field('court')||court)+' · '+(field('neutral_citation')||field('case_no')||label));
  document.querySelector('#meta').textContent=[field('decided'),field('case_no'),label].filter(Boolean).join(' · ');
  body.textContent=(parts?parts[2]:text).trim();
@@ -493,13 +494,20 @@ def court_maps():
         subprocess.run(["git","clone","--depth=1","--filter=blob:none","--no-checkout","--single-branch",
                         "https://github.com/"+REPO+".git",tmp],check=True,timeout=540)
         for kind in ["supreme-court","high-courts"]:
-            rows=[];count=number=0
+            rows=[];count=number=total=skipped=0
             prefix=b'<url><loc>https://openlawindia.org/laws/courts/order/?id='
             with subprocess.Popen(["git","-C",tmp,"ls-tree","-r","--name-only","HEAD","--","courts/"+kind],stdout=subprocess.PIPE) as proc:
                 for line in proc.stdout:
-                    if not line.endswith(b'.md\n'):continue
+                    total+=1
+                    if not line.endswith(b'.md\n'):
+                        if skipped<3:print("Other file:",line[:140])
+                        skipped+=1
+                        continue
                     slug=line[7:-4]
-                    if not re.fullmatch(rb'(?:supreme-court/\d{4}/\d{2}|high-courts/[\w-]+/[\w-]+/\d{4}/\d{2}/\d{2})/[\w.-]+',slug) or b'..' in slug:continue
+                    if not re.fullmatch(rb'(?:supreme-court/\d{4}/\d{2}|high-courts/[\w-]+/[\w-]+/\d{4}/\d{2}/\d{2})/[\w.-]+',slug) or b'..' in slug:
+                        if skipped<3:print("Other path:",line[:140])
+                        skipped+=1
+                        continue
                     rows.append(prefix+slug+b'</loc></url>\n')
                     count+=1
                     if len(rows)==45000:
@@ -507,7 +515,7 @@ def court_maps():
                 if proc.wait():raise RuntimeError("Cannot enumerate court records")
             if rows:shard(kind,number+1,rows)
             if not count:raise ValueError("Missing "+kind)
-            print(kind,count,flush=True)
+            print(kind,count,"tracked files:",total,"excluded:",skipped,flush=True)
     write_xml("sitemap-courts.xml",files,True)
     return files
 
