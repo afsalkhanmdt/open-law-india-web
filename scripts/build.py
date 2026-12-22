@@ -464,8 +464,8 @@ def court_maps():
 <script>
 (async()=>{
  const id=new URLSearchParams(location.search).get('id')||'', body=document.querySelector('article');
- function fail(msg){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m);body.textContent=msg}
- if(!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.');
+ function fail(msg,invalid=false){if(invalid){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}body.textContent=msg}
+ if(!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.',true);
  const path='courts/'+id+'.md', repo='afsalkhanmdt/open-law-india';
  const canonical=document.createElement('link');canonical.rel='canonical';canonical.href='https://openlawindia.org/laws/courts/order/?id='+id;document.head.append(canonical);
  document.querySelector('#original').href='https://github.com/'+repo+'/blob/main/'+path;
@@ -693,7 +693,9 @@ def build():
   document.head.append(tag)
 })()
 </script></head>""",1)
-        page=page.replace("</head>",('<link rel="canonical" href="'+E(SITE+url,quote=True)+'">' if index else '<meta name="robots" content="noindex,follow">')+"</head>",1)
+        # Reader query URLs represent distinct documents; do not block rendering with an initial noindex.
+        if key!="@reader":
+            page=page.replace("</head>",('<link rel="canonical" href="'+E(SITE+url,quote=True)+'">' if index else '<meta name="robots" content="noindex,follow">')+"</head>",1)
         if index:
             meta=json.dumps({"@context":"https://schema.org","@type":"WebPage","name":label,"description":desc,"url":SITE+url},ensure_ascii=True).replace("<",r"\u003c")
             page=page.replace("</head>",'<link rel="alternate" type="application/rss+xml" href="/updates.xml"><meta property="og:title" content="'+E(label)+'"><meta property="og:description" content="'+E(desc)+'"><meta property="og:url" content="'+E(SITE+url)+'"><script type="application/ld+json">'+meta+'</script></head>',1)
@@ -705,6 +707,15 @@ def build():
             body=body.replace("<article class='paper'>","<details><summary>Read full archive entry</summary><article class='paper'>",1).replace("</article>","</article></details>",1)
             body+='<h2>Check the current law</h2>'+link("India Code","https://www.indiacode.nic.in/")+" · "+link("Raise a related issue","/issues/")
         if key=="laws":body=body.replace("</h1>","</h1>"+SEARCH,1)
+        if key=="@reader":
+            page=page.replace("</head>", """<script>
+(function(){
+ const path=new URLSearchParams(location.search).get('path')||'';
+ const valid=/^laws\\/(?:constitution|central|states|union-territories|regulators|courts|tribunals)\\/[A-Za-z0-9_./% -]+\\.md$/i.test(path)&&!path.split('/').some(p=>p==='.'||p==='..');
+ if(!valid){const m=document.createElement('meta');m.name='robots';m.content='noindex,follow';document.head.append(m);return}
+ const c=document.createElement('link');c.rel='canonical';c.href=location.origin+'/reader/?path='+encodeURIComponent(path);document.head.append(c);
+})();
+</script></head>""",1)
         if key!="@reader":
             page=re.sub(r'<script defer src="/assets/routes.js[^"]*"></script>', '<script>const SEO_ROUTES={},SEO_REVERSE={};</script>', page)
         marker=' data-static'   if key!='@reader' else ''
