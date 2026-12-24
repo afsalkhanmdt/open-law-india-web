@@ -783,12 +783,14 @@ def build():
         "/laws/tribunals/",
         "/laws/union-territories/",
     }
-    pending = pending_snapshot.intersection(groups["laws"])
+    pending = (pending_snapshot | {"/laws/"}).intersection(groups["laws"])
     maps = ["/sitemap-"+g+".xml" for g in groups]
     if pending:
         write_xml("sitemap-pending.xml", pending)
         maps.append("/sitemap-pending.xml")
-    maps.extend(court_maps())
+    # Preserve the frozen court archive and its separately submitted sitemap index.
+    # Keep the primary sitemap focused on fully rendered canonical pages.
+    court_maps()
     write_xml("sitemap.xml", maps, True)
     (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+SITE+"/sitemap.xml\n",encoding="utf-8")
     (OUT/".nojekyll").touch()
@@ -797,7 +799,12 @@ def build():
         if url.startswith("/") and (url not in PAGES or not (OUT/url.strip("/")/"index.html").is_file()):
             raise ValueError("Missing recent history destination: "+url)
     assert (OUT/"index.html").exists()
-    for url in sum(groups.values(),[]): assert (OUT/url.strip("/")/"index.html").is_file()
+    for url in sum(groups.values(),[]):
+        target = OUT/url.strip("/")/"index.html"
+        assert target.is_file(), url
+        html = target.read_text(encoding="utf-8")
+        assert '<link rel="canonical" href="'+E(SITE+url,quote=True)+'">' in html, "Missing canonical: "+url
+        assert not re.search(r'<meta[^>]+name=["\']robots["\'][^>]+content=["\'][^"\']*noindex', html, re.I), "Noindex in sitemap: "+url
     print("Indexed:", {g:len(u) for g,u in groups.items()}, "optional failures:",len(FAILURES))
     if FAILURES:print("\n".join(FAILURES[:20]))
 if __name__=="__main__":build()
