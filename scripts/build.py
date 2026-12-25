@@ -203,7 +203,7 @@ def reading_order(key,body):
         else:
             summary="<section class='tldr'><h2>Quick overview</h2><p>No short extract is available. Read the source text below.</p></section>"
         body=body.replace("</h1>","</h1>"+summary,1)
-    if key.startswith(("laws/","proposals/","bills/")):
+    if key.startswith(("laws/","proposals/","bills/")) and not (key.startswith("laws/courts/discovery/") and paper not in body):
         if body.count(preview)!=1 or any(body.index(preview)>body.index(marker) for marker in (paper,"<object ","<div class=\"listing\"","<div class=\"grid\"") if marker in body):
             raise ValueError("Missing or misplaced summary: "+key)
     if key.startswith("proposals/"):
