@@ -546,7 +546,7 @@ def court_maps():
  if(item.summary && item.source_sha && item.evidence){
  const section=document.createElement('section');section.className='tldr';
  const append=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;section.append(el)};
- append('h2','TL;DR — In simple terms');append('p',item.summary);
+ append('h2','Summary');append('p',item.summary);
  for(const [label,key] of [['Case background','background'],['Legal issue','issue'],['Court reasoning','reasoning']]){
  if(item[key]){append('h3',label);append('p',item[key]);}
  }
