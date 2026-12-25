@@ -222,7 +222,7 @@ main .wrap:has(#feed-status)>h1{margin-bottom:.4em}
 @media(min-width:700px){#filters button{padding-inline:16px}}
 
 /* Proposal cards: compact hierarchy and accessible selected vote icons. */
-.panel .ballot button[aria-pressed=true] svg,.ballot button[aria-pressed=true] svg{color:inherit;stroke:currentColor}
+.ballot button[aria-pressed=true] svg,.ballot button[aria-pressed=true] svg{color:inherit;stroke:currentColor}
 .ballot button[aria-pressed=true]{color:#fff;background:var(--button)}
 .panel:has(.ballot){padding:16px;gap:0}
 .panel:has(.ballot) .stamp{background:transparent;padding:0;color:var(--green);font-size:.78rem;font-weight:550}
@@ -231,21 +231,31 @@ main .wrap:has(#feed-status)>h1{margin-bottom:.4em}
 .panel:has(.ballot) h3 a{line-height:1.35}
 .panel:has(.ballot) h3 a .ui-icon{width:18px;height:18px}
 .panel:has(.ballot)>p{font-size:.91rem;line-height:1.5;margin:4px 0 10px}
-.panel .ballot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-top:4px}
-.panel .ballot .actions{flex:none}
-.panel .ballot .counts{margin:0 0 0 auto;font-size:.83rem;gap:5px}
-.panel .ballot .counts svg{width:17px;height:17px}
-.panel .ballot [role=status]{order:3;flex-basis:100%;font-size:.78rem;margin:0}
-.panel .ballot [role=status]:empty{display:none}
-@media(max-width:365px){.panel .ballot .counts{margin-inline-start:0}}
+.ballot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-top:4px}
+.ballot .actions{flex:none}
+.ballot .counts{margin:0 0 0 auto;font-size:.83rem;gap:5px}
+.ballot .counts svg{width:17px;height:17px}
+.ballot [role=status]{order:3;flex-basis:100%;font-size:.78rem;margin:0}
+.ballot [role=status]:empty{display:none}
+@media(max-width:365px){.ballot .counts{margin-inline-start:0}}
 
 /* Compact proposal voting pill; keep each control independently accessible. */
 .panel:has(.ballot) h3 a{min-height:0;padding-block:4px;align-items:center}
 .panel:has(.ballot) h3{margin:8px 0 4px}
-.panel .ballot .actions{display:inline-flex;flex-wrap:nowrap;gap:0;border:1px solid var(--line);border-radius:999px;padding:0;align-items:center}
-.panel .ballot .actions button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;font-size:.82rem;box-shadow:none}
-.panel .ballot .actions button svg{width:17px;height:17px}
-.panel .ballot .actions button+button{border-inline-start:1px solid var(--line)}
-.panel .ballot .actions button[aria-pressed=true]{background:var(--soft);color:var(--green)}
-.panel .ballot .actions button[aria-pressed=true] svg{stroke:currentColor;color:inherit}
-.panel .ballot .actions button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.ballot .actions{display:inline-flex;flex-wrap:nowrap;gap:0;border:1px solid var(--line);border-radius:999px;padding:0;align-items:center}
+.ballot .actions button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;font-size:.82rem;box-shadow:none}
+.ballot .actions button svg{width:17px;height:17px}
+.ballot .actions button+button{border-inline-start:1px solid var(--line)}
+.ballot .actions button[aria-pressed=true]{background:var(--soft);color:var(--green)}
+.ballot .actions button[aria-pressed=true] svg{stroke:currentColor;color:inherit}
+.ballot .actions button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+/* Shared proposal detail reading hierarchy. */
+.proposal-heading{display:flex;align-items:center;gap:8px;margin-block:22px 8px}
+.proposal-heading .ui-icon{width:20px;height:20px;flex:none;color:var(--green)}
+.proposal-point{display:flex;align-items:flex-start;gap:10px;margin:12px 0}
+.proposal-point>.ui-icon{width:19px;height:19px;flex:none;margin-top:3px;color:var(--green)}
+.proposal-point.concern>.ui-icon{color:var(--muted)}
+.proposal-point strong{font-size:.9rem}
+.proposal-point p{margin:3px 0 0;color:var(--muted);line-height:1.55}
+.vote-note{font-size:.8rem;line-height:1.5;color:var(--muted);margin:8px 0 16px}
