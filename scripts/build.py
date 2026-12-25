@@ -570,12 +570,14 @@ def court_maps():
  const expectedPages=Number(field('pages'));
  const bareNumbers=sourceLines.map((line,i)=>({line:line.trim(),i})).filter(x=>/^\d{1,4}$/.test(x.line));
  const barePages=expectedPages>1&&bareNumbers.length===expectedPages&&bareNumbers.every((x,i)=>Number(x.line)===i+1);
+ const continuationNumbers=bareNumbers.filter(x=>x.i>0&&sourceLines[x.i-1].trim()==='');
+ const continuationPages=courtName==='High Court for the State of Telangana'&&expectedPages>1&&continuationNumbers.length===expectedPages-1&&continuationNumbers.every((x,i)=>Number(x.line)===i+2);
  const footerNumbers=sourceLines.map(line=>line.trim().match(/^Page\s*(\d+)\s+of\s+(\d+)$/i)).filter(Boolean);
  const footerPages=courtName==='Madras High Court'&&expectedPages>1&&footerNumbers.length===expectedPages&&footerNumbers.every((m,i)=>Number(m[1])===i+1&&Number(m[2])===expectedPages);
  let pendingSheet=false;
  const runningHeaders=sourceLines.map(line=>line.trim().match(/^([A-Za-z][A-Za-z .'-]{0,35})\s+(\d{1,4})\s+(\d+-[A-Z][A-Z0-9-]+-\d{4})$/i)).filter(Boolean);
  const repeatedHeader=m=>runningHeaders.some(n=>n[1]===m[1]&&n[3]===m[3]&&n[2]!==m[2]);
- for(const line of sourceLines){
+ for(const [lineIndex,line] of sourceLines.entries()){
  const trimmed=line.trim();
  if(!trimmed){flush();continue}
  if(footerPages&&/^Page\s*\d+\s+of\s+\d+$/i.test(trimmed)){flush();const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed;sheet.append(marker);pendingSheet=true;continue}
@@ -588,13 +590,15 @@ def court_maps():
  if(frontMatter&&courtName==='High Court of Delhi'&&/^(?:[$%]\s*[-\d]|Present:|(?:\+\s*)?W\.P\.|Afr\.\s)/i.test(trimmed)){flush();paragraph.push(line);if(/^[%$]/.test(trimmed))flush();continue}
  if(/^\*\s*$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
 
- if(barePages&&/^\d{1,4}$/.test(trimmed)){
+ if((barePages||continuationPages&&Number(trimmed)>=2&&continuationNumbers.some(x=>x.i===lineIndex))&&/^\d{1,4}$/.test(trimmed)){
  flush();if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
  const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent='Page '+trimmed+'/'+expectedPages;sheet.append(marker);continue
  }
  if(/^(?:O\s+R\s+D\s+E\s+R|C\s*A\s*V\s+ORDER|PER COURT)\s*[:.\-]*$/i.test(trimmed)){flush();frontMatter=false;const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue}
  if(/^(?:Signed By:|Signing Date:|Signature Not Verified|This is a digitally signed order\.|The authenticity of the order can be re-verified|The Order is downloaded from)/i.test(trimmed)){flush();const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
  if(frontMatter&&/^(?:\*?\s*(?:IN THE |THE )?HIGH COURT OF|DATED THIS|ORDER RESERVED ON|ORDER DELIVERED ON|WRIT PETITION|CRIMINAL APPLICATION|R\/CRIMINAL MISC\.APPLICATION|BENCH AT|BETWEEN\s*:|AND\s*$|Through:|For (?:Petitioner|Respondent|Applicant)|APP for|CORAM\s*:)/i.test(trimmed))flush();
+ if(frontMatter&&/^(?:HIGH COURT OF JUDICATURE AT|IN THE HIGH COURT FOR|AT (?:HYDERABAD|JABALPUR)|APPLICATION U\/S|Court No\.|CRIMINAL PETITION No\.|MCRC No\.|Cont\. Case \(Civil\)|W\.P\.\(C\)\. No\.|Counsel for|For Opp\. Parties|For the O\.P\.|Order No\.\s*\d+\s+Dated:|COURT[’']S OR JUDGE[’']S ORDERS)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
+ if(/^(?:Digitally signed by|Uploaded on\s+\d|Whether speaking\/reasoned:|Whether reportable:)/i.test(trimmed)){flush();const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
  const markdownHeading=trimmed.match(/^#{1,6}\s+(.+)$/);
  if(markdownHeading){flush();const h=document.createElement('h3');h.className='court-document-heading';h.textContent=markdownHeading[1];sheet.append(h);continue}
  if(frontMatter&&/^(?:NAGPUR BENCH|[A-Z]+ BENCH AT|CIVIL APPLICATION|FIRST APPEAL STAMP|Office Notes,|(?:Ms|Mr|Shri|Smt)\.?\s|DATE\s*:)/i.test(trimmed)){flush();paragraph.push(line);if(!/^Office Notes,/i.test(trimmed))flush();continue}
