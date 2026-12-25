@@ -460,7 +460,8 @@ def court_maps():
 <style>main{max-width:780px;margin:auto;padding:20px}article{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}</style>
 </head><body><main><a href="/laws/courts/">Open Law India · Court judgments</a>
 <h1>Court order</h1><p id="meta"></p><article>Loading the archived decision…</article>
-<p><a id="original">Archive source</a> · Indian court records via Dattam Labs, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Verify the text against the official copy.</p></main>
+<p><a id="original">Archive source</a> · Indian court records via Dattam Labs, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Verify the text against the official copy.</p>
+<nav aria-label="Explore the legal archive"><h2>Explore Indian law</h2><ul><li><a href="/laws/courts/">Browse court judgments</a></li><li><a href="/laws/constitution/">Read the Indian Constitution</a></li><li><a href="/laws/central/acts/">Browse Central Acts</a></li><li><a href="/recent/">Latest legislative updates</a></li><li><a href="/proposals/">Explore citizen proposals</a></li></ul></nav></main>
 <script>
 (async()=>{
  const id=new URLSearchParams(location.search).get('id')||'', body=document.querySelector('article');
