@@ -49,7 +49,10 @@
     const input=$('form.find input')||$('.find input'),kind=$('#kind'),region=$('#region'),list=$('#matches'),more=$('#more')
     let timeout
     try{
-      input.value=new URLSearchParams(location.search).get('q')||''
+      const params=new URLSearchParams(location.search)
+      input.value=params.get('q')||''
+      const persist=()=>{const url=new URL(location.href);for(const [key,value] of [['q',input.value],...['kind','region','year','status'].map(id=>[id,$('#'+id).value])]){if(value)url.searchParams.set(key,value);else url.searchParams.delete(key)}history.replaceState(null,'',url)}
+      input.addEventListener('input',persist)
       const controller=new AbortController();timeout=setTimeout(()=>controller.abort(),15000)
       const response=await fetch('/catalog.json',{signal:controller.signal})
       if(!response.ok)throw Error()
@@ -65,6 +68,7 @@
         const values=[...new Set(data.map(x=>x[field.id]).filter(Boolean))].sort()
         for(const v of field===year?values.reverse():values)field.add(new Option(v,v))
       }
+      for(const field of [kind,region,year,status]){field.value=params.get(field.id)||'';if(field.selectedIndex<0)field.selectedIndex=0}
       const topics=[
         [/\b(privacy|data leak|personal data|hacked|spyware|online safety|phone tracking)\b/,/privacy|data protection|software security|information technology|article 21 /],
         [/\b(education|school|study|tuition|college)\b/,/educat|school|university|article 21a/],
@@ -90,6 +94,7 @@
       }
       let noResultTimer
       function render(){
+        persist();$('#total').removeAttribute('aria-busy')
         const q=norm(input.value),words=q.split(' ').filter(w=>!['what','is','the','my','do','i','can','a','if','are','for','how','to','of','in'].includes(w))
         const related=topics.filter(([pattern])=>pattern.test(q)).map(([,match])=>match)
         const exactArticle=/^article \d+[a-z]*$/.test(q)
@@ -105,9 +110,9 @@
         $('#total').textContent=rows.length?rows.length+(rows.length===1?' result':' results'):'No matches. Try fewer words or clear a filter.'
       }
       more.onclick=next;input.oninput=kind.onchange=region.onchange=year.onchange=status.onchange=render
-      $('.find').onsubmit=e=>{e.preventDefault();render()}
+      input.form.onsubmit=e=>{e.preventDefault();render()}
       render()
-    }catch{clearTimeout(timeout);const total=$('#total');total.textContent='Search unavailable. ';const retry=node('button','Retry');retry.type='button';retry.onclick=()=>location.reload();total.append(retry)}
+    }catch{clearTimeout(timeout);const total=$('#total');total.removeAttribute('aria-busy');total.textContent='Search unavailable. ';const retry=node('button','Retry');retry.type='button';retry.onclick=()=>location.reload();total.append(retry)}
   }
 })()
 
