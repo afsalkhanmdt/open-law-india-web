@@ -639,6 +639,19 @@ def build():
     # Fail closed when core content cannot be retrieved. Optional individual
     # source omissions are never advertised as full, indexable document pages.
     texts=fetch_many(tasks)
+    # Retry missing enriched archive sources through the independent GitHub contents API.
+    # Keep the existing publication validation: never publish a summary without its source.
+    import base64
+    required=set(json.loads((ROOT/"content/explanations/constitution.json").read_text(encoding="utf-8")))
+    for key,archive_path,repo,ref in tasks:
+        if key in required and not texts.get(key):
+            try:
+                record=get("https://api.github.com/repos/"+repo+"/contents/"+encoded(archive_path)+"?ref="+ref,True)
+                if record.get("encoding")!="base64":raise ValueError("Unsupported archive encoding")
+                texts[key]=base64.b64decode(record["content"]).decode("utf-8")
+                print("Recovered enriched source:",key,flush=True)
+            except Exception as exc:
+                print("Required source recovery failed:",key,type(exc).__name__,flush=True)
     if not texts.get("guide"):raise ValueError("Contribution guide unavailable")
     if sum(bool(texts.get("laws/"+x["path"])) for x in articles)<len(articles)*0.9:
         raise ValueError("Too many constitution articles unavailable")
