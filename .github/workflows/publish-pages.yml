@@ -57,9 +57,25 @@ jobs:
         with:
           path: .court-snapshot
           key: court-snapshot-20261221-v1
+      - name: Resolve archive revision
+        id: archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api repos/afsalkhanmdt/open-law-india/commits/main --jq .sha)
+          echo "revision=$sha" >> "$GITHUB_OUTPUT"
+      - name: Restore source and PDF cache
+        uses: actions/cache@v4
+        with:
+          path: .source-cache
+          key: source-v1-${{ steps.archive.outputs.revision }}-${{ github.run_id }}
+          restore-keys: |
+            source-v1-${{ steps.archive.outputs.revision }}-
+            source-v1-
       - name: Generate crawlable pages and XML sitemaps
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          ARCHIVE_REVISION: ${{ steps.archive.outputs.revision }}
         run: |
           python3 scripts/build.py
           for repo in bills proposals; do
