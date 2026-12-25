@@ -48,5 +48,85 @@
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-001.md",
     "verified": "2026-12-25",
     "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-330-a.md": {
+    "summary": "Article 330A provides for approximately one-third of directly elected Lok Sabha seats to be reserved for women.",
+    "explanation": "The share includes seats reserved for women belonging to Scheduled Castes and Scheduled Tribes. About one-third of seats reserved under Article 330(2) are to be reserved for women of those groups. Implementation timing must be read with Article 334A; this article alone does not establish that reservation is already operational.",
+    "example": "The reservation is expressed in terms of seats, not a requirement that every political party nominate one-third women.",
+    "question": "Does this article establish when reservation begins?",
+    "answer": "No. Read the implementation conditions in Article 334A.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-330-a.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-167.md": {
+    "summary": "The Chief Minister must keep the Governor informed about State administration and legislative proposals.",
+    "explanation": "The Chief Minister communicates Council of Ministers decisions, supplies information requested by the Governor and, if required, places a minister's decision before the Council when it has not already considered it.",
+    "example": "If the Governor requests information about a proposed State law, the Chief Minister must furnish it.",
+    "question": "Can the Governor require a minister's decision to be considered by the Council?",
+    "answer": "Yes, in the circumstances specified in clause (c).",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-167.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-243-j.md": {
+    "summary": "State legislatures may make laws governing Panchayat accounts and their audit.",
+    "explanation": "Article 243J authorises State-level legislation on record keeping and auditing. The detailed obligations depend on applicable State law.",
+    "example": "A State law may specify how a village Panchayat maintains its financial records and how those records are audited.",
+    "question": "Does Article 243J specify a single national audit procedure?",
+    "answer": "No. It leaves the detailed provisions to State legislation.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-243-j.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-219.md": {
+    "summary": "A High Court judge must take an oath or affirmation before entering office.",
+    "explanation": "The oath or affirmation is made before the Governor or a person appointed by the Governor for that purpose, using the form in the Third Schedule.",
+    "example": "A newly appointed High Court judge must complete this constitutional requirement before taking office.",
+    "question": "Is an affirmation permitted instead of an oath?",
+    "answer": "Yes. Article 219 expressly permits either.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-219.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-346.md": {
+    "summary": "Article 346 governs the official language for communication between States and between a State and the Union.",
+    "explanation": "The language authorised for official Union purposes is used for these communications. Two or more States may agree to use Hindi for communication between themselves.",
+    "example": "Two States may agree to exchange official correspondence in Hindi.",
+    "question": "Does this article determine every State's internal official language?",
+    "answer": "No. It addresses communication between States and with the Union.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-346.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-362.md": {
+    "summary": "Article 362 is an omitted constitutional provision, not an operative article.",
+    "explanation": "The archived text records that the Twenty-sixth Amendment removed the article concerning rights and privileges of rulers of Indian States, effective 28 December 1971.",
+    "example": "A historical reference to Article 362 should be understood in light of its omission.",
+    "question": "Can the former wording be treated as a current constitutional guarantee?",
+    "answer": "No. The provision was omitted.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-362.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-165.md": {
+    "summary": "The Governor appoints the State Advocate-General, who advises the State government on legal matters.",
+    "explanation": "The appointee must qualify for appointment as a High Court judge. Duties include legal advice, assigned legal work and functions under the Constitution or other law. The office is held during the Governor's pleasure.",
+    "example": "The State government may receive legal advice from the Advocate-General on a proposed measure.",
+    "question": "Must the Advocate-General already be a High Court judge?",
+    "answer": "No. The article requires qualification for appointment as a judge.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-165.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-246-a.md": {
+    "summary": "Article 246A gives Parliament and State legislatures powers to legislate on GST, with Parliament having exclusive power over inter-State supplies.",
+    "explanation": "Clause (1) establishes GST legislative powers notwithstanding Articles 246 and 254, subject to clause (2). Clause (2) reserves inter-State GST legislation to Parliament. The explanation contains a special commencement rule for GST referred to in Article 279A(5).",
+    "example": "A supply between two States falls within the inter-State legislative rule in clause (2).",
+    "question": "Can a State legislature independently legislate on GST for inter-State supplies under this article?",
+    "answer": "No. Clause (2) gives Parliament exclusive legislative power in that area.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-246-a.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
   }
 }
