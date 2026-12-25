@@ -678,5 +678,95 @@
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-083.md",
     "verified": "2026-12-25",
     "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-105.md": {
+    "summary": "Article 105 protects parliamentary speech, votes and specified parliamentary publications.",
+    "explanation": "Freedom of speech in Parliament is subject to the Constitution and parliamentary procedure. Members have immunity from court proceedings in respect of speech or votes in Parliament or its committees. This is not blanket immunity from criminal law.",
+    "example": "A member's speech during a parliamentary debate is protected under clause (2).",
+    "question": "Does parliamentary privilege protect every act of an MP?",
+    "answer": "No. The protection depends on the nature of the act and applicable constitutional law.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-105.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-137.md": {
+    "summary": "Article 137 empowers the Supreme Court to review its own judgments and orders.",
+    "explanation": "The power is subject to parliamentary law and rules made under Article 145. Review is distinct from an ordinary appeal and is governed by applicable procedural requirements.",
+    "example": "A party may seek review of a Supreme Court judgment under the applicable rules.",
+    "question": "Is review automatically granted?",
+    "answer": "No. The request must satisfy the applicable legal requirements.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-137.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-237.md": {
+    "summary": "Article 237 allows specified judicial service provisions to be extended to classes of magistrates.",
+    "explanation": "The Governor may issue a public notification specifying the classes, effective date and any exceptions or modifications.",
+    "example": "A notification may extend relevant judicial service rules to a specified class of magistrates.",
+    "question": "Does the article automatically extend every rule to all magistrates?",
+    "answer": "No. It provides for a notification with specified scope.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-237.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-243-d.md": {
+    "summary": "Article 243D provides for reservation of seats and chairperson offices in Panchayats.",
+    "explanation": "SC and ST seat reservations broadly follow their local population proportions. At least one-third of directly elected seats and chairperson offices are reserved for women, subject to the detailed provisions. State law may also provide backward-class reservations. The article links specified SC and ST reservations to Article 334.",
+    "example": "A Panchayat with twelve directly elected seats must reserve at least four for women, including reserved seats for SC and ST women.",
+    "question": "Can State law provide a higher share for women?",
+    "answer": "The article specifies a minimum of one-third, not a maximum.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-243-d.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-243-f.md": {
+    "summary": "Article 243F governs disqualification from Panchayat membership.",
+    "explanation": "It incorporates relevant State legislature election disqualifications and additional disqualifications under State law, but protects persons aged at least twenty-one from disqualification solely for being under twenty-five. State law determines the authority and procedure for deciding disputes.",
+    "example": "A twenty-two-year-old is not disqualified solely for being under twenty-five.",
+    "question": "Does reaching twenty-one guarantee eligibility?",
+    "answer": "No. Other applicable qualifications and disqualifications still matter.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-243-f.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-285.md": {
+    "summary": "Article 285 generally exempts Union property from State and local taxation.",
+    "explanation": "Parliament may provide otherwise by law. Clause (2) preserves specified taxes to which Union property was liable immediately before constitutional commencement, while those taxes continue and Parliament has not provided otherwise.",
+    "example": "A proposed local tax on Union-owned property must account for Article 285 and applicable legislation.",
+    "question": "Does this automatically exempt every government-owned company?",
+    "answer": "No. The provision concerns property of the Union; ownership and applicable law matter.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-285.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-315.md": {
+    "summary": "Article 315 establishes Public Service Commissions for the Union and States.",
+    "explanation": "States may agree to a joint commission through the prescribed legislative resolutions and parliamentary law. The UPSC may also agree to serve State needs on a Governor's request with presidential approval.",
+    "example": "Two States may seek a joint Public Service Commission through the constitutional procedure.",
+    "question": "Must every State always have a separate commission?",
+    "answer": "No. Article 315 permits joint arrangements.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-315.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-360.md": {
+    "summary": "Article 360 provides for a financial emergency when India's financial stability or credit is threatened.",
+    "explanation": "A proclamation must be laid before both Houses and ordinarily requires approval within two months, subject to the special rule for Lok Sabha dissolution. During operation, financial directions may include salary reductions and reservation of specified State financial bills for presidential consideration.",
+    "example": "During a valid financial emergency, the Union may direct a State to observe specified financial propriety requirements.",
+    "question": "Does the proclamation automatically reduce all salaries?",
+    "answer": "No. The article authorises specified directions; reductions depend on their terms.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-360.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-394-a.md": {
+    "summary": "Article 394A provides for an authoritative Hindi text of the Constitution and its amendments.",
+    "explanation": "The President causes the Hindi translations to be published under presidential authority. They must carry the same meaning as the originals, with revisions where interpretation difficulties arise.",
+    "example": "An officially published Hindi translation of a constitutional amendment is authoritative in Hindi under this article.",
+    "question": "Is every unofficial Hindi translation authoritative?",
+    "answer": "No. The provision concerns translations published under the prescribed presidential authority.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-394-a.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
   }
 }
