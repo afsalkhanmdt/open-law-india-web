@@ -216,9 +216,56 @@
       try{await navigator.clipboard.writeText(permanent.href);button.textContent='Link copied'}catch{button.textContent=permanent.href}
     }))
     if(!idea&&enabled)actions.append(btn('Reply',()=>{
-      parent=p.id
-      replyLabel.replaceChildren('Replying to #'+parent+' · ',btn('Cancel reply',clearReply))
-      form.elements.comment.focus()
+      const existing=article.querySelector(':scope > .inline-reply')
+      if(existing){existing.querySelector('textarea').focus();return}
+      const reply=el('form','')
+      reply.className='inline-reply discussion-composer'
+      const surface=el('div','')
+      surface.className='composer-surface'
+      const label=el('label','')
+      label.className='composer-label'
+      const input=Object.assign(el('textarea',''),{required:true,minLength:25,maxLength:1800,placeholder:'Write a reply…'})
+      input.setAttribute('aria-label','Reply to comment '+p.id)
+      label.append(input)
+      const consent=Object.assign(el('input',''),{type:'checkbox',required:true})
+      const agree=el('label',' I agree to automated screening and public display. I have left out personal information.')
+      agree.className='discussion-consent'
+      agree.prepend(consent)
+      const toolbar=el('div','')
+      toolbar.className='composer-toolbar'
+      const cancel=btn('Cancel',()=>reply.remove())
+      const send=Object.assign(el('button','Post reply'),{type:'submit',className:'btn',disabled:true})
+      const feedback=el('p','')
+      feedback.setAttribute('role','status')
+      let busy=false
+      const sync=()=>{
+        input.style.height='auto'
+        input.style.height=Math.min(240,Math.max(80,input.scrollHeight))+'px'
+        send.disabled=busy||!consent.checked||input.value.trim().length<25||input.value.length>1800
+        cancel.disabled=busy
+      }
+      toolbar.append(cancel,send)
+      surface.append(label,agree,toolbar)
+      reply.append(surface,feedback)
+      article.append(reply)
+      reply.addEventListener('input',sync)
+      reply.addEventListener('change',sync)
+      reply.onsubmit=async e=>{
+        e.preventDefault()
+        if(send.disabled)return
+        busy=true;sync();feedback.textContent='Checking your reply…'
+        try{
+          const result=await api(postPath,{body:input.value.trim(),consent:consent.checked,parent:p.id,stance:'Comment'})
+          feedback.textContent=result.state==='published'?'Reply published.':'Received for private review.'
+          if(result.receipt)feedback.append(' Save your private receipt: ',el('code',result.receipt),' · ',link('Track submission','/track/'))
+          surface.remove()
+          document.dispatchEvent(new Event('posted'))
+          if(result.state==='published'){
+            try{const data=await api(postPath+'&id='+result.id);const child=data.posts.find(x=>x.id===result.id);if(child&&!feed.querySelector('#comment-'+child.id)){const node=entry(child);node.classList.add('thread-reply');article.after(node)}}catch{}
+          }
+        }catch(err){feedback.textContent=err.message;busy=false;sync()}
+      }
+      input.focus();sync()
     }))
     if(enabled)actions.append(btn('Report',async e=>{
       const button=e.currentTarget
@@ -252,6 +299,10 @@
       if(!data.posts.length)feed.append(el('p',idea?'Be the first to describe an issue affecting your community.':'What would you change in this draft? Start the discussion.'))
     }
     for(const post of data.posts)if(!feed.querySelector('#comment-'+post.id))feed.append(entry(post))
+    if(!idea)for(const post of data.posts.filter(x=>x.parent)){
+      const child=feed.querySelector('#comment-'+post.id),root=feed.querySelector('#comment-'+post.parent)
+      if(child&&root&&child!==root){child.classList.add('thread-reply');root.after(child)}
+    }
     if(data.more)feed.append(btn('Older entries',async e=>{
       const b=e.currentTarget
       b.disabled=true
