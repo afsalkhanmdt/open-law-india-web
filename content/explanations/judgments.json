@@ -229,5 +229,71 @@
     "source_sha": "2fe0caa2c65f68779d3821537808991ed6897dc0",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2017/09/20/hcbm010162412016-1.md",
     "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/appellate-side/2024/08/12/hcbm010185532024-6": {
+    "title": "Pre-arrest bail after settlement of property dispute",
+    "background": "Two applicants sought anticipatory bail following allegations of cheating and breach of trust in a property transaction.",
+    "issue": "Whether pre-arrest bail should be granted following settlement.",
+    "summary": "The court granted anticipatory bail on personal bonds of Rs 30,000 each with one or two sureties each in the same amount.",
+    "reasoning": "The parties settled and the informant and investigating agency did not oppose bail. The order does not establish innocence or terminate the prosecution.",
+    "evidence": "Paragraphs 5–10 and operative order",
+    "source_sha": "22f0727d3bacef9062279bda9eb2b87ba817a72e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2024/08/12/hcbm010185532024-6.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/aurangabad/2014/03/06/hcbm030014112002-1": {
+    "title": "Government mineral royalty policy held prospective",
+    "background": "A contractor disputed the application of a 2001 government resolution on mineral royalty.",
+    "issue": "Whether the resolution could apply retrospectively.",
+    "summary": "The court held the resolution prospective and directed examination of the contractor's claim under the contract and earlier policy, with any eligible refund to be processed under applicable rules.",
+    "reasoning": "The court found no statutory power to impose royalty retrospectively through delegated legislation in this case. It did not award an unconditional refund.",
+    "evidence": "Reviewed operative reasoning, paragraphs 15–19",
+    "source_sha": "98b08f5b195ca47856474d3eca0ecced4ed2f079",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2014/03/06/hcbm030014112002-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/aurangabad/2023/06/07/hcbm030175452022-1": {
+    "title": "Restriction on entering village relaxed during bail",
+    "background": "An applicant on bail was prohibited from entering his village until trial concluded.",
+    "issue": "Whether the village-entry condition should be cancelled.",
+    "summary": "The court cancelled the village-entry restriction.",
+    "reasoning": "It considered compliance with the condition, financial hardship and absence of breach complaints. The criminal trial was not decided.",
+    "evidence": "Paragraph 2 and operative order",
+    "source_sha": "27fe3762c240d7bb04d115874b063b119d93e525",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2023/06/07/hcbm030175452022-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/aurangabad/2025/10/16/hcbm030071922025-1": {
+    "title": "Review of judicial observations refused",
+    "background": "An advocate sought review of observations in an earlier judgment.",
+    "issue": "Whether the observations disclosed an apparent error or required prior notice to the advocate.",
+    "summary": "The court dismissed the review applications.",
+    "reasoning": "It considered the observations findings based on the record rather than adverse personal imputations and found no apparent error or violation of natural justice.",
+    "evidence": "Paragraphs 4–10",
+    "source_sha": "0091de44a35c88a39972a1ea86a0993aed95799c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2025/10/16/hcbm030071922025-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/aurangabad/2026/03/27/hcbm030354182025-7": {
+    "title": "College staff suspension petitions disposed of",
+    "background": "College staff challenged suspension orders and obtained interim directions.",
+    "issue": "What further relief was necessary after reinstatement was reported.",
+    "summary": "The court disposed of the petitions by confirming its earlier interim directions.",
+    "reasoning": "The management reported revocation of suspensions and reinstatement. The court also noted submissions concerning a related pending petition.",
+    "evidence": "Paragraphs 3–9",
+    "source_sha": "3dab9c292973a0f9e29f09ed0c811785150c282a",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2026/03/27/hcbm030354182025-7.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/kolhapur/2025/04/21/hcbm070406422024-1": {
+    "title": "Bail application withdrawn with liberty to apply again",
+    "background": "Counsel sought permission to withdraw a bail application.",
+    "issue": "Whether withdrawal with liberty to file again should be permitted.",
+    "summary": "The court permitted withdrawal with liberty to file a fresh bail application after four months.",
+    "reasoning": "The order grants the procedural request; it neither grants bail nor decides the merits.",
+    "evidence": "Paragraphs 1–2",
+    "source_sha": "3bc6ea89ba66bcb9ef6abaf1671a93c4cf30182d",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/kolhapur/2025/04/21/hcbm070406422024-1.md",
+    "reviewed": "2026-12-25"
   }
 }
