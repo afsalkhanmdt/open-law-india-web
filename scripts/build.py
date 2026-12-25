@@ -526,16 +526,34 @@ def court_maps():
  const field=k=>{const v=value(k)?.trim();return v && /[a-z0-9]/i.test(v) && !/^(null|unknown|n\/a|none)$/i.test(v)?v:''};
  const courtName=field('court')||court, citation=field('neutral_citation')||field('case_no')||label;
  const date=field('decided');
- const heading=[courtName,citation,date].filter(Boolean).join(' · ');
- title(citation);
+ const original=(parts?parts[2]:text).trim();
+ const validParty=v=>v&&v.length<=160&&/[a-z]{2}/i.test(v)&&!/[=:]{2,}|^(?:page|case no|coram|date|appearance|in the high court|for approval)/i.test(v);
+ const partyLines=original.split('\n').slice(0,100).map(v=>v.trim()).filter(Boolean);
+ let caseName=field('case_name');
+ if(!caseName){
+ for(let i=1;i<partyLines.length-1;i++){
+ if(!/^(?:versus|vesus|vs\.?|v\.)$/i.test(partyLines[i]))continue;
+ const left=partyLines[i-1],right=partyLines[i+1];
+ if(validParty(left)&&validParty(right)&&/^[-=_]{5,}$/.test(partyLines[i-2]||'')&&/^[-=_]{5,}$/.test(partyLines[i+2]||'')){caseName=left+' vs. '+right;break}
+ }
+ }
+ if(!caseName){
+ const petitioner=partyLines.find(v=>/\.{3,}\s*(?:petitioners?|appellants?)$/i.test(v));
+ const respondent=partyLines.find(v=>/\.{3,}\s*respondents?$/i.test(v));
+ const left=petitioner?.replace(/\.{3,}\s*(?:petitioners?|appellants?)$/i,'').trim(),right=respondent?.replace(/\.{3,}\s*respondents?$/i,'').trim();
+ if(validParty(left)&&validParty(right))caseName=left+' vs. '+right;
+ }
+ const displayTitle=caseName||citation;
+ const heading=[caseName,courtName,citation,date].filter(Boolean).join(' · ');
+ title(displayTitle);
+ document.title=heading+' | Open Law India';
  document.querySelector('#court-label').textContent=courtName;
  const description=document.createElement('meta');description.name='description';description.content='Read the archived court decision: '+heading+'. View the judgment text and archive source on Open Law India.';document.head.append(description);
  const cnr=field('cnr');
  if(cnr)description.content+=' CNR: '+cnr+'.';
- const metadata=document.querySelector('#meta');metadata.replaceChildren();for(const [key,val] of [['Decision date',date],['Case number',field('case_no')],['Record ID',(cnr||label)===citation?'':(cnr||label)]]){if(!val)continue;const row=document.createElement('span');const name=document.createElement('strong');name.textContent=key+': ';row.append(name,document.createTextNode(val));metadata.append(row)}
+ const metadata=document.querySelector('#meta');metadata.replaceChildren();for(const [key,val] of [['Decision date',/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):date],['Case number',field('case_no')===displayTitle?'':field('case_no')],['Record ID',(cnr||label)===citation?'':(cnr||label)]]){if(!val)continue;const row=document.createElement('span');const name=document.createElement('strong');name.textContent=key+': ';row.append(name,document.createTextNode(val));metadata.append(row)}
  const structured=document.createElement('script');structured.type='application/ld+json';
  structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name:heading,url:canonical.href,description:description.content,...(date?{dateCreated:date}:{}),...(cnr?{identifier:cnr}:{})});document.head.append(structured);
- const original=(parts?parts[2]:text).trim();
  // Presentation only: retain every nonblank source line and its order.
  const fragment=document.createDocumentFragment();
  let paragraph=[],frontMatter=true;
@@ -614,8 +632,8 @@ def court_maps():
  const jump=document.createElement('a');jump.href='#judgment-text';jump.className='court-jump';jump.textContent='Read full judgment ↓';links.append(jump);
  document.querySelector('#court-explanation').append(section);
  description.content=item.summary;
- title(item.title);
- document.title=item.title+' · '+heading+' | Open Law India';
+ title(caseName||item.title);
+ document.title=(caseName?'':item.title+' · ')+heading+' | Open Law India';
  structured.textContent=JSON.stringify({...JSON.parse(structured.textContent),name:item.title+' · '+heading,description:item.summary});
  }
  }
