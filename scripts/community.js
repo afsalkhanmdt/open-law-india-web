@@ -175,7 +175,7 @@
   box.append(status,feed)
   status.textContent='Checking posting availability…'
   const postPath=path(topic)
-  const date=p=>new Date(p.created*1000).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})
+  const date=p=>new Date(p.created*1000).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})
   
   let parent=null,latest=0,enabled=false
   const replyLabel=el('p','')
@@ -185,10 +185,14 @@
     article.id='comment-'+p.id
     article.className='comment'
     const permanent=link('#'+p.id+' · '+date(p),'#'+article.id)
-    article.append(permanent)
-    if(p.parent)article.append(' · ',link('Reply to #'+p.parent,'#comment-'+p.parent))
-    if(p.stance)article.append(' · ',el('strong',p.stance))
-    if(topic==='proposals/2'&&p.id===1)article.append(el('small',' · Project discussion starter · AI-assisted'))
+    const meta=el('div','')
+    meta.className='comment-meta'
+    const author=el('strong',topic==='proposals/2'&&p.id===1?'Project discussion starter':'Community contribution')
+    meta.append(author,permanent)
+    if(topic==='proposals/2'&&p.id===1)meta.append(el('small','AI-assisted'))
+    if(p.parent)meta.append(link('Reply to #'+p.parent,'#comment-'+p.parent))
+    if(p.stance)meta.append(el('small',p.stance))
+    article.append(meta)
     if(idea){
       article.append(el('h4',p.body.split('\n')[0]),link('Read draft and discuss →','/ideas/?id='+p.id))
     }else{
@@ -332,11 +336,27 @@
       agree.classList.add('discussion-consent')
       agree.prepend(consent)
       submit.className='btn'
-      form.append(replyLabel,stance,label,agree,el('p','Use 25–1,800 characters. Discuss the policy and cite reliable sources.'),submit)
+      form.classList.add('discussion-composer')
+      const textarea=label.querySelector('textarea')
+      textarea.placeholder='Share your thoughts or suggest an amendment…'
+      label.className='composer-label'
+      label.firstChild.textContent=''
+      textarea.setAttribute('aria-label','Your comment or proposed amendment')
+      const composer=el('div','')
+      composer.className='composer-surface'
+      const toolbar=el('div','')
+      toolbar.className='composer-toolbar'
+      submit.textContent='Post'
+      toolbar.append(stance,submit)
+      composer.append(label,toolbar)
+      const guidance=el('p','Use 25–1,800 characters. Discuss the policy and cite reliable sources.')
+      guidance.className='composer-guidance'
+      form.append(replyLabel,composer,agree,guidance)
       const clause=Object.assign(el('input',''),{name:'clause',maxLength:100,placeholder:'e.g. 2 or 4(b)'})
       const row=el('label','Clause number or section title')
       row.append(clause)
-      stance.after(row)
+      composer.insertBefore(row,toolbar)
+      row.className='composer-clause'
       const sync=()=>{
         row.hidden=stance.value!=='Amendment'
         clause.required=!row.hidden
