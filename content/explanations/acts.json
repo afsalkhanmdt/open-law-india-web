@@ -58,5 +58,55 @@
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/press-council-act-1978/sec-014.md",
     "verified": "2026-12-25",
     "scope": "Selected archived sections reviewed; not a complete review of the Act or subsequent amendments."
+  },
+  "/laws/central/acts/air-prevention-and-control-of-pollution-act-1981/": {
+    "summary": "The Act regulates air pollution, including consent requirements for industrial plants in designated control areas.",
+    "explanation": "Section 21 generally requires prior State Pollution Control Board consent to establish or operate an industrial plant in an air pollution control area. Notified exemptions may apply. Consent can carry conditions on pollution control equipment and its maintenance.",
+    "example": "A factory proposed in a designated control area may need consent before establishment.",
+    "question": "Are all industrial plants subject to the same consent requirement?",
+    "answer": "Not necessarily. Section 21 permits notified exemptions for certain categories.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/air-prevention-and-control-of-pollution-act-1981/sec-021.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived section reviewed; not a complete review of the Act or subsequent amendments."
+  },
+  "/laws/central/acts/emigration-act-1983/": {
+    "summary": "The Act regulates emigration for employment, including the activities of recruiting agents.",
+    "explanation": "Section 10 generally requires recruiting agents to operate under a valid certificate from the registering authority, subject to the Act's exceptions.",
+    "example": "A business recruiting workers for overseas employment should check the applicable registration requirements.",
+    "question": "Can a recruiting agent operate without a certificate?",
+    "answer": "Generally no, subject to exceptions provided by the Act.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/emigration-act-1983/sec-010.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived section reviewed; not a complete review of the Act or subsequent amendments."
+  },
+  "/laws/central/acts/indian-succession-act-1925/": {
+    "summary": "The Act addresses succession and wills, subject to its applicability provisions and other relevant laws.",
+    "explanation": "Section 59 sets out capacity to make a will where that section applies: the person must not be a minor and must understand what they are doing. Physical disability alone does not remove testamentary capacity.",
+    "example": "A visually impaired adult who understands the nature and effect of a will is not disqualified merely by that disability.",
+    "question": "Does section 59 mean every will is valid if the maker is an adult?",
+    "answer": "No. Capacity is only one requirement; applicability, execution and other legal conditions must also be considered.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/indian-succession-act-1925/sec-059.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived section reviewed; not a complete review of the Act or subsequent amendments."
+  },
+  "/laws/central/acts/life-insurance-corporation-act-1956/": {
+    "summary": "The Act establishes the statutory framework for the Life Insurance Corporation of India.",
+    "explanation": "Section 6 describes LIC's duty to carry on life insurance business for the benefit of the community and its powers, subject to applicable rules and other provisions.",
+    "example": "LIC may invest its funds subject to the applicable legal framework.",
+    "question": "Does section 6 determine whether a particular insurance claim must be paid?",
+    "answer": "No. It concerns corporate functions and powers; individual claims depend on other applicable law and policy terms.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/life-insurance-corporation-act-1956/sec-006.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived section reviewed; not a complete review of the Act or subsequent amendments."
+  },
+  "/laws/central/acts/protection-of-human-rights-act-1993/": {
+    "summary": "The Act provides a framework for human rights commissions and their functions.",
+    "explanation": "Section 12 authorises the National Human Rights Commission to inquire into specified complaints, review safeguards, visit certain institutions and recommend measures. Other provisions limit its jurisdiction.",
+    "example": "A victim or someone acting on their behalf may submit a complaint concerning alleged human rights violations within the Commission's jurisdiction.",
+    "question": "Can the Commission intervene in a pending court proceeding?",
+    "answer": "Section 12(b) permits intervention in proceedings involving alleged human rights violations with the court's approval.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/protection-of-human-rights-act-1993/sec-012.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived section reviewed; not a complete review of the Act or subsequent amendments."
   }
 }
