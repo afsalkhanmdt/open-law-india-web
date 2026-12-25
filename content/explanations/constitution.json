@@ -478,5 +478,85 @@
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-038.md",
     "verified": "2026-12-25",
     "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-064.md": {
+    "summary": "Article 64 makes the Vice-President the ex officio Chairman of the Rajya Sabha.",
+    "explanation": "The Vice-President holds the chairmanship by virtue of office and cannot hold another office of profit. While acting as President under Article 65, the Vice-President does not perform the Chairman's duties or receive the Chairman's salary or allowance.",
+    "example": "When the Vice-President acts as President, the ordinary chairmanship duties are suspended for that period.",
+    "question": "Is a separate election required to become Chairman of the Rajya Sabha?",
+    "answer": "No. The Vice-President holds that position by virtue of office.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-064.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-144.md": {
+    "summary": "Article 144 requires civil and judicial authorities throughout India to act in aid of the Supreme Court.",
+    "explanation": "The constitutional duty applies to both civil and judicial authorities. It supports the effective exercise of the Supreme Court's functions; specific enforcement procedures depend on the relevant law and order.",
+    "example": "An authority required to assist in implementing a Supreme Court direction must act in aid of the Court.",
+    "question": "Does this duty apply only to courts?",
+    "answer": "No. It expressly covers civil and judicial authorities.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-144.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-239-a.md": {
+    "summary": "Article 239A enables Parliament to establish a legislature or Council of Ministers, or both, for Puducherry.",
+    "explanation": "Parliament can determine the composition, powers and functions of these institutions by law. Such a law is not treated as a constitutional amendment for Article 368 purposes even if it has the effect of amending the Constitution.",
+    "example": "Parliament may specify the powers of Puducherry's legislature in legislation.",
+    "question": "Does Article 239A itself specify every power of the legislature?",
+    "answer": "No. Those details are to be specified by law.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-239-a.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-368.md": {
+    "summary": "Article 368 sets out the procedure for Parliament to amend the Constitution, subject to constitutional limits.",
+    "explanation": "An amendment bill must pass each House by a majority of its total membership and at least two-thirds of members present and voting. Specified federal changes also require ratification by at least half the States before presidential assent. The archived text includes clauses (4) and (5), which the Supreme Court struck down in Minerva Mills v Union of India (1980). Amendments remain subject to the basic structure doctrine.",
+    "example": "A proposed change to the Seventh Schedule requires the parliamentary special majorities and ratification by at least half the States.",
+    "question": "Can Parliament amend the Constitution without any limits?",
+    "answer": "No. The Supreme Court's basic structure doctrine limits the amending power.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-368.md",
+    "verified": "2026-12-25",
+    "scope": "Archived text reviewed; judicial context from established Minerva Mills and basic structure doctrine, not independently rechecked against judgments."
+  },
+  "laws/constitution/art-163.md": {
+    "summary": "Article 163 provides for a Council of Ministers headed by the Chief Minister to aid and advise the Governor.",
+    "explanation": "The general rule is ministerial aid and advice, except where the Constitution requires the Governor to exercise discretion. The article protects the contents of ministerial advice from judicial inquiry. The scope of discretion and judicial review must be read with applicable constitutional case law.",
+    "example": "In ordinary State administration the Governor acts within the constitutional framework of ministerial advice.",
+    "question": "Does Article 163 give the Governor unrestricted personal discretion?",
+    "answer": "No. Discretion is tied to functions for which the Constitution requires it.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-163.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-018.md": {
+    "summary": "Article 18 prohibits State-conferred titles other than military or academic distinctions and restricts acceptance of foreign titles.",
+    "explanation": "Indian citizens cannot accept titles from foreign States. Other provisions restrict foreign titles, gifts, payments and offices for persons holding offices of profit or trust under the State, with presidential consent required in the specified situations.",
+    "example": "An academic degree is not prohibited by the exception in clause (1).",
+    "question": "Are military distinctions prohibited?",
+    "answer": "No. Military and academic distinctions are expressly excepted from clause (1).",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-018.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-045.md": {
+    "summary": "Article 45 directs the State to endeavour to provide early childhood care and education until children complete six years of age.",
+    "explanation": "This Directive Principle concerns early childhood care and education, rather than the separate fundamental right to education for children aged six to fourteen under Article 21A.",
+    "example": "Public preschool and early childhood care programmes can advance this objective.",
+    "question": "Does Article 45 cover children who have completed six years?",
+    "answer": "Its stated age range ends when children complete six years.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-045.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-085.md": {
+    "summary": "Article 85 governs summoning, prorogation and dissolution of Parliament.",
+    "explanation": "The President summons each House, and six months must not intervene between the last sitting of one session and the appointed first sitting of the next. The President may prorogue either or both Houses and dissolve the Lok Sabha, within the constitutional framework.",
+    "example": "The interval between parliamentary sessions must comply with the six-month rule.",
+    "question": "Can the Rajya Sabha be dissolved under Article 85?",
+    "answer": "No. The dissolution power in this article refers to the House of the People, or Lok Sabha.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-085.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
   }
 }
