@@ -966,11 +966,12 @@ def build():
     template=template.replace('href="#/"','href="/"')
     css=(ROOT/"scripts/civic.css").read_text()+"""
 #app:has(#matches) .search-heading{font-size:1.25rem;margin:0 0 12px}
-#app:has(#matches) .topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-#app:has(#matches) .topics a{flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px}
-#app:has(#matches) .topics svg{display:block;width:17px;height:17px}
+main:has(#matches) .topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+main:has(#matches) .topics a{flex:none;white-space:nowrap;display:flex;flex-direction:row;align-items:center;gap:6px;padding:8px 12px;min-height:40px}
+main:has(#matches) .topics svg{display:block;width:17px;height:17px}
 .search-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .search-controls p,.search-controls h2{margin:0}
+main:has(#matches) .search-controls{margin-top:12px}
 #search-filters{color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(90vw,480px);max-height:85vh}
 #search-filters::backdrop{background:#0008}
 @media(max-width:600px){#search-filters{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;box-sizing:border-box;border-radius:16px 16px 0 0}}
@@ -1015,14 +1016,14 @@ def build():
     (OUT/"catalog.json").write_text(json.dumps(catalog,ensure_ascii=False))
     (OUT/"assets/community.js").write_text("const proposalTopics="+json.dumps({href(k):k for k,_ in proposals})+";\n"+(ROOT/"scripts/compare.js").read_text()+";\n"+(ROOT/"scripts/community.js").read_text()+";\n"+(ROOT/"scripts/participation.js").read_text())
     with (OUT/"assets/community.js").open("a") as bundle:
-        bundle.write("\\n;"+(ROOT/"scripts/civic.js").read_text())
+        bundle.write("\n;"+(ROOT/"scripts/civic.js").read_text())
         bundle.write(r"""
 ;(function(){
  const dialog=document.getElementById('search-filters');if(!dialog)return;
  document.getElementById('open-search-filters').onclick=()=>dialog.showModal();
  for(const id of ['close-search-filters','apply-search-filters'])document.getElementById(id).onclick=()=>dialog.close();
  document.getElementById('reset-search-filters').onclick=()=>{for(const field of dialog.querySelectorAll('select')){field.value='';field.dispatchEvent(new Event('change'))}};
- const input=document.querySelector('.find.global input');
+ const input=document.querySelector('form.find input, .find input');if(!input)return;
  const clear=document.createElement('button');clear.type='button';clear.textContent='×';clear.setAttribute('aria-label','Clear search');clear.style.flex='0 0 44px';input.after(clear);
  clear.onclick=()=>{input.value='';input.dispatchEvent(new Event('input'));input.focus()};
 })();
