@@ -185,5 +185,49 @@
     "source_sha": "a323b815711668ef619d3779e68835af68793a36",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2022/03/08/aphc010033412022-1.md",
     "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/original-side/2019/11/07/hcbm020172032012-1": {
+    "title": "Execution applications dismissed for inactivity",
+    "background": "Multiple execution applications were listed together.",
+    "issue": "Whether inactive applications should be dismissed under Original Side Rule 329.",
+    "summary": "The court dismissed the applications for want of prosecution, without costs.",
+    "reasoning": "The applications had not been pursued for over twelve months and no applicants appeared. The order does not decide the underlying claims on merits.",
+    "evidence": "Final page, paragraph 1",
+    "source_sha": "126105b558bbd123e45d82faae6ed58f6989811f",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/original-side/2019/11/07/hcbm020172032012-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/appellate-side/2012/06/14/hcbm010063922011-1": {
+    "title": "Stone crusher permission dispute disposed of",
+    "background": "A business challenged a village council resolution withdrawing its no-objection certificate.",
+    "issue": "Whether further relief was necessary given a reported later resolution restoring the certificate.",
+    "summary": "The petition was disposed of with liberty to approach the competent authority if the certificate had not been restored.",
+    "reasoning": "Counsel reported restoration; the court preserved a remedy if that report proved incorrect. It did not itself restore the certificate.",
+    "evidence": "Paragraphs 1–3",
+    "source_sha": "7e0e7b8c835d2e293eb9cbf073594fb980ae1177",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/06/14/hcbm010063922011-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/appellate-side/2016/04/04/hcbm010041422016-1": {
+    "title": "Interim pre-arrest bail confirmed",
+    "background": "An applicant sought confirmation of earlier interim pre-arrest bail.",
+    "issue": "Whether to confirm the earlier order and its conditions.",
+    "summary": "The court confirmed interim pre-arrest bail with a modified police attendance condition and disposed of the application.",
+    "reasoning": "Counsel reported compliance with the earlier deposit direction. The court required attendance at the police station when required. This was not a finding of innocence or guilt.",
+    "evidence": "Paragraphs 1–2",
+    "source_sha": "832cd15d184654f6a15ff21e6d56381f0c33ba79",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2016/04/04/hcbm010041422016-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/appellate-side/2017/09/20/hcbm010162412016-1": {
+    "title": "Slum redevelopment order modified with compensation safeguards",
+    "background": "A developer challenged appellate orders remanding removal proceedings involving three occupants whose eligibility was disputed.",
+    "issue": "Whether redevelopment should remain stalled pending eligibility decisions.",
+    "summary": "The court restored the competent authority's order but delayed implementation for two months and required eighteen months of compensation at Rs 10,000 per month for each affected respondent before implementation.",
+    "reasoning": "The court preserved eligibility challenges and required undertakings to grant redevelopment benefits if eligibility was established. It did not decide eligibility or the validity of scheme approvals.",
+    "evidence": "Paragraphs 10–13 and 16–18",
+    "source_sha": "2fe0caa2c65f68779d3821537808991ed6897dc0",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2017/09/20/hcbm010162412016-1.md",
+    "reviewed": "2026-12-25"
   }
 }
