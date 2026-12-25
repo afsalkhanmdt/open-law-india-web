@@ -310,3 +310,19 @@ details.proposal-disclosure[open]>summary::after{transform:rotate(225deg)}
 #discussion .comment .post-actions{gap:8px;margin:4px 0}
 #discussion .comment .post-actions button{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:4px 6px;border:0;background:transparent;font-size:.82rem}
 #discussion .comment .post-actions svg{width:16px;height:16px;flex:none}
+
+/* Shared legislative detail layout. */
+.bill-detail .bill-status{display:flex;align-items:center;gap:7px;color:var(--green);font-size:.9rem;margin:6px 0 16px}
+.bill-detail svg{flex:none}
+.bill-detail .bill-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.bill-facts dt{font-size:.78rem;color:var(--muted)}
+.bill-facts dd{margin:3px 0;font-weight:600;overflow-wrap:anywhere}
+.bill-detail .bill-timeline{list-style:none;margin:12px 0 20px;padding:0 0 0 16px;border-left:2px solid var(--line)}
+.bill-timeline li{position:relative;padding:0 0 18px 8px;line-height:1.4}
+.bill-timeline li:last-child{padding-bottom:0}
+.bill-timeline li::before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+.bill-timeline li a{font-weight:600}
+.bill-timeline time{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
+.bill-detail .bill-doc-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.bill-doc-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.bill-detail .bill-evidence-note{font-size:.8rem;line-height:1.5;color:var(--muted);margin:16px 0}
