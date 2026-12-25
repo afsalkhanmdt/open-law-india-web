@@ -179,3 +179,21 @@ h1 a,h2 a,h3 a,h4 a,.card h3,.item>a,.listing li>a,#matches a,.related a{color:v
  .contents a:hover,#saved a:hover,#sidebar a:hover,.related a:hover{background:var(--soft);border-radius:6px}
  .paper p a:hover,.paper li a:hover,.comment p a:hover,.community p a:hover,.tldr p a:hover{text-decoration:underline}
 }
+
+/* Compact legislative news feed, with a single-row filter strip. */
+#filters{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:4px 3px;margin:12px -3px 4px;scrollbar-width:thin}
+#filters button{flex:0 0 auto;white-space:nowrap;padding:8px 12px;min-height:44px;font-size:.86rem}
+#filters:has(#state:not([hidden])){flex-wrap:wrap}
+#filters select{flex:1 0 100%}
+.feed-intro{margin-bottom:4px}
+.feed-note,#feed-status{font-size:.82rem;color:var(--muted);margin:4px 0 10px}
+.timeline:has(.feed-meta){padding:0;border:0;background:transparent;border-radius:0}
+.timeline article:has(.feed-meta){padding:14px 0}
+.feed-meta{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.feed-meta small{font-size:.78rem}
+.feed-meta .feed-state{color:var(--green);font-weight:600}
+.timeline article:has(.feed-meta) h3{margin:6px 0 3px;font-size:1.06rem}
+.timeline article:has(.feed-meta) h3 a{min-height:44px;line-height:1.35;gap:10px}
+.feed-chevron{color:var(--green);font-size:1.5rem;font-weight:400;flex:none}
+.timeline article:has(.feed-meta) p{font-size:.91rem;line-height:1.5;margin:3px 0 0}
+@media(min-width:700px){#filters button{font-size:.95rem;padding-inline:18px}}
