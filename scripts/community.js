@@ -79,7 +79,9 @@
         for(const x of rows.slice(pos,pos+25)){
           const li=node('li',''),a=node('a',x.title)
           a.href=x.url
-          li.append(node('small',[x.type,x.date,x.event].filter(Boolean).join(' · ')),a,node('p',x.summary))
+          const date=/^\d{4}-\d{2}-\d{2}$/.test(x.date)?new Date(x.date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):x.date
+          const summary=x.summary.replace(/^Citizen draft · /,'')
+          li.append(node('small',[x.type==='Proposal'?'Citizen proposal':x.type,date,x.type==='Proposal'?'Open for discussion':x.event].filter(Boolean).join(' · ')),a,node('p',summary))
           list.append(li)
         }
         pos+=25;more.hidden=pos>=rows.length
