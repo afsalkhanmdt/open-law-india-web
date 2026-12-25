@@ -198,5 +198,95 @@
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-243-p.md",
     "verified": "2026-12-25",
     "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-215.md": {
+    "summary": "Every High Court is a court of record with power to punish contempt of itself.",
+    "explanation": "Article 215 recognises the status and powers of a High Court as a court of record. Contempt proceedings are subject to applicable law and procedural safeguards.",
+    "example": "A High Court may consider proceedings for alleged contempt of its authority.",
+    "question": "Does every criticism of a court automatically amount to contempt?",
+    "answer": "No. Whether conduct constitutes contempt depends on applicable law and circumstances.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-215.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-216.md": {
+    "summary": "A High Court consists of a Chief Justice and other judges appointed as necessary.",
+    "explanation": "Article 216 leaves the number of other judges to the President's assessment from time to time. Appointment procedures are addressed separately in Article 217.",
+    "example": "The number of judges in a High Court may change over time.",
+    "question": "Does Article 216 fix the same number of judges for every High Court?",
+    "answer": "No.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-216.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-239.md": {
+    "summary": "Union territories are generally administered by the President through an appointed administrator.",
+    "explanation": "Parliament may provide otherwise by law. The President may appoint a State Governor as administrator of an adjoining Union territory; in that role the Governor acts independently of the State Council of Ministers.",
+    "example": "An adjoining State's Governor may be appointed to administer a Union territory.",
+    "question": "Does every Union territory have an identical administrative structure?",
+    "answer": "No. Parliamentary laws and other constitutional provisions may establish different arrangements.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-239.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-243-a.md": {
+    "summary": "A Gram Sabha can exercise village-level powers assigned by State legislation.",
+    "explanation": "Article 243A enables State legislatures to specify the functions and powers of Gram Sabhas. The actual powers depend on the relevant State law.",
+    "example": "A State law may authorise a Gram Sabha to review village development priorities.",
+    "question": "Are Gram Sabha powers identical across India?",
+    "answer": "Not necessarily; the article leaves their specification to State law.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-243-a.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-135.md": {
+    "summary": "Article 135 preserves certain former Federal Court powers for the Supreme Court.",
+    "explanation": "Until Parliament provides otherwise, the Supreme Court retains jurisdiction in matters outside Articles 133 and 134 where the Federal Court had jurisdiction under existing law immediately before the Constitution commenced.",
+    "example": "A historical jurisdiction question may require examining the law in force before commencement.",
+    "question": "Does this provision create unlimited Supreme Court jurisdiction?",
+    "answer": "No. It is limited by the stated historical and statutory conditions.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-135.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-230.md": {
+    "summary": "Parliament can extend or exclude a High Court's jurisdiction over a Union territory by law.",
+    "explanation": "Where a State High Court has jurisdiction over a Union territory, the State legislature cannot increase, restrict or abolish that jurisdiction under this provision. For specified subordinate court rules under Article 227, the reference to Governor becomes President.",
+    "example": "Parliament may assign a Union territory to an existing High Court's jurisdiction.",
+    "question": "Can a State legislature independently abolish that Union territory jurisdiction?",
+    "answer": "No, Article 230(2)(a) excludes that power.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-230.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-260.md": {
+    "summary": "India may undertake specified governmental functions in territory outside India by agreement.",
+    "explanation": "The Government of India may agree with the government of an external territory to undertake executive, legislative or judicial functions vested in that government. The agreement remains subject to applicable foreign-jurisdiction law.",
+    "example": "An agreement could provide for India to perform a specified administrative function for an external territory.",
+    "question": "Does Article 260 itself annex foreign territory?",
+    "answer": "No. It concerns agreed governmental functions, not territorial incorporation.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-260.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-316.md": {
+    "summary": "Article 316 governs appointment and tenure of Public Service Commission members.",
+    "explanation": "The President appoints Union and Joint Commission members; the Governor appoints State Commission members. The term is six years or until age 65 for Union members and 62 for State or Joint members, whichever comes first. Approximately half must have the specified ten years of government service.",
+    "example": "A State Commission member appointed at age 59 ordinarily reaches the age limit before completing six years.",
+    "question": "Can a member be reappointed to the same office after the term expires?",
+    "answer": "No, clause (3) bars reappointment to that office.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-316.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-388.md": {
+    "summary": "Article 388 is an omitted historical constitutional provision.",
+    "explanation": "The archive records that the provision concerning casual vacancies in provisional legislatures was omitted by the Seventh Amendment effective 1 November 1956.",
+    "example": "A historical citation to Article 388 refers to an earlier constitutional arrangement.",
+    "question": "Is Article 388 an operative rule for filling legislative vacancies today?",
+    "answer": "No. The provision was omitted.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-388.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
   }
 }
