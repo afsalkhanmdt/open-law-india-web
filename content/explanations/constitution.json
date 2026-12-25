@@ -288,5 +288,95 @@
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-388.md",
     "verified": "2026-12-25",
     "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-243-zb.md": {
+    "summary": "Article 243ZB applies constitutional municipal provisions to Union territories, with specified adaptations.",
+    "explanation": "References to State Governors generally become references to Union territory administrators, and references to State legislatures become references to Union territory assemblies where they exist. The President may notify exceptions or modifications.",
+    "example": "A municipal provision referring to a Governor may apply to a Union territory administrator instead.",
+    "question": "Can the President specify exceptions?",
+    "answer": "Yes, by public notification under the proviso.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-243-zb.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-387.md": {
+    "summary": "Article 387 is an omitted historical provision concerning population determination for certain elections.",
+    "explanation": "The Seventh Amendment omitted this provision effective 1 November 1956.",
+    "example": "A historical reference to Article 387 concerns an earlier electoral arrangement.",
+    "question": "Is it an operative election rule today?",
+    "answer": "No. It was omitted.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-387.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-027.md": {
+    "summary": "Article 27 protects people against compulsory taxes specifically earmarked for promoting or maintaining a particular religion.",
+    "explanation": "The restriction concerns taxes whose proceeds are specifically appropriated for that purpose. It does not by itself prohibit every public expenditure connected with religion.",
+    "example": "A compulsory tax specifically earmarked to maintain a particular religion raises an Article 27 question.",
+    "question": "Does Article 27 prohibit all taxation of religious institutions?",
+    "answer": "No. Its text concerns the specified use of compulsory tax proceeds.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-027.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-154.md": {
+    "summary": "Article 154 vests State executive power in the Governor, to be exercised in accordance with the Constitution.",
+    "explanation": "The Governor may exercise that power directly or through subordinate officers. Existing statutory functions of other authorities are preserved, and legislatures may confer functions on subordinate authorities. Read with the constitutional provisions governing ministerial advice.",
+    "example": "A State department may exercise executive functions through authorised officers.",
+    "question": "Does this mean the Governor personally exercises every executive function?",
+    "answer": "No. The article expressly allows exercise through subordinate officers.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-154.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-239-ab.md": {
+    "summary": "Article 239AB provides for special presidential orders concerning administration of Delhi in specified circumstances.",
+    "explanation": "If satisfied that administration cannot proceed under Article 239AA or relevant law, or that action is necessary or expedient for proper administration, the President may suspend specified provisions and make consequential arrangements within the constitutional framework.",
+    "example": "A qualifying administrative breakdown may lead to an order suspending specified provisions.",
+    "question": "Does a report from the Lieutenant Governor automatically suspend provisions?",
+    "answer": "No. Presidential satisfaction and an order are required.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-239-ab.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-345.md": {
+    "summary": "Article 345 allows a State legislature to adopt official languages by law.",
+    "explanation": "Subject to Articles 346 and 347, a State may adopt one or more languages used in the State or Hindi for official purposes. The proviso preserves specified existing uses of English until State legislation provides otherwise.",
+    "example": "A State may legislate to use a regional language for specified official work.",
+    "question": "Must every State adopt Hindi as its official language?",
+    "answer": "No. Article 345 provides choices.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-345.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-348.md": {
+    "summary": "Article 348 establishes English as the default language for higher-court proceedings and specified authoritative legal texts, subject to legal exceptions.",
+    "explanation": "Until Parliament provides otherwise, English applies to the listed proceedings and texts. With prior presidential consent, a Governor may authorise specified other languages in High Court proceedings under clause (2), which itself excludes judgments, decrees and orders. Clause (3) addresses authoritative English translations of State legislation.",
+    "example": "A State law drafted in another language may have an authoritative English translation published under the Governor's authority.",
+    "question": "Can a Governor alone authorise another language under clause (2)?",
+    "answer": "No. Prior presidential consent is required.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-348.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-371-j.md": {
+    "summary": "Article 371J enables special development and opportunity measures for Karnataka's Hyderabad-Karnataka region.",
+    "explanation": "Presidential orders may provide for a development board, equitable development funding and opportunities in education, training and public employment. Orders may specify regional reservations subject to the constitutional conditions.",
+    "example": "A qualifying regional student may benefit from a reservation established under an applicable order.",
+    "question": "Does Article 371J itself specify a fixed reservation percentage?",
+    "answer": "No. The detailed arrangements depend on applicable orders.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-371-j.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-385.md": {
+    "summary": "Article 385 is an omitted historical provision concerning provisional legislatures in former Part B States.",
+    "explanation": "The Seventh Amendment omitted it effective 1 November 1956.",
+    "example": "A reference to Article 385 in an older document concerns a former constitutional arrangement.",
+    "question": "Does Article 385 govern current State legislatures?",
+    "answer": "No. It was omitted.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-385.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
   }
 }
