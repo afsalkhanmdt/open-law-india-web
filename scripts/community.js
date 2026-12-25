@@ -46,12 +46,14 @@
     window.gtag?.('event','draft_download')
   }
   if($('#matches')){
-    const input=$('.find input'),kind=$('#kind'),region=$('#region'),list=$('#matches'),more=$('#more')
-    input.value=new URLSearchParams(location.search).get('q')||''
+    const input=$('form.find input')||$('.find input'),kind=$('#kind'),region=$('#region'),list=$('#matches'),more=$('#more')
+    let timeout
     try{
-      const response=await fetch('/catalog.json')
+      input.value=new URLSearchParams(location.search).get('q')||''
+      const controller=new AbortController();timeout=setTimeout(()=>controller.abort(),15000)
+      const response=await fetch('/catalog.json',{signal:controller.signal})
       if(!response.ok)throw Error()
-      const data=await response.json()
+      const data=await response.json();clearTimeout(timeout)
       for(const r of [...new Set(data.map(x=>x.region).filter(Boolean))].sort())region.add(new Option(r,r))
       for(const x of data)x.search=norm([x.title,x.summary,x.url,x.event,x.date].join(' '))
       const year=$('#year'),status=$('#status')
@@ -80,7 +82,7 @@
           const li=node('li',''),a=node('a',x.title)
           a.href=x.url
           const date=/^\d{4}-\d{2}-\d{2}$/.test(x.date)?new Date(x.date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):x.date
-          const summary=x.summary.replace(/^Citizen draft · /,'')
+          const summary=(x.summary||'').replace(/^Citizen draft · /,'')
           li.append(node('small',[x.type==='Proposal'?'Citizen proposal':x.type,date,x.type==='Proposal'?'Open for discussion':x.event].filter(Boolean).join(' · ')),a,node('p',summary))
           list.append(li)
         }
@@ -105,7 +107,7 @@
       more.onclick=next;input.oninput=kind.onchange=region.onchange=year.onchange=status.onchange=render
       $('.find').onsubmit=e=>{e.preventDefault();render()}
       render()
-    }catch{$('#total').textContent='Search unavailable. Reload or use the archive menu.'}
+    }catch{clearTimeout(timeout);const total=$('#total');total.textContent='Search unavailable. ';const retry=node('button','Retry');retry.type='button';retry.onclick=()=>location.reload();total.append(retry)}
   }
 })()
 
