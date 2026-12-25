@@ -1,0 +1,52 @@
+{
+  "laws/constitution/art-177.md": {
+    "summary": "State ministers and the Advocate-General can speak and participate in State legislative proceedings, but Article 177 itself does not grant voting rights.",
+    "explanation": "Participation extends to the Legislative Assembly, both Houses where a Council exists, and legislative committees of which the person is named a member. Any voting entitlement must come from another legal basis.",
+    "example": "An Advocate-General may explain a legal issue during legislative proceedings without gaining a vote under this article.",
+    "question": "Does participation automatically mean a right to vote?",
+    "answer": "No. Article 177 expressly distinguishes participation from voting.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-177.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-182.md": {
+    "summary": "A State Legislative Council must choose two of its members as Chairman and Deputy Chairman.",
+    "explanation": "The Council chooses its own presiding officers as soon as may be. When either office becomes vacant, the Council chooses another member for that office.",
+    "example": "If the Deputy Chairman resigns, the Council must choose another member to fill the vacancy.",
+    "question": "Does this apply to every State?",
+    "answer": "It applies to States that have a Legislative Council.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-182.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-354.md": {
+    "summary": "During a proclaimed emergency, the President may temporarily modify how constitutional revenue-sharing provisions operate.",
+    "explanation": "Article 354 covers Articles 268 to 279. An order may apply exceptions or modifications, but cannot extend beyond the end of the financial year in which the emergency ends. Each order must be laid before both Houses of Parliament.",
+    "example": "If an emergency ends during a financial year, an order under this article cannot continue beyond that financial year's end.",
+    "question": "Does Article 354 automatically change revenue sharing?",
+    "answer": "No. It authorises a presidential order during an emergency.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-354.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-091.md": {
+    "summary": "Article 91 determines who performs the duties of the Rajya Sabha Chairman when the office is vacant or the Chairman is unavailable.",
+    "explanation": "The Deputy Chairman normally takes over. If both offices are vacant in the circumstances described in clause (1), the President appoints a Rajya Sabha member. For absence from a sitting, the rules of procedure or the Council determine the substitute if the Deputy Chairman is also absent.",
+    "example": "When the Chairman misses a sitting, the Deputy Chairman can preside.",
+    "question": "Are vacancy and absence treated identically?",
+    "answer": "No. Clauses (1) and (2) provide different fallback arrangements.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-091.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-001.md": {
+    "summary": "Article 1 names India, also called Bharat, as a Union of States and defines the categories of territory that comprise India.",
+    "explanation": "The First Schedule specifies the States and Union territories. India's territory also includes any other territories that may be acquired.",
+    "example": "To identify the States and Union territories listed in the Constitution, read Article 1 together with the First Schedule.",
+    "question": "Does Article 1 itself list all States?",
+    "answer": "No. It refers to the First Schedule.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-001.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  }
+}
