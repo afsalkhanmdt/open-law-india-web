@@ -281,3 +281,32 @@ details.proposal-disclosure[open]>summary::after{transform:rotate(225deg)}
 .reference-row small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}
 .reference-row>span>.ui-icon{vertical-align:middle;margin-right:6px}
 .follow-control[aria-pressed=true]{background:var(--soft);color:var(--green)}
+
+/* Reading and discussion refinements. */
+#draft[open]{background:transparent;border:0;padding-inline:0}
+#draft .contents{padding:0 10px;margin:10px 0;border-radius:8px}
+.contents>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;min-height:44px;font-size:.9rem}
+.contents>summary::-webkit-details-marker{display:none}
+.contents>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px}
+.contents[open]>summary::after{transform:rotate(225deg)}
+.contents nav{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.contents nav a{display:flex;min-height:44px;padding:8px 4px;font-size:.88rem;line-height:1.4}
+.contents nav a.toc-level-3{padding-inline-start:16px}
+.contents nav a.toc-level-4{padding-inline-start:28px}
+.contents nav a.toc-level-5,.contents nav a.toc-level-6{padding-inline-start:40px}
+.permalink{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:28px;color:var(--muted)}
+#draft h4{margin-block:20px 8px}
+#draft .clause-amend{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 8px;margin-inline-start:6px;font-size:.78rem;font-weight:500;background:transparent;border:0;color:var(--green)}
+.discussion-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.discussion-header h2{margin:0}
+#discussion .discussion-header .follow-bar{margin:0}
+#discussion .follow-control{font-size:.8rem;padding:6px 10px}
+#discussion form>p,#discussion .discussion-consent{font-size:.85rem;line-height:1.5;color:var(--muted)}
+#discussion .discussion-consent{display:flex;align-items:flex-start;gap:8px}
+#discussion .discussion-consent input{flex:none;margin:3px 0 0;accent-color:var(--button)}
+#discussion .comment{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:12px 0;margin:8px 0}
+#discussion .comment:target{border-top-color:var(--green)}
+#discussion .comment p{line-height:1.55}
+#discussion .comment .post-actions{gap:8px;margin:4px 0}
+#discussion .comment .post-actions button{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:4px 6px;border:0;background:transparent;font-size:.82rem}
+#discussion .comment .post-actions svg{width:16px;height:16px;flex:none}
