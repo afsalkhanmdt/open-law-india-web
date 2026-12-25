@@ -21,7 +21,14 @@ PATHS = {
  "Share":"M12 15V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2",
  "Back":"M20 12H4l7-7m-7 7 7 7",
  "Arrow":"M4 12h16l-7-7m7 7-7 7",
- "Comment":"M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"
+ "Comment":"M4 4h16v13H9l-5 4zM8 9h8m-8 4h5",
+ "Layers":"M12 3 2 8l10 5 10-5-10-5zM2 12l10 5 10-5M2 16l10 5 10-5",
+ "Pin":"M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0zM12 7a3 3 0 1 0 0 6 3 3 0 1 0 0-6",
+ "Calendar":"M3 5h18v16H3zM7 2v6m10-6v6M3 10h18",
+ "FilePlus":"M14 2H5v20h14V7zM14 2v5h5M12 11v7m-3-3h6",
+ "Check":"M4 12l5 5L20 6",
+ "Clock":"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 6v6l4 2",
+ "Minus":"M5 12h14"
 }
 TOPICS=list(PATHS)[5:11]
 
@@ -121,9 +128,10 @@ def feed(events,pages):
             title=re.sub(r"\b(Gst|Cgst|Igst|Ut|Nct)\b",lambda m:m[0].upper(),title)
         title=title[:1].upper()+title[1:]
         status=status.replace('Negatived','Rejected').replace('Introduced','Introduced for consideration')
+        state_icon="Check" if status.lower().startswith(("passed","assented","notified","enacted")) else "FilePlus" if status.lower().startswith("introduced") else "Minus" if status.lower().startswith(("withdrawn","rejected")) else "Clock"
         desc=pages[url][2]
         short=desc[:155].rsplit(' ',1)[0]+'…' if len(desc)>155 else desc
-        items+=f"""<article data-region="{esc(region)}"><div class="feed-meta"><small>{esc(human(day))} · {esc(region)}</small><small class="feed-state">{esc(status)}</small></div>
+        items+=f"""<article data-region="{esc(region)}"><div class="feed-meta"><small>{icon("Calendar")}{esc(human(day))} · {esc(region)}</small><small class="feed-state">{icon(state_icon)}{esc(status)}</small></div>
         <h3><a href="{esc(url)}"><span>{esc(title)}</span><span class="feed-chevron" aria-hidden="true">›</span></a></h3><p>{esc(short)}</p></article>"""
     return '<div class="timeline">'+items+'</div>'
 
@@ -137,8 +145,8 @@ def home(records,latest):
     <h2>Latest legislative updates</h2>{latest}<a class="btn outline" href="/recent/">All updates {icon('Arrow')}</a>"""
 
 def updates(timeline):
-    return """<h1>Legislative updates</h1><p class="feed-intro">Track recent bills and citizen proposals.</p><p class="feed-note">Selected records, newest first. Coverage is incomplete.</p>
-    <div class="actions" id="filters"><button aria-pressed="true">All Updates</button><button>Central</button><button>My State</button><button>Proposals</button>
+    return f"""<h1>Legislative updates</h1><p class="feed-intro">Track recent bills and citizen proposals.</p><p class="feed-note">Selected records, newest first. Coverage is incomplete.</p>
+    <div class="actions" id="filters"><button aria-pressed="true">{icon("Layers")}All</button><button>{icon("Laws")}Central</button><button>{icon("Pin")}My State</button><button>{icon("Proposals")}Proposals</button>
     <select hidden aria-label="Choose your state" id="state"><option value="">Choose a state</option></select></div>
     <div role="status" id="feed-status"></div>"""+timeline+"""<button hidden id="load">Load more</button>
     <p><a href="https://sansad.in/ls/legislation/bills">Parliament register</a> · <a href="https://prsindia.org/bills/states">State bill index</a></p>"""
