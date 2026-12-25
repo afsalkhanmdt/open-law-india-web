@@ -1,0 +1,57 @@
+{
+  "high-courts/gujarat/principal/2000/06/20/gjhc240075061991-1": {
+    "title": "Electricity duty on rolling mills",
+    "background": "Industrial units challenged the classification of rolling and re-rolling as service undertakings under the Gujarat amendment to the Bombay Electricity Duty Act.",
+    "issue": "Whether treating these manufacturing activities differently violated Article 14.",
+    "summary": "The court struck down the provision insofar as it covered rolling and re-rolling, quashed the demand notice and allowed the petitions with costs.",
+    "reasoning": "The court found no adequate explanation for treating these manufacturing units differently from other manufacturing units.",
+    "evidence": "Paragraphs 33–37 (concluding discussion and order).",
+    "source_sha": "1d0325895839d29cfd47bbcea89bf840f3537acb",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2000/06/20/gjhc240075061991-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/kolhapur/2013/06/25/hcbm070224622013-1": {
+    "title": "Early hearing of criminal appeal",
+    "background": "An application was filed in Criminal Appeal 49 of 2010.",
+    "issue": "Whether any further order was needed after the request for early hearing had been allowed.",
+    "summary": "The application was dismissed because the early-hearing request had already been allowed.",
+    "reasoning": "The court expressly stated that no further orders were required. This does not decide the underlying appeal.",
+    "evidence": "Operative paragraph, page 1.",
+    "source_sha": "e453a4a3a9000ad3d28bd29e5c3b227654ca4a36",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/kolhapur/2013/06/25/hcbm070224622013-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/original-side/2019/11/11/hcbm020226602012-1": {
+    "title": "Inactive execution applications",
+    "background": "Several execution applications had not been proceeded with for more than 12 months after filing.",
+    "issue": "Whether the applications should be dismissed for want of prosecution under Rule 329 of the Bombay High Court Original Side Rules.",
+    "summary": "The court dismissed the applications with no order as to costs.",
+    "reasoning": "The applications had been placed before the court under Rule 329 and nobody appeared for the applicants. The order does not decide the underlying claims on their merits.",
+    "evidence": "Operative paragraph 1, page 7.",
+    "source_sha": "0447d62ad933b84569aadf90db0f3ab3371ffbe2",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/original-side/2019/11/11/hcbm020226602012-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/appellate-side/2025/01/03/hcbm010438322024-11": {
+    "title": "Regular bail application",
+    "background": "The applicant sought regular bail in a criminal case under sections 307 and 309 of the Indian Penal Code.",
+    "issue": "Whether bail should be granted in the circumstances of this case.",
+    "summary": "The court granted bail on a personal bond of Rs. 25,000 with one or two sureties in the same amount.",
+    "reasoning": "The court considered approximately two years in custody, subsequent conduct that prima facie indicated repentance, and the overall circumstances. Bail is not an acquittal or a finding of guilt.",
+    "evidence": "Paragraphs 1–5 and operative order, pages 1–2.",
+    "source_sha": "6d77140a7d2f342de682f244e736bd20e310fe9c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2025/01/03/hcbm010438322024-11.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/karnataka/dharwad/2021/07/13/kahc020189862021-1": {
+    "title": "Medical college writ petition",
+    "background": "An Ayurvedic medical college sought directions concerning representations and announcement of results.",
+    "issue": "Whether the present petition needed to proceed when counsel intended to seek correction of an earlier order.",
+    "summary": "The petition was disposed of with liberty to seek correction of the earlier order.",
+    "reasoning": "Counsel stated that the present petition would not be pressed. The court did not decide the substantive request to announce results.",
+    "evidence": "Order paragraphs 1–2, page 2.",
+    "source_sha": "dff8d674dac765be7de2fd5c64d33288b04bd7ee",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/karnataka/dharwad/2021/07/13/kahc020189862021-1.md",
+    "reviewed": "2026-12-25"
+  }
+}
