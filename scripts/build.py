@@ -78,6 +78,19 @@ def source(path,folder=False):
 
 SLUGS={"proposals/2":"software-security-user-protection","proposals/new-2":"honour-crimes-prevention","proposals/3":"public-services-delivery"}
 ARTICLE_NAMES={"14":"Equality before law","19":"Freedom of speech and other freedoms","21":"Protection of life and personal liberty","21A":"Right to education","17":"Abolition of untouchability","32":"Remedies for enforcement of fundamental rights"}
+PLAIN_SUMMARIES.update({
+    "laws/constitution/art-165.md": "The Governor appoints a person qualified to be a High Court judge as Advocate-General for the State. The Advocate-General advises the State government on legal matters and performs assigned legal duties.",
+    "laws/constitution/art-177.md": "State ministers and the Advocate-General may speak and participate in proceedings of the State Legislature and relevant committees, but Article 177 does not itself confer a right to vote.",
+    "laws/constitution/art-182.md": "Article 182 requires a State Legislative Council to choose two of its members as Chairman and Deputy Chairman, and to fill vacancies in those offices.",
+    "laws/constitution/art-219.md": "A person appointed as a High Court judge must make the prescribed oath or affirmation before entering office, before the Governor or a person appointed by the Governor.",
+    "laws/constitution/art-346.md": "Article 346 governs the official language for communication between States and between a State and the Union, including the option for consenting States to communicate in Hindi.",
+    "laws/constitution/art-354.md": "During a Proclamation of Emergency, the President may direct that constitutional provisions on revenue distribution under Articles 268 to 279 operate with specified exceptions or modifications, subject to the time limits and parliamentary requirements in Article 354.",
+    "laws/constitution/art-362.md": "Article 362 formerly concerned the rights and privileges of rulers of Indian States. It was omitted by the Constitution (Twenty-sixth Amendment) Act, 1971, and is no longer an operative provision.",
+    "laws/constitution/art-091.md": "Article 91 provides for the Deputy Chairman of the Rajya Sabha, or another authorised person, to perform the Chairman’s duties when the office is vacant or the Chairman acts as President, and for presiding during absences.",
+    "laws/constitution/art-246-a.md": "Article 246A gives Parliament and State Legislatures power to make laws on goods and services tax, with Parliament having exclusive power over GST on inter-State supplies.",
+    "laws/constitution/art-330-a.md": "Article 330A provides for reservation of seats for women in the Lok Sabha, including within seats reserved for Scheduled Castes and Scheduled Tribes. Its implementation is subject to Article 334A."
+})
+
 def title(path):
     m=re.fullmatch(r"art-0*(\d+)(?:-([a-z]+))?\.md",path.rsplit("/",1)[-1],re.I)
     if m:
