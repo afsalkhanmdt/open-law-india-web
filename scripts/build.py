@@ -752,13 +752,14 @@ def build():
         version=hashlib.sha256((OUT/"assets"/asset).read_bytes()).hexdigest()[:16]
         template=template.replace('/assets/'+asset+'"','/assets/'+asset+'?v='+version+'"')
     enrichment=json.loads((ROOT/"content/explanations/constitution.json").read_text(encoding="utf-8"))
+    act_enrichment=json.loads((ROOT/"content/explanations/acts.json").read_text(encoding="utf-8"))
     groups={"pages":[],"laws":[],"proposals":[]}
     for url,(key,label,desc,body,group,index) in PAGES.items():
         if key not in ('', 'laws') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
             summary="<section class='tldr' aria-label='TL;DR'><h2>TL;DR — In simple terms</h2><p>"+E(CATEGORY_SUMMARIES.get(key) or PLAIN_SUMMARIES[key])+"</p><small>AI-written explanation of the archived text. Verify the original and current legal status.</small></section>"
             body=body.replace("</h1>","</h1>"+summary,1)
-        if key in enrichment:
-            item=enrichment[key]
+        if key in enrichment or url in act_enrichment:
+            item=enrichment.get(key) or act_enrichment[url]
             summary="<section class='tldr' aria-label='TL;DR'><h2>TL;DR — In simple terms</h2><p>"+E(item["summary"])+"</p><small>Explanation, not the original legal text.</small></section>"
             details="<section class='paper'><h2>What does this mean?</h2><p>"+E(item["explanation"])+"</p><h2>Example</h2><p>"+E(item["example"])+"</p><h2>Frequently asked question</h2><h3>"+E(item["question"])+"</h3><p>"+E(item["answer"])+"</p><p><a href='"+E(item["source"],quote=True)+"'>Archived source</a> · "+E(item["scope"])+" · Reviewed "+E(item["verified"])+"</p></section>"
             body=re.sub(r"<section class='tldr'[^>]*>.*?</section>","",body,count=1,flags=re.S)
