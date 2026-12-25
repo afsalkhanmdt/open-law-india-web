@@ -479,8 +479,12 @@ def court_maps():
  const text=(await r.text()).replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
  const meta=parts?parts[1]:'', value=k=>(meta.match(new RegExp('^'+k+': (.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
  const field=k=>{const v=value(k)?.trim();return v && /[a-z0-9]/i.test(v) && !/^(null|unknown|n\/a|none)$/i.test(v)?v:''};
- title((field('court')||court)+' · '+(field('neutral_citation')||field('case_no')||label));
- document.querySelector('#meta').textContent=[field('decided'),field('case_no'),label].filter(Boolean).join(' · ');
+ const courtName=field('court')||court, citation=field('neutral_citation')||field('case_no')||label;
+ const date=field('decided');
+ const heading=[courtName,citation,date].filter(Boolean).join(' · ');
+ title(heading);
+ const description=document.createElement('meta');description.name='description';description.content='Read the archived court decision: '+heading+'. View the judgment text and archive source on Open Law India.';document.head.append(description);
+ document.querySelector('#meta').textContent=[date,field('case_no'),label].filter(Boolean).join(' · ');
  body.textContent=(parts?parts[2]:text).trim();
  }catch{fail('This decision could not be loaded. Open the archive source below.')}
 })();
