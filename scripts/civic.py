@@ -114,17 +114,17 @@ def feed(events,pages):
     for day,title,url,event in events:
         region,_,status=event.partition(' · ')
         title=title.removeprefix('India: ')
-        # Change generic title words only, preserving names and acronyms.
-        title=re.sub(r"\b(The|Bill|Amendment|Second|Laws|Prevention|Measures|Protection|Act|Public|Services|Delivery|Model|Security|User|Welfare|Development|Governance|Responsibility|Software|Fiscal|State|Rights|Commercial|Establishments|Shops|Safety|Fire|Care|Rehabilitation|Crimes|Independent|Education|Regulation|Management|Authority|and|of|for|in|to)\b",lambda m:m[0].lower(),title)
-        if title.isupper() or sum(c.isupper() for c in title)>len(title)*.5:
-            title=title.lower()
-            title=re.sub(r'\b(india|indian|constitution|delhi|kerala|parliament|jammu|kashmir|goa|maharashtra)\b',lambda m:m[0].title(),title)
+        # Preserve official title casing; normalize all-caps titles for display only.
+        if title.isupper():
+            title=title.title()
+            title=re.sub(r"\b(And|Of|For|In|To|The)\b",lambda m:m[0].lower(),title)
+            title=re.sub(r"\b(Gst|Cgst|Igst|Ut|Nct)\b",lambda m:m[0].upper(),title)
         title=title[:1].upper()+title[1:]
         status=status.replace('Negatived','Rejected').replace('Introduced','Introduced for consideration')
         desc=pages[url][2]
         short=desc[:155].rsplit(' ',1)[0]+'…' if len(desc)>155 else desc
-        items+=f"""<article data-region="{esc(region)}"><small>{esc(human(day))} · {esc(region)} · {esc(status)}</small>
-        <h3><a href="{esc(url)}">{esc(title)}</a></h3><p>{esc(short)}</p></article>"""
+        items+=f"""<article data-region="{esc(region)}"><div class="feed-meta"><small>{esc(human(day))} · {esc(region)}</small><small class="feed-state">{esc(status)}</small></div>
+        <h3><a href="{esc(url)}"><span>{esc(title)}</span><span class="feed-chevron" aria-hidden="true">›</span></a></h3><p>{esc(short)}</p></article>"""
     return '<div class="timeline">'+items+'</div>'
 
 def home(records,latest):
@@ -137,7 +137,7 @@ def home(records,latest):
     <h2>Latest legislative updates</h2>{latest}<a class="btn outline" href="/recent/">All updates {icon('Arrow')}</a>"""
 
 def updates(timeline):
-    return """<h1>Legislative updates</h1><p>Selected records, newest first. Coverage is incomplete.</p>
+    return """<h1>Legislative updates</h1><p class="feed-intro">Track recent bills and citizen proposals.</p><p class="feed-note">Selected records, newest first. Coverage is incomplete.</p>
     <div class="actions" id="filters"><button aria-pressed="true">All Updates</button><button>Central</button><button>My State</button><button>Proposals</button>
     <select hidden aria-label="Choose your state" id="state"><option value="">Choose a state</option></select></div>
     <div role="status" id="feed-status"></div>"""+timeline+"""<button hidden id="load">Load more</button>
