@@ -234,7 +234,7 @@ def add(key,url,label,desc,body,group="pages",index=True):
     ROUTES[key]=url
     PAGES[url]=(key,label,desc,body,group,index)
 
-def cards(rows):
+def cards(rows,compact=False):
     icons={
         "Constitution":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M3 7h18M6 7l-4 8h8zM18 7l-4 8h8z"/></svg>',
         "Central Acts":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h8"/></svg>',
@@ -242,6 +242,13 @@ def cards(rows):
         "Central Gazette":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/></svg>',
         "Central Ordinances":'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 3h10M7 7v14h10V7M10 11v6M14 11v6"/></svg>'
     }
+    if compact:
+        short=["Fundamental rights, duties and the framework of government.","Laws enacted by Parliament.","Changes to existing Central Acts.","Official government notifications and publications.","Temporary laws issued by the President.","Laws enacted by state legislatures.","Laws applicable to Union territories.","Rules and regulations issued by authorities.","Judicial decisions and legal interpretations.","Decisions of specialised tribunals."]
+        descriptions={name:desc for (_,name),desc in zip(CATS,short)}
+        extra={"Ordinances":"M4 7h16M7 3h10M7 7v14h10V7M10 11v6M14 11v6","State laws":"M3 9l9-6 9 6M5 10v8M12 10v8M19 10v8M3 21h18","Union territories":"M12 21s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12zM12 9h.01","Regulations":"M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4","Court judgments":"M4 20h12M10 4l8 8M8 6l8 8M6 8l4-4M14 16l4-4M12 12l-8 8","Tribunal orders":"M4 9l8-5 8 5M6 10v8M12 10v8M18 10v8M3 21h18"}
+        for name,path in extra.items():
+            icons[name]='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
+        return '<style>.law-directory{display:grid;gap:10px;margin:16px 0}.law-directory a.card{display:grid;grid-template-columns:24px minmax(0,1fr) 18px;align-items:center;gap:12px;padding:14px;margin:0;text-decoration:none}.law-directory .ui-icon{width:24px;height:24px;margin:0}.law-directory h3{font-size:1rem;margin:0 0 4px;line-height:1.35}.law-directory p{font-size:.875rem;line-height:1.45;margin:0}.law-directory .law-chevron{width:18px;height:18px;margin:0}@media(min-width:760px){.law-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><div class="law-directory">'+''.join('<a class="card" href="'+E(url,quote=True)+'">'+icons.get(label,icons["Central Acts"])+'<div><h3>'+E(label)+'</h3><p>'+E(descriptions[label])+'</p></div><svg class="law-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>' for label,url in rows)+'</div>'
     descriptions={"/laws/"+path+"/":CATEGORY_SUMMARIES.get("laws/"+path,"Browse this collection in the legal archive.") for path,_ in CATS}
     descriptions.update({url:"Citizen draft · Not enacted" for _,url in rows if url.startswith("/proposals/")})
     descriptions["/laws/central/amending-acts/"]="Amending Acts change existing laws by adding, replacing or removing provisions. Read them with the original Act and subsequent amendments."
@@ -895,7 +902,7 @@ def build():
     pilot_desc="Browse 93 archived Gujarat High Court orders dated 20 June 2000 by record identifier."
     pilot_rows=[(record.upper(),"/laws/courts/order/?id=high-courts/gujarat/principal/2000/06/20/"+record) for record in pilot_ids]
     add("laws/courts/discovery/gujarat/2000/06/20",pilot_url,pilot_label,pilot_desc,head(pilot_label,pilot_desc)+notice()+listing(pilot_rows)+link("Browse all court archives","/laws/courts/"),"laws")
-    add("laws","/laws/","Browse Indian law","Browse constitutional articles, Central Acts and legal archive categories.",head("Browse Indian law","Choose a collection or search for a right, law or issue.")+notice()+cards([(name,href("laws/"+path)) for path,name in CATS]),"laws")
+    add("laws","/laws/","Browse Indian law","Browse constitutional articles, Central Acts and legal archive categories.",head("Browse Indian law")+cards([(name,href("laws/"+path)) for path,name in CATS],compact=True)+notice("Independent archive with incomplete coverage. Verify current law, amendments and commencement dates against official sources."),"laws")
     records=[]
     for key,p in proposals:
         name=re.sub(r"^\[Public Law Proposal\]\s*(India:\s*)?","",p["title"],flags=re.I)
