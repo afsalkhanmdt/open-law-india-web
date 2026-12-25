@@ -217,6 +217,21 @@
       if(!confirm('Flag this contribution for private review?'))return
       try{await api(postPath,{report:p.id});button.textContent='Reported';button.disabled=true}catch(err){button.textContent=err.message}
     }))
+    const actionIcons={'Copy link':'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2','Reply':'M9 5l-6 6 6 6M3 11h10a7 7 0 0 1 7 7','Report':'M5 21V3m0 1h14l-3 5 3 5H5'}
+    for(const button of actions.querySelectorAll('button')){
+      const d=actionIcons[button.textContent]
+      if(!d)continue
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+      svg.setAttribute('viewBox','0 0 24 24')
+      svg.setAttribute('aria-hidden','true')
+      svg.setAttribute('fill','none')
+      svg.setAttribute('stroke','currentColor')
+      svg.setAttribute('stroke-width','1.8')
+      const path=document.createElementNS(svg.namespaceURI,'path')
+      path.setAttribute('d',d)
+      svg.append(path)
+      button.prepend(svg)
+    }
     article.append(actions)
     return article
   }
@@ -290,11 +305,16 @@
   if(following[topic])following[topic].latest=latest
   save()
   const bar=el('div','')
-  bar.className='post-actions'
+  bar.className='post-actions follow-bar'
   bar.append(follow)
   $('footer nav').append(link('Discussion RSS',endpoint+'/feed.xml?topic='+encodeURIComponent(topic)))
   const h=box.querySelector('h2')
-  if(h)h.after(bar)
+  if(h){
+    const header=el('div','')
+    header.className='discussion-header'
+    h.before(header)
+    header.append(h,bar)
+  }
   else box.prepend(bar)
   bar.append(el('small','Follow to see new comments on the proposals page, or use Discussion RSS in the footer.'))
   window.addEventListener('hashchange',()=>jump().catch(()=>{}))
@@ -309,6 +329,7 @@
       const label=el('label','Your comment or proposed amendment')
       label.append(Object.assign(el('textarea',''),{name:'comment',required:true,minLength:25,maxLength:1800}))
       const agree=el('label',' I agree to automated screening and public display. I have left out personal information.')
+      agree.classList.add('discussion-consent')
       agree.prepend(consent)
       submit.className='btn'
       form.append(replyLabel,stance,label,agree,el('p','Use 25–1,800 characters. Discuss the policy and cite reliable sources.'),submit)
