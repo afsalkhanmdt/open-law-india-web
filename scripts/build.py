@@ -569,6 +569,12 @@ def court_maps():
  const sourceLines=original.split('\n').flatMap(line=>courtName==='High Court of Delhi'?line.replace(/([.,]\s+|\band\s+)(?=W\.P[.][^\s]{1,5}\s*(?:\d|$))/gi,'$1\n').split('\n'):[line]);
  const expectedPages=Number(field('pages'));
  // Only accept complete sequential marker families, including implicit first pages.
+ // A page number embedded in a repeated case header is a start marker.
+ const headerPages=sourceLines.map((line,i)=>({i,m:line.trim().match(/^(.{1,160}?)\s+Page\s+(\d+)\s+of\s+(\d+)$/i)})).filter(x=>x.m&&Number(x.m[3])===expectedPages);
+ const headerSequence=expectedPages>1&&headerPages.length===expectedPages&&headerPages.every((x,j)=>Number(x.m[2])===j+1&&x.m[1]===headerPages[0].m[1]);
+ // Footer sequences are distinct from start markers: a repeated header after each footer is strong evidence.
+ const numberedFooters=sourceLines.map((line,i)=>({i,m:line.trim().match(/Page\s*(\d+)\s+of\s+(\d+)$/i)})).filter(x=>x.m&&Number(x.m[2])===expectedPages);
+ const gujaratFooters=courtName==='High Court of Gujarat'&&expectedPages>1&&numberedFooters.length===expectedPages&&numberedFooters.every((x,j)=>Number(x.m[1])===j+1);
  const markerFamilies=[
  /^\.{2,}\s*(\d+)\s*\.{2,}$/,
  /^(\d+)\s*\/\s*\d+$/,
@@ -580,7 +586,7 @@ def court_maps():
  ];
  let validatedMarkers=new Map();
  for(let family=0;family<markerFamilies.length;family++){
- if(family===3&&courtName==='Madras High Court')continue;
+ if(family===3&&(courtName==='Madras High Court'||gujaratFooters))continue;
  const groups=new Map();
  for(const [i,line] of sourceLines.entries()){
  const m=line.trim().match(markerFamilies[family]);if(!m)continue;
@@ -612,7 +618,16 @@ def court_maps():
  for(const [lineIndex,line] of sourceLines.entries()){
  const trimmed=line.trim();
  if(!trimmed){flush();continue}
- if(validatedMarkers.has(lineIndex)){
+ if(gujaratFooters&&numberedFooters.some(x=>x.i===lineIndex)){
+ flush();const p=document.createElement('p');p.className='court-running-header';p.textContent=trimmed;sheet.append(p);pendingSheet=true;continue
+ }
+ if(pendingSheet&&gujaratFooters){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet);pendingSheet=false}
+ if(headerSequence&&headerPages.some(x=>x.i===lineIndex)){
+ flush();const n=Number(headerPages.find(x=>x.i===lineIndex).m[2]);
+ if(n>1){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
+ const p=document.createElement('p');p.className='court-running-header';p.textContent=trimmed;sheet.append(p);continue
+ }
+ if(!headerSequence&&!gujaratFooters&&validatedMarkers.has(lineIndex)){
  flush();const n=validatedMarkers.get(lineIndex);
  if(n>1&&sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
  const p=document.createElement('p');p.className='court-running-header';p.textContent=trimmed;sheet.append(p);continue
@@ -631,7 +646,7 @@ def court_maps():
  if(frontMatter&&courtName==='High Court of Delhi'&&/^(?:[$%]\s*[-\d]|Present:|(?:\+\s*)?W\.P\.|Afr\.\s)/i.test(trimmed)){flush();paragraph.push(line);if(/^[%$]/.test(trimmed))flush();continue}
  if(/^\*\s*$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
 
- if(!validatedMarkers.size&&(barePages||continuationPages&&Number(trimmed)>=2&&continuationNumbers.some(x=>x.i===lineIndex))&&/^\d{1,4}$/.test(trimmed)){
+ if(!headerSequence&&!gujaratFooters&&!validatedMarkers.size&&(barePages||continuationPages&&Number(trimmed)>=2&&continuationNumbers.some(x=>x.i===lineIndex))&&/^\d{1,4}$/.test(trimmed)){
  flush();if(Number(trimmed)>1&&sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
  const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent='Page '+trimmed+'/'+expectedPages;sheet.append(marker);continue
  }
@@ -649,11 +664,11 @@ def court_maps():
  if(/^[-=_\s]{5,}$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
  if(/^(?:APPEAL FROM ORDER|FOR APPROVAL AND SIGNATURE|HON['’]?BLE|APPEARANCE\s*:|CORAM\s*:|DATE OF DECISION\s*:)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
  const running=trimmed.match(/^([A-Za-z][A-Za-z .'-]{0,35})\s+(\d{1,4})\s+(\d+-[A-Z][A-Z0-9-]+-\d{4})$/i);
- if(!validatedMarkers.size&&running&&repeatedHeader(running)){
+ if(!headerSequence&&!gujaratFooters&&!validatedMarkers.size&&running&&repeatedHeader(running)){
  flush();if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
  const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent='Page '+running[2];marker.title=trimmed;sheet.append(marker);const header=document.createElement('p');header.className='court-running-header';header.textContent=trimmed;sheet.append(header);continue
  }
- if(!validatedMarkers.size&&!footerPages&&/^(?:page\s*(?:no\.?\s*#?\s*)?\d+(?:\s*(?:of|\/)\s*\d+)?|[-–]\s*\d+\s*[-–])$/i.test(trimmed)){
+ if(!headerSequence&&!gujaratFooters&&!validatedMarkers.size&&!footerPages&&/^(?:page\s*(?:no\.?\s*#?\s*)?\d+(?:\s*(?:of|\/)\s*\d+)?|[-–]\s*\d+\s*[-–])$/i.test(trimmed)){
  flush();const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed.replace(/^page\s*(?:no\.?\s*#?\s*)?/i,'Page ');if(!explicitPages||Number(explicitMarkers.find(x=>x.i===lineIndex)?.m.slice(1).find(Boolean))===1){sheet.append(marker);continue}if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}sheet.append(marker);continue
  }
  if(/^(?:JUDGMENT|JUDGEMENT|ORDER|COMMON ORDER|ORAL ORDER|ORAL JUDGMENT|ORAL JUDGEMENT|COMMON JUDGMENT|JUDGMENT\s*(?:&|AND)\s*ORDER|REASONS|FINAL ORDER|OPERATIVE ORDER|BACKGROUND|FACTS|CONCLUSION|VERSUS|VESUS|VS\.?|BEFORE|P\.C\.)\s*[:.]?$/i.test(trimmed)){
