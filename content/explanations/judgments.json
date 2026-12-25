@@ -53,5 +53,82 @@
     "source_sha": "dff8d674dac765be7de2fd5c64d33288b04bd7ee",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/karnataka/dharwad/2021/07/13/kahc020189862021-1.md",
     "reviewed": "2026-12-25"
+  },
+  "high-courts/gujarat/principal/2018/04/03/gjhc240151162018-2": {
+    "title": "Criminal application not pressed",
+    "background": "A criminal miscellaneous application was before the High Court.",
+    "issue": "Whether the application should proceed.",
+    "summary": "The court disposed of the application as not pressed and discharged the rule.",
+    "reasoning": "Counsel for the applicant did not pursue the application. The order does not decide the merits.",
+    "evidence": "Operative order, page 1.",
+    "source_sha": "aca7d76496bf5ad44fdf449ab11e99fddb531f67",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/04/03/gjhc240151162018-2.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/kolhapur/2014/04/29/hcbm070099012013-1": {
+    "title": "Agricultural debt waiver recovery",
+    "background": "Cooperative lending societies challenged bank circulars directing recovery after an audit identified borrowers considered ineligible for the 2008 debt waiver scheme.",
+    "issue": "Whether the court should intervene under Article 226.",
+    "summary": "The High Court rejected the writ petitions, subject to its observations about appropriate recovery proceedings.",
+    "reasoning": "The scheme made lenders responsible for eligibility lists. The societies had not specifically demonstrated that eligible borrowers were wrongly listed; disputed recovery claims required appropriate proceedings.",
+    "evidence": "Paragraphs 2–7.",
+    "source_sha": "d0129c3985609d0b79cb04c748ebfb7591b7ff87",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/kolhapur/2014/04/29/hcbm070099012013-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/appellate-side/2017/12/06/hcbm010250842013-1": {
+    "title": "Interim maintenance challenges",
+    "background": "Two writ petitions challenged an interim maintenance order.",
+    "issue": "Whether the challenges remained relevant after disposal of the main Family Court petition.",
+    "summary": "Both petitions were disposed of as infructuous, meaning they no longer required a decision.",
+    "reasoning": "The main petition had already been disposed of. The High Court did not determine maintenance entitlement on the merits.",
+    "evidence": "Paragraphs 1–2.",
+    "source_sha": "da0703e777ea38a1e09887915b5c5a670a9ebdb2",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2017/12/06/hcbm010250842013-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/delhi/principal/2025/01/28/dlhc010028542025-1": {
+    "title": "Child custody and habeas corpus",
+    "background": "A parent sought a writ of habeas corpus for production of a minor child.",
+    "issue": "Whether the dispute should be addressed through this writ or other legal proceedings.",
+    "summary": "The court disposed of the petition with liberty to pursue lawful remedies, including pending Family Court proceedings.",
+    "reasoning": "The court considered the matter a matrimonial dispute and noted that the child was with the mother. It did not determine final custody rights.",
+    "evidence": "Paragraphs 3–7.",
+    "source_sha": "ca6a4bee09cfe1397b439daeac455144fe7bd204",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/delhi/principal/2025/01/28/dlhc010028542025-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/appellate-side/2012/10/08/hcbm010075592012-1": {
+    "title": "Objection to property attachment",
+    "background": "A petitioner objected to attachment of his property in recovery proceedings involving a partnership debt connected to his spouse.",
+    "issue": "Whether the objection should be resolved through a writ petition or the statutory attachment procedure.",
+    "summary": "The court directed the recovery officer to decide the objection afresh within two months of receiving the order, keeping interim protection until the decision was communicated.",
+    "reasoning": "Rule 107(19)(a) of the Maharashtra Cooperative Societies Rules provided a remedy. All contentions remained open.",
+    "evidence": "Paragraphs 1–4.",
+    "source_sha": "1fca267141ae1f28cd209837ad102ab6006d0d3c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/10/08/hcbm010075592012-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/appellate-side/2018/02/15/hcbm010476902017-1": {
+    "title": "Appeal against refusal of anticipatory bail",
+    "background": "The appellants challenged a Sessions Court order refusing anticipatory bail.",
+    "issue": "Whether the refusal should stand in light of the circumstances recorded in the FIR.",
+    "summary": "The High Court allowed the appeal by confirming its earlier order dated 21 November 2017.",
+    "reasoning": "The court found no apparent justification for the delay in lodging the FIR at that preliminary stage. The earlier order's precise conditions are not reproduced here; the decision is not a finding of innocence.",
+    "evidence": "Paragraphs 2–4.",
+    "source_sha": "404259f8bfddd2c2d70bd3479944347440cab546",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2018/02/15/hcbm010476902017-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/chhattisgarh/principal/2024/12/20/cghc010159762024-1": {
+    "title": "Regular bail in alleged liquor corruption case",
+    "background": "An accused sought regular bail in a case involving alleged corruption and economic offences.",
+    "issue": "Whether regular bail was justified in the circumstances before the court.",
+    "summary": "The High Court rejected the bail application.",
+    "reasoning": "The concluding paragraphs emphasised the seriousness of the allegations, the alleged financial loss, investigation circumstances and case-specific bail considerations. Refusal of bail is not a conviction.",
+    "evidence": "Paragraphs 51–57, pages 55–58; summary limited to the concluding reasoning.",
+    "source_sha": "ece387aa44cbae5f5cc920e5a170c06df4575187",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/chhattisgarh/principal/2024/12/20/cghc010159762024-1.md",
+    "reviewed": "2026-12-25"
   }
 }
