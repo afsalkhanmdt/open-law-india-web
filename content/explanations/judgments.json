@@ -295,5 +295,71 @@
     "source_sha": "3bc6ea89ba66bcb9ef6abaf1671a93c4cf30182d",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/kolhapur/2025/04/21/hcbm070406422024-1.md",
     "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/nagpur/2022/07/29/hcbm040027872019-1": {
+    "title": "Additional time to deposit court costs",
+    "background": "A civil application was listed in a first appeal proceeding.",
+    "issue": "Whether further time to deposit previously imposed costs should be granted.",
+    "summary": "The court granted two additional weeks to deposit costs imposed on 17 June 2022.",
+    "reasoning": "The short order does not give detailed reasons or decide the underlying appeal.",
+    "evidence": "Operative direction dated 29 July 2022",
+    "source_sha": "9a732bd7b0feddadecf780d025683cf2f01a0196",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/nagpur/2022/07/29/hcbm040027872019-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/original-side/2014/06/23/hcbm020264642012-1": {
+    "title": "Company petition settled with conditional default safeguards",
+    "background": "The parties agreed to settle claims in a company petition.",
+    "issue": "How to record settlement and protect against non-payment.",
+    "summary": "The court accepted an undertaking to pay Rs 51 lakh by 21 July 2014 and disposed of the petition subject to specified default provisions.",
+    "reasoning": "The consent order restricted disposal or encumbrance of company property pending payment and provided for admission of the petition and provisional liquidation upon default. It does not establish whether default subsequently occurred.",
+    "evidence": "Consent order clauses i–vi",
+    "source_sha": "e2594e0b5a65ef584680c6517e51d51f2cfdbc96",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/original-side/2014/06/23/hcbm020264642012-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/original-side/2019/07/26/hcbm020090812011-1": {
+    "title": "Execution applications dismissed for want of prosecution",
+    "background": "Multiple execution applications were listed together.",
+    "issue": "Whether inactive applications should be dismissed under Rule 329.",
+    "summary": "The court dismissed the applications without costs.",
+    "reasoning": "The applications had not been pursued for over twelve months and no applicants appeared. The underlying claims were not decided on merits in this order.",
+    "evidence": "Operative order on page 8",
+    "source_sha": "0670bf555681bec9d46de166adf5a34feed6a53b",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/original-side/2019/07/26/hcbm020090812011-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/delhi/principal/2017/08/17/dlhc012732842016-1": {
+    "title": "Payment of labour awards through court deposits",
+    "background": "Connected petitions involved labour awards and a dispute concerning proprietorship of a service station.",
+    "issue": "How to secure payment of the award amounts to workers.",
+    "summary": "The court accepted undertakings from two parties to deposit half the award amount each, with interest, within four weeks for release to the workers.",
+    "reasoning": "The undertakings were without prejudice to their rights and contentions. The court disposed of the petitions on those terms and directed distribution of Rs 20,000 in deposited costs among thirteen workers.",
+    "evidence": "Paragraphs 3–8",
+    "source_sha": "1011ae83c347227cfc56fa4eda38d8cc8c83f853",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/delhi/principal/2017/08/17/dlhc012732842016-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/delhi/principal/2019/01/24/dlhc011020112018-1": {
+    "title": "Connected Crocs commercial appeals dismissed",
+    "background": "Crocs brought connected commercial appeals against several footwear businesses.",
+    "issue": "What was the outcome of the connected appeals?",
+    "summary": "The court dismissed the appeals without an order on costs.",
+    "reasoning": "This short judgment refers readers to the separate decision in FAO(OS)(COMM) 78/2018 dated 24 January 2019 for detailed reasoning. That separate judgment was not reviewed for this explanation.",
+    "evidence": "Page 4, final judgment",
+    "source_sha": "444a0d6c34c92524de0042460eeee34dbfcd98ab",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/delhi/principal/2019/01/24/dlhc011020112018-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/gauhati/principal/2026/10/12/gahc010216152026-1": {
+    "title": "Land transfer application rejection set aside for inadequate reasons",
+    "background": "Applicants challenged rejection of a notified composite land sale transfer service.",
+    "issue": "Whether a rejection citing insufficient documents without identifying deficiencies met statutory and natural justice requirements.",
+    "summary": "The court set aside the rejection and directed fresh consideration and a reasoned order within 45 days of submission of a copy of the court order.",
+    "reasoning": "The court found the rejection insufficiently reasoned and held that the failure to explain missing documents prevented meaningful correction or appeal. It did not itself approve the land transfer.",
+    "evidence": "Reviewed operative reasoning, paragraphs 26–32",
+    "source_sha": "1935aa59b53ddbe0321019c8873c67b320b8351b",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gauhati/principal/2026/10/12/gahc010216152026-1.md",
+    "reviewed": "2026-12-25"
   }
 }
