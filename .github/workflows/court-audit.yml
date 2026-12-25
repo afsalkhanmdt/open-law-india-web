@@ -10,12 +10,19 @@ on:
       - .github/workflows/court-audit.yml
 permissions:
   contents: read
+concurrency:
+  group: court-parser-audit
+  cancel-in-progress: false
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: audit-sample.json
+          key: court-audit-sample-v1-c19829129ac994700f60edec68dece0123724822
       - name: Sample all 25 High Courts
         env:
           GITHUB_TOKEN: ${{ github.token }}
