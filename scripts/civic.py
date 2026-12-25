@@ -28,7 +28,10 @@ PATHS = {
  "FilePlus":"M14 2H5v20h14V7zM14 2v5h5M12 11v7m-3-3h6",
  "Check":"M4 12l5 5L20 6",
  "Clock":"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 6v6l4 2",
- "Minus":"M5 12h14"
+ "Minus":"M5 12h14",
+ "People":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8",
+ "Alert":"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 7v6m0 4h.01",
+ "Checklist":"M3 6l2 2 4-4M12 6h9M3 12l2 2 4-4M12 12h9M3 18l2 2 4-4M12 18h9"
 }
 TOPICS=list(PATHS)[5:11]
 
@@ -104,11 +107,11 @@ def proposal(record,others,text,markdown,discussion):
     <h1>{esc(name)}</h1><small>{esc(kind)} · {esc(human(day))}</small>
     <p class="stamp">Open for discussion · Citizen draft · No legal force</p>
     <section class='tldr'><h2>In simple terms</h2><p>{esc(intro)}</p><a href="#discussion">Join the discussion ↓</a></section>
-    <h2>How could this affect you?</h2><p>{esc(impact)}</p>
-    <h2>Potential benefits and concerns</h2><p><strong>Benefit</strong> · {esc(benefit)}</p><p><strong>Concern</strong> · {esc(concern)}</p>
+    <h2 class="proposal-heading">{icon("People")}How could this affect you?</h2><p>{esc(impact)}</p>
+    <h2 class="proposal-heading">Potential benefits and concerns</h2><div class="proposal-point benefit">{icon("Check")}<div><strong>Potential benefit</strong><p>{esc(benefit)}</p></div></div><div class="proposal-point concern">{icon("Alert")}<div><strong>Potential concern</strong><p>{esc(concern)}</p></div></div>
     {ballot(key,url)}
-    <p>One vote per browser. Tap again to undo or choose the other side to switch. Comments are optional. These results are an informal poll.</p>
-    <h2>Key provisions</h2><ul>{''.join('<li>'+esc(s)+'</li>' for s in points)}</ul>
+    <p class="vote-note">Informal poll · One vote per browser. Tap again to undo or select the other option to switch. Comments are optional.</p>
+    <h2 class="proposal-heading">{icon("Checklist")}Key provisions</h2><ul>{''.join('<li>'+esc(s)+'</li>' for s in points)}</ul>
     <button data-stance="Amendment">Suggest a clause amendment</button>
     <details id="draft"><summary>Full legislative draft{' (PDF) and background' if pdf else ''}</summary>{full}{markdown(text)}</details>
     <h2>Official sources and references</h2><p>Independent proposal. Sources below provide context and authorship.</p>{source or 'No external sources listed.'}
