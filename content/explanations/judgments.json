@@ -130,5 +130,60 @@
     "source_sha": "ece387aa44cbae5f5cc920e5a170c06df4575187",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/chhattisgarh/principal/2024/12/20/cghc010159762024-1.md",
     "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/appellate-side/2014/02/26/hcbm010162322013-1": {
+    "title": "Scheduled Tribe certificate reconsideration",
+    "background": "A petitioner challenged a scrutiny committee decision concerning a Scheduled Tribe claim.",
+    "issue": "Whether the committee properly considered evidence and applicable legal principles.",
+    "summary": "The court set aside the committee decision, ordered reconsideration and directed provisional declaration of the educational result subject to the final decision.",
+    "reasoning": "The court identified issues concerning consideration of documents, relatives' certificates, affinity and area restrictions. It did not finally validate the claim.",
+    "evidence": "Paragraphs 2–4 and operative directions.",
+    "source_sha": "8140e6c452d744cc918cade50bb62a370f7dc04a",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2014/02/26/hcbm010162322013-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/original-side/2013/10/14/hcbm020016632013-1": {
+    "title": "Adding parties to a housing dispute",
+    "background": "Applicants sought to be joined as defendants in an existing civil suit.",
+    "issue": "Whether the pleadings should be amended to include the applicants.",
+    "summary": "The court allowed the joinder and permitted consequential amendments to the counterclaim.",
+    "reasoning": "The order preserves all parties' rights and contentions and requires service of amended pleadings. It does not resolve the underlying dispute.",
+    "evidence": "Paragraphs 1–3.",
+    "source_sha": "b8cc7a5bf39c70348e8be2f3ca3691ef20cb127e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/original-side/2013/10/14/hcbm020016632013-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/delhi/principal/2026/03/30/dlhc010134692020-1": {
+    "title": "Disposal following mediation settlement",
+    "background": "Parties to a writ petition reached a settlement through the Delhi High Court Mediation and Conciliation Centre.",
+    "issue": "Whether further directions were needed following settlement.",
+    "summary": "The court disposed of the petition in terms of the settlement, which remains binding on the parties.",
+    "reasoning": "Counsel confirmed the settlement and stated no further directions were required. The order does not reproduce the settlement terms.",
+    "evidence": "Paragraphs 1–3.",
+    "source_sha": "55aedb152f15a667205f6d34c07c8e5bcc4b19f0",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/delhi/principal/2026/03/30/dlhc010134692020-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/gujarat/principal/2001/01/19/gjhc240079151988-1": {
+    "title": "Government staff working hours and salary recovery",
+    "background": "Government press employees challenged recovery arising from a dispute about Saturday working hours.",
+    "issue": "Whether recovery was justified without findings on the hours actually worked.",
+    "summary": "The court allowed the petitions with directions to hear the employees and record specific findings; recovery remained possible if their claims were disproved.",
+    "reasoning": "The recovery order lacked findings on whether the employees worked full days on the relevant Saturdays. The court also requested an inquiry into the failure to file replies.",
+    "evidence": "Concluding discussion and directions, pages 2–3.",
+    "source_sha": "99131b6da051afb861630c95817fbabe64ab51ce",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2001/01/19/gjhc240079151988-1.md",
+    "reviewed": "2026-12-25"
+  },
+  "high-courts/andhra-pradesh/principal/2022/03/08/aphc010033412022-1": {
+    "title": "Payment of admitted principal amount",
+    "background": "A petitioner sought payment of an admitted debt and disputed interest.",
+    "issue": "Whether the admitted principal could be ordered paid while leaving interest unresolved.",
+    "summary": "The court directed payment of Rs. 14,87,662 within eight weeks of receipt of the order and left the petitioner free to pursue interest separately.",
+    "reasoning": "Both sides consented to the principal-payment direction; the interest claim remained disputed.",
+    "evidence": "Operative order, page 1.",
+    "source_sha": "a323b815711668ef619d3779e68835af68793a36",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2022/03/08/aphc010033412022-1.md",
+    "reviewed": "2026-12-25"
   }
 }
