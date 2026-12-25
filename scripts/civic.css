@@ -220,3 +220,21 @@ main .wrap:has(#feed-status)>h1{margin-bottom:.4em}
 .feed-meta .ui-icon{width:13px;height:13px;flex:none}
 @media(max-width:365px){#filters button{padding-inline:8px;gap:4px;font-size:.8rem}#filters .ui-icon{width:14px;height:14px}}
 @media(min-width:700px){#filters button{padding-inline:16px}}
+
+/* Proposal cards: compact hierarchy and accessible selected vote icons. */
+.panel .ballot button[aria-pressed=true] svg,.ballot button[aria-pressed=true] svg{color:inherit;stroke:currentColor}
+.ballot button[aria-pressed=true]{color:#fff;background:var(--button)}
+.panel:has(.ballot){padding:16px;gap:0}
+.panel:has(.ballot) .stamp{background:transparent;padding:0;color:var(--green);font-size:.78rem;font-weight:550}
+.panel:has(.ballot) .stamp::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-inline-end:6px;vertical-align:middle}
+.panel:has(.ballot) h3{margin:6px 0 2px;font-size:1.06rem}
+.panel:has(.ballot) h3 a{line-height:1.35}
+.panel:has(.ballot) h3 a .ui-icon{width:18px;height:18px}
+.panel:has(.ballot)>p{font-size:.91rem;line-height:1.5;margin:4px 0 10px}
+.panel .ballot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-top:4px}
+.panel .ballot .actions{flex:none}
+.panel .ballot .counts{margin:0 0 0 auto;font-size:.83rem;gap:5px}
+.panel .ballot .counts svg{width:17px;height:17px}
+.panel .ballot [role=status]{order:3;flex-basis:100%;font-size:.78rem;margin:0}
+.panel .ballot [role=status]:empty{display:none}
+@media(max-width:365px){.panel .ballot .counts{margin-inline-start:0}}
