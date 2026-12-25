@@ -1,0 +1,22 @@
+{
+  "/bills/kerala/sports-welfare-2026/": {
+    "summary": "The published bill proposes athlete protections, welfare schemes and a new sports governance framework in Kerala.",
+    "explanation": "Clauses 3–6 propose fair selection procedures, safeguarding, grievance handling and conditional welfare schemes. Athletes, sports associations and training institutions could be affected.",
+    "example": "An athlete could benefit from published selection criteria and recorded reasons for selection decisions if the relevant provisions take effect.",
+    "question": "Does the bill guarantee a scholarship to every athlete?",
+    "answer": "No. Proposed support depends on scheme eligibility, priorities and resources. Clause 1 also requires commencement notifications.",
+    "source": "https://www.niyamasabha.org/codes/16kla/bills/published/Bill%20Pub%20No.%2041%20Eng.pdf",
+    "verified": "2026-12-25",
+    "scope": "Published bill, clauses 1 and 3–6 reviewed. Later legislative status and commencement not independently verified."
+  },
+  "/bills/lok-sabha-2026-85/": {
+    "summary": "The introduced bill proposes changes to company and LLP regulation, including simpler compliance and civil penalties for certain procedural defaults.",
+    "explanation": "The statement of objects and reasons describes proposed relief for smaller companies, streamlined mergers and closures, changes to CSR requirements and electronic shareholder meetings.",
+    "example": "A qualifying small company could face fewer compliance requirements if the relevant proposals are enacted and brought into force.",
+    "question": "Can companies rely on these proposed relaxations immediately?",
+    "answer": "No. The introduced text alone does not establish enactment or commencement. Check the final law and applicable notifications.",
+    "source": "https://sansad.in/getFile/BillsTexts/LSBillTexts/Asintroduced/as%20intro3232026122530PM.pdf?source=legislation",
+    "verified": "2026-12-25",
+    "scope": "Introduced bill, statement of objects and reasons, printed pages 43–44 reviewed. Later status not independently verified."
+  }
+}
