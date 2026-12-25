@@ -48,6 +48,19 @@ PLAIN_SUMMARIES.update({"laws/constitution/art-026.md":"Religious denominations 
 def encoded(path):
     return up.quote(path,safe="/")
 
+CACHE=ROOT/".source-cache"
+def cached_text(namespace,key,ttl,loader):
+    path=CACHE/namespace/(hashlib.sha256(key.encode()).hexdigest()+".txt")
+    if path.is_file() and time.time()-path.stat().st_mtime<ttl:
+        return path.read_text(encoding="utf-8")
+    value=loader()
+    path.parent.mkdir(parents=True,exist_ok=True)
+    import tempfile
+    with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=path.parent,delete=False) as tmp:
+        tmp.write(value)
+    os.replace(tmp.name,path)
+    return value
+
 def get(url,as_json=False):
     headers={"User-Agent":"OpenLawIndia-Pages/1.0","Accept":"application/vnd.github+json" if as_json else "text/plain"}
     # The optional GitHub Actions token is restricted to the website repository.
@@ -71,7 +84,12 @@ def contents(path):
     return [x for x in value if x.get("type") in ("dir","file")]
 
 def raw(path,repo=REPO,ref="main"):
-    return get(RAW+repo+"/"+ref+"/"+encoded(path))
+    url=RAW+repo+"/"+ref+"/"+encoded(path)
+    revision=os.environ.get("ARCHIVE_REVISION","")
+    if repo==REPO and revision and ref=="main":
+        url=RAW+repo+"/"+revision+"/"+encoded(path)
+        return cached_text("archive",url,365*86400,lambda:get(url))
+    return get(url)
 
 def source(path,folder=False):
     return GH+("/tree/main/" if folder else "/blob/main/")+encoded(path)
@@ -259,15 +277,18 @@ def bill_full_text(pdf):
     import tempfile
     try:
         if up.urlparse(pdf).hostname not in ("sansad.in","prsindia.org","www.niyamasabha.org"): raise ValueError("Unsupported document host")
-        with ur.urlopen(ur.Request(pdf,headers={"User-Agent":"OpenLawIndia/1.0"}),timeout=25) as response:
-            data=response.read(25*1024*1024+1)
-        if len(data)>25*1024*1024 or not data.startswith(b"%PDF"):raise ValueError("Invalid or oversized PDF")
-        with tempfile.TemporaryDirectory() as tmp:
-            path=pathlib.Path(tmp)/"bill.pdf"
-            path.write_bytes(data)
-            result=subprocess.run(["pdftotext","-layout",str(path),"-"],capture_output=True,timeout=45,check=True)
-            content=result.stdout.decode("utf-8",errors="replace").strip()
-        if len(content)<200:raise ValueError("No usable text layer")
+        def extract():
+            with ur.urlopen(ur.Request(pdf,headers={"User-Agent":"OpenLawIndia/1.0"}),timeout=25) as response:
+                data=response.read(25*1024*1024+1)
+            if len(data)>25*1024*1024 or not data.startswith(b"%PDF"):raise ValueError("Invalid or oversized PDF")
+            with tempfile.TemporaryDirectory() as tmp:
+                path=pathlib.Path(tmp)/"bill.pdf"
+                path.write_bytes(data)
+                result=subprocess.run(["pdftotext","-layout",str(path),"-"],capture_output=True,timeout=45,check=True)
+                content=result.stdout.decode("utf-8",errors="replace").strip()
+            if len(content)<200:raise ValueError("No usable text layer")
+            return content
+        content=cached_text("pdf-v1",pdf,86400,extract)
         return "<section class='bill-document'><h2>Full bill text</h2><p class='muted'>Automatically extracted from the source PDF. Formatting and characters may differ; consult the original for authoritative wording.</p><details open><summary>Read searchable document text</summary><pre style='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit'>"+E(content)+"</pre></details></section>"
     except Exception as exc:
         print("Bill text unavailable:",pdf,type(exc).__name__)
