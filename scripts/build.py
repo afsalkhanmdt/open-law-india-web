@@ -538,6 +538,13 @@ def court_maps():
  }
  }
  if(!caseName){
+ for(let i=1;i<partyLines.length-1;i++){
+ if(!/^(?:vs\.?|versus)$/i.test(partyLines[i]))continue;
+ const left=partyLines[i-1],right=partyLines[i+1];
+ if(validParty(left)&&validParty(right)&&/^[-=_\s]{5,}$/.test(partyLines[i+2]||'')&&/^(?:CIVIL APPLICATION|FIRST APPEAL|CASE NO|WRIT PETITION)/i.test(partyLines[i-2]||'')){caseName=left+' vs. '+right;break}
+ }
+ }
+ if(!caseName){
  const petitioner=partyLines.find(v=>/\.{3,}\s*(?:petitioners?|appellants?)$/i.test(v));
  const respondent=partyLines.find(v=>/\.{3,}\s*respondents?$/i.test(v));
  const left=petitioner?.replace(/\.{3,}\s*(?:petitioners?|appellants?)$/i,'').trim(),right=respondent?.replace(/\.{3,}\s*respondents?$/i,'').trim();
@@ -558,7 +565,7 @@ def court_maps():
  const fragment=document.createDocumentFragment();
  let paragraph=[],frontMatter=true;
  let sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet);
- const flush=()=>{if(!paragraph.length)return;const p=document.createElement('p');p.textContent=paragraph.map(line=>line.trim()).join(' ');if(frontMatter){p.className='court-case-detail';if(/^(?:(?:IN )?THE .*HIGH COURT|CASE NO\.?|COMPANY PETITION NO\.?|APPEAL FROM ORDER|CORAM\s*:|HONOURABLE|HON['’]?BLE)/i.test(p.textContent))p.classList.add('court-case-heading');if(/^(?:(?:ORDINARY |EXTRAORDINARY )?(?:ORIGINAL |APPELLATE )?(?:CIVIL |CRIMINAL )?JURISDICTION|DATE\s*:|DATE OF DECISION\s*:|FOR APPROVAL AND SIGNATURE)/i.test(p.textContent))p.classList.add('court-case-subheading')}sheet.append(p);paragraph=[]};
+ const flush=()=>{if(!paragraph.length)return;const p=document.createElement('p');p.textContent=paragraph.map(line=>line.trim()).join(' ');if(frontMatter){p.className='court-case-detail';if(/^(?:(?:IN )?THE .*HIGH COURT|CASE NO\.?|COMPANY PETITION NO\.?|APPEAL FROM ORDER|CIVIL APPLICATION|FIRST APPEAL STAMP|NAGPUR BENCH|CORAM\s*:|HONOURABLE|HON['’]?BLE)/i.test(p.textContent))p.classList.add('court-case-heading');if(/^(?:(?:ORDINARY |EXTRAORDINARY )?(?:ORIGINAL |APPELLATE )?(?:CIVIL |CRIMINAL )?JURISDICTION|DATE\s*:|DATE OF DECISION\s*:|FOR APPROVAL AND SIGNATURE)/i.test(p.textContent))p.classList.add('court-case-subheading')}sheet.append(p);paragraph=[]};
  const sourceLines=original.split('\n');
  const runningHeaders=sourceLines.map(line=>line.trim().match(/^([A-Za-z][A-Za-z .'-]{0,35})\s+(\d{1,4})\s+(\d+-[A-Z][A-Z0-9-]+-\d{4})$/i)).filter(Boolean);
  const repeatedHeader=m=>runningHeaders.some(n=>n[1]===m[1]&&n[3]===m[3]&&n[2]!==m[2]);
@@ -567,7 +574,11 @@ def court_maps():
  if(!trimmed){flush();continue}
  const markdownHeading=trimmed.match(/^#{1,6}\s+(.+)$/);
  if(markdownHeading){flush();const h=document.createElement('h3');h.className='court-document-heading';h.textContent=markdownHeading[1];sheet.append(h);continue}
- if(/^[-=_]{5,}$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
+ if(frontMatter&&/^(?:NAGPUR BENCH|[A-Z]+ BENCH AT|CIVIL APPLICATION|FIRST APPEAL STAMP|Office Notes,|(?:Ms|Mr|Shri|Smt)\.?\s|DATE\s*:)/i.test(trimmed)){flush();paragraph.push(line);if(!/^Office Notes,/i.test(trimmed))flush();continue}
+ if(frontMatter&&/^(?:Vs\.?|V\.)$/i.test(trimmed)){flush();const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue}
+ if(frontMatter&&/^(?:Executive Engineer,)/i.test(trimmed))flush();
+ if(frontMatter&&/^(?:Two weeks time|Heard learned|Heard the learned)/i.test(trimmed)){flush();frontMatter=false}
+ if(/^[-=_\s]{5,}$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
  if(/^(?:APPEAL FROM ORDER|FOR APPROVAL AND SIGNATURE|HON['’]?BLE|APPEARANCE\s*:|CORAM\s*:|DATE OF DECISION\s*:)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
  const running=trimmed.match(/^([A-Za-z][A-Za-z .'-]{0,35})\s+(\d{1,4})\s+(\d+-[A-Z][A-Z0-9-]+-\d{4})$/i);
  if(running&&repeatedHeader(running)){
@@ -577,7 +588,7 @@ def court_maps():
  if(/^(?:page\s*(?:no\.?\s*#?\s*)?\d+(?:\s*(?:of|\/)\s*\d+)?|[-–]\s*\d+\s*[-–])$/i.test(trimmed)){
  flush();const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed.replace(/^page\s*(?:no\.?\s*#?\s*)?/i,'Page ');if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}sheet.append(marker);continue
  }
- if(/^(?:JUDGMENT|JUDGEMENT|ORDER|COMMON ORDER|ORAL ORDER|ORAL JUDGMENT|ORAL JUDGEMENT|COMMON JUDGMENT|JUDGMENT\s*(?:&|AND)\s*ORDER|REASONS|FINAL ORDER|OPERATIVE ORDER|BACKGROUND|FACTS|CONCLUSION|VERSUS|VESUS|BEFORE|P\.C\.)\s*[:.]?$/i.test(trimmed)){
+ if(/^(?:JUDGMENT|JUDGEMENT|ORDER|COMMON ORDER|ORAL ORDER|ORAL JUDGMENT|ORAL JUDGEMENT|COMMON JUDGMENT|JUDGMENT\s*(?:&|AND)\s*ORDER|REASONS|FINAL ORDER|OPERATIVE ORDER|BACKGROUND|FACTS|CONCLUSION|VERSUS|VESUS|VS\.?|BEFORE|P\.C\.)\s*[:.]?$/i.test(trimmed)){
  flush();if(!/^(?:VERSUS|VESUS|BEFORE)/i.test(trimmed))frontMatter=false;const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue
  }
  if(/^(?:(?:\d{1,3}(?:\.\d{1,3})*|[ivxlcdm]{1,7})[.)]|\[\d{1,4}\])\s+\S/i.test(trimmed)){flush();if(!frontMatter||!/^\d+\.\s+Whether\b/i.test(trimmed))frontMatter=false}
