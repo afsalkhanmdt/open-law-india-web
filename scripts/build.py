@@ -566,12 +566,15 @@ def court_maps():
  let paragraph=[],frontMatter=true;
  let sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet);
  const flush=()=>{if(!paragraph.length)return;const p=document.createElement('p');p.textContent=paragraph.map(line=>line.trim()).join(' ');if(frontMatter){p.className='court-case-detail';if(/^(?:(?:IN )?THE .*HIGH COURT|CASE NO\.?|COMPANY PETITION NO\.?|APPEAL FROM ORDER|CIVIL APPLICATION|FIRST APPEAL STAMP|NAGPUR BENCH|CORAM\s*:|HONOURABLE|HON['’]?BLE)/i.test(p.textContent))p.classList.add('court-case-heading');if(/^(?:(?:ORDINARY |EXTRAORDINARY )?(?:ORIGINAL |APPELLATE )?(?:CIVIL |CRIMINAL )?JURISDICTION|DATE\s*:|DATE OF DECISION\s*:|FOR APPROVAL AND SIGNATURE)/i.test(p.textContent))p.classList.add('court-case-subheading')}sheet.append(p);paragraph=[]};
- const sourceLines=original.split('\n');
+ const sourceLines=original.split('\n').flatMap(line=>courtName==='High Court of Delhi'?line.replace(/([.,]\s+|\band\s+)(?=W\.P[.][^\s]{1,5}\s*(?:\d|$))/gi,'$1\n').split('\n'):[line]);
  const runningHeaders=sourceLines.map(line=>line.trim().match(/^([A-Za-z][A-Za-z .'-]{0,35})\s+(\d{1,4})\s+(\d+-[A-Z][A-Z0-9-]+-\d{4})$/i)).filter(Boolean);
  const repeatedHeader=m=>runningHeaders.some(n=>n[1]===m[1]&&n[3]===m[3]&&n[2]!==m[2]);
  for(const line of sourceLines){
  const trimmed=line.trim();
  if(!trimmed){flush();continue}
+ if(frontMatter&&courtName==='High Court of Delhi'&&/^(?:[$%]\s*[-\d]|Present:|(?:\+\s*)?W\.P\.|Afr\.\s)/i.test(trimmed)){flush();paragraph.push(line);if(/^[%$]/.test(trimmed))flush();continue}
+ if(/^\*\s*$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
+
  const markdownHeading=trimmed.match(/^#{1,6}\s+(.+)$/);
  if(markdownHeading){flush();const h=document.createElement('h3');h.className='court-document-heading';h.textContent=markdownHeading[1];sheet.append(h);continue}
  if(frontMatter&&/^(?:NAGPUR BENCH|[A-Z]+ BENCH AT|CIVIL APPLICATION|FIRST APPEAL STAMP|Office Notes,|(?:Ms|Mr|Shri|Smt)\.?\s|DATE\s*:)/i.test(trimmed)){flush();paragraph.push(line);if(!/^Office Notes,/i.test(trimmed))flush();continue}
