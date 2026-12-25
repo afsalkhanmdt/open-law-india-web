@@ -424,12 +424,8 @@ label:has(>input[type=checkbox])>input{margin:3px 0 0}
 /* Search and constitution */
 
 #app:has(#matches) .search-heading{font-size:1.25rem;margin:0 0 12px}
-main:has(#matches) .topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-main:has(#matches) .topics a{flex:none;white-space:nowrap;display:flex;flex-direction:row;align-items:center;gap:6px;padding:8px 12px;min-height:40px}
-main:has(#matches) .topics svg{display:block;width:17px;height:17px}
 .search-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .search-controls p,.search-controls h2{margin:0}
-main:has(#matches) .search-controls{margin-top:12px}
 #search-filters{color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(90vw,480px);max-height:85vh}
 #search-filters::backdrop{background:#0008}
 @media(max-width:600px){#search-filters{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;box-sizing:border-box;border-radius:16px 16px 0 0}}
@@ -463,3 +459,7 @@ main:has(#matches) .search-controls{margin-top:12px}
 #app .court-compact-row .court-more{padding:0}
 #app .court-compact-row .court-more>summary{padding:4px 6px}
 @media(max-width:600px){#app .bill-facts{gap:8px}#app .paper:not(.court-text){padding-inline:0}#app .search-controls{gap:8px}}
+
+#total[aria-busy=true]::before{content:'';display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;margin-inline-end:8px;vertical-align:-2px;animation:search-spin .8s linear infinite}
+@keyframes search-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#total[aria-busy=true]::before{animation:none}}
