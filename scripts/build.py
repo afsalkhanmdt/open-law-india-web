@@ -491,6 +491,17 @@ def court_maps():
  const structured=document.createElement('script');structured.type='application/ld+json';
  structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name:heading,url:canonical.href,description:description.content,...(date?{dateCreated:date}:{}),...(cnr?{identifier:cnr}:{})});document.head.append(structured);
  body.textContent=(parts?parts[2]:text).trim();
+ // Track successfully loaded court documents without sending case identifiers.
+ try{
+ const test=new URLSearchParams(location.search).get('internal')==='1';
+ if(!test&&!navigator.webdriver&&!/Lighthouse|PageSpeed|HeadlessChrome/i.test(navigator.userAgent)&&localStorage.getItem('oli-exclude')!=='1'){
+ window.dataLayer=window.dataLayer||[];
+ window.gtag=function(){window.dataLayer.push(arguments)};
+ window.gtag('js',new Date());
+ window.gtag('config','G-6PSB6QYQCQ',{page_location:location.origin+location.pathname,page_title:'Court order | Open Law India',page_referrer:document.referrer.split(/[?#]/)[0],allow_google_signals:false,allow_ad_personalization_signals:false});
+ const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id=G-6PSB6QYQCQ';document.head.append(tag);
+ }
+ }catch{}
  }catch{fail('This decision could not be loaded. Open the archive source below.')}
 })();
 </script></body></html>""",encoding="utf-8")
