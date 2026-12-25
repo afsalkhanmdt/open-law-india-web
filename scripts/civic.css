@@ -259,3 +259,10 @@ main .wrap:has(#feed-status)>h1{margin-bottom:.4em}
 .proposal-point strong{font-size:.9rem}
 .proposal-point p{margin:3px 0 0;color:var(--muted);line-height:1.55}
 .vote-note{font-size:.8rem;line-height:1.5;color:var(--muted);margin:8px 0 16px}
+
+/* Segmented voting control: straight divider and quiet selected state. */
+.ballot .actions button[data-choice]{border:0;border-radius:0;background:transparent;color:var(--green)}
+.ballot .actions button[data-choice]:first-child{border-radius:999px 0 0 999px}
+.ballot .actions button[data-choice]:last-child{border-radius:0 999px 999px 0;border-inline-start:1px solid var(--line)}
+.ballot .actions button[data-choice][aria-pressed="true"]{background:var(--soft)!important;color:var(--green)!important}
+.ballot .actions button[data-choice][aria-pressed="true"] svg{color:inherit;stroke:currentColor}
