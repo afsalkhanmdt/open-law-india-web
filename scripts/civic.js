@@ -128,10 +128,13 @@
       const number=heading.textContent.match(/^\d+/)?.[0]
       if(!number)continue
       const amend=document.createElement('button')
-      amend.textContent='Amend clause '+number
+      amend.className='clause-amend'
+      amend.type='button'
+      amend.setAttribute('aria-label','Amend clause '+number)
+      amend.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20H4v-8L16 2l6 6-10 12zM14 4l6 6"/></svg> Amend'
       amend.dataset.stance='Amendment'
       amend.dataset.number=number
-      heading.after(amend)
+      heading.append(amend)
     }
     function choose(button){
       const stance=$('#discussion select')
