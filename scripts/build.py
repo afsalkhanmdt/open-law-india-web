@@ -593,6 +593,8 @@ def build():
         k="laws/"+path
         rows=[(title(x["name"]),href("laws/"+x["path"])) for x in dirs[path]]
         body=head(name,"Browse the archive by document or directory.")+notice()+listing(rows)+link("Source directory",source(path,True))
+        if path=="courts":
+            body+='<h2>Browse selected court archives</h2><p>Explore archived decisions by court and bench.</p>'+"".join(link(label,href("laws/courts/"+folder),"item") for label,folder in [("Supreme Court of India","supreme-court"),("Bombay High Court — Appellate Side","high-courts/bombay/appellate-side"),("Bombay High Court — Original Side","high-courts/bombay/original-side"),("Gujarat High Court — Principal Bench","high-courts/gujarat/principal"),("High Court of Karnataka — Dharwad Bench","high-courts/karnataka/dharwad")])
         add(k,ROUTES[k],name,f"Browse {name.lower()} in the Indian law archive.",body,"laws")
     add("laws","/laws/","Browse Indian law","Browse constitutional articles, Central Acts and legal archive categories.",head("Browse Indian law","Choose a collection or search for a right, law or issue.")+notice()+cards([(name,href("laws/"+path)) for path,name in CATS]),"laws")
     records=[]
