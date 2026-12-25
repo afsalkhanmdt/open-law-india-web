@@ -31,6 +31,10 @@ PATHS = {
  "Minus":"M5 12h14",
  "People":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8",
  "Alert":"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 7v6m0 4h.01",
+ "External":"M13 3h8v8m0-8L10 14M10 3H3v18h18v-7",
+ "History":"M3 12a9 9 0 1 0 3-7M3 3v6h6M12 7v5l4 2",
+ "Compare":"M7 3v18M17 3v18M3 7l4-4 4 4M13 17l4 4 4-4",
+ "Document":"M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h8",
  "Checklist":"M3 6l2 2 4-4M12 6h9M3 12l2 2 4-4M12 12h9M3 18l2 2 4-4M12 18h9"
 }
 TOPICS=list(PATHS)[5:11]
@@ -100,7 +104,8 @@ def proposal(record,others,text,markdown,discussion):
     key,url,name,p,(intro,impact,benefit,concern,points)=record
     links=list(dict.fromkeys(re.findall(r'\]\((https://[^\s)]+)\)',text)))
     pdf=next((s for s in links if s.endswith('.pdf')),None) if p['number'] in (2,3) else None
-    source=''.join(f'<a class="source" href="{esc(s)}">{esc(s.split("/")[2])} · Reference {i}</a>' for i,s in enumerate(links,1))
+    labels={url:label.strip() for label,url in re.findall(r'\[([^\]\n]+)\]\((https://[^\s)]+)\)',text)}
+    source=''.join(f'<a class="source reference-row" href="{esc(s)}"><span><strong>{esc(labels.get(s) or "Reference "+str(i))}</strong><small>{esc(s.split("/")[2])}</small></span>{icon("External")}</a>' for i,s in enumerate(links,1))
     full=f'<a class="btn" href="{esc(pdf)}">Read complete draft (PDF)</a>' if pdf else ''
     day,kind=p['timing']
     return toolbar('Proposals','/proposals/')+f"""
@@ -112,10 +117,10 @@ def proposal(record,others,text,markdown,discussion):
     {ballot(key,url)}
     <p class="vote-note">Informal poll · One vote per browser. Tap again to undo or select the other option to switch. Comments are optional.</p>
     <h2 class="proposal-heading">{icon("Checklist")}Key provisions</h2><ul>{''.join('<li>'+esc(s)+'</li>' for s in points)}</ul>
-    <button data-stance="Amendment">Suggest a clause amendment</button>
-    <details id="draft"><summary>Full legislative draft{' (PDF) and background' if pdf else ''}</summary>{full}{markdown(text)}</details>
-    <h2>Official sources and references</h2><p>Independent proposal. Sources below provide context and authorship.</p>{source or 'No external sources listed.'}
-    <h2>Revision history</h2><a href="{esc(p['html_url'])}/commits">View dated revisions</a> · <a href="{esc(p['html_url'])}/files">Compare changes</a>
+    <button class="proposal-action" data-stance="Amendment">{icon("Proposals")}Suggest a clause amendment</button>
+    <details class="proposal-disclosure" id="draft"><summary>{icon("Document")}Full legislative draft{' (PDF) and background' if pdf else ''}</summary>{full}{markdown(text)}</details>
+    <details class="proposal-disclosure"><summary>{icon("External")}Sources and references ({len(links)})</summary><p>Independent proposal. Sources below provide context and authorship.</p>{source or 'No external sources listed.'}</details>
+    <details class="proposal-disclosure"><summary>{icon("History")}Revision history</summary><a class="reference-row" href="{esc(p['html_url'])}/commits"><span>{icon("History")}View dated revisions</span>{icon("External")}</a><a class="reference-row" href="{esc(p['html_url'])}/files"><span>{icon("Compare")}Compare changes</span>{icon("External")}</a></details>
     {discussion(key)}
     <h2>Related proposals</h2>{cards(others[:3])}"""
 
