@@ -276,12 +276,15 @@
     if(following[topic])delete following[topic]
     else following[topic]={title:$('main h1').textContent,url:location.pathname+location.search,latest}
     save()
-    if(following[topic]&&follow.textContent.startsWith('Unfollow'))window.gtag?.('event','proposal_followed',{content_id:location.pathname})
+    if(following[topic]&&follow.getAttribute('aria-pressed')==='true')window.gtag?.('event','proposal_followed',{content_id:location.pathname})
   })
+  follow.classList.add('follow-control')
   function save(){
     try{
       localStorage.setItem('oli-follow',JSON.stringify(following))
-      follow.textContent=following[topic]?'Unfollow on this browser':'Follow on this browser'
+      follow.setAttribute('aria-pressed',String(!!following[topic]))
+      follow.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> '+(following[topic]?'Following':'Follow')
+      follow.title=following[topic]?'Unfollow on this browser':'Follow on this browser'
     }catch{follow.textContent='Browser storage unavailable'}
   }
   if(following[topic])following[topic].latest=latest
