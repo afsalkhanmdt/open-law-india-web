@@ -266,3 +266,18 @@ main .wrap:has(#feed-status)>h1{margin-bottom:.4em}
 .ballot .actions button[data-choice]:last-child{border-radius:0 999px 999px 0;border-inline-start:1px solid var(--line)}
 .ballot .actions button[data-choice][aria-pressed="true"]{background:var(--soft)!important;color:var(--green)!important}
 .ballot .actions button[data-choice][aria-pressed="true"] svg{color:inherit;stroke:currentColor}
+
+.proposal-action,.follow-control{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;min-height:44px;padding:8px 12px}
+.proposal-action .ui-icon{width:17px;height:17px}
+details.proposal-disclosure{padding:0 12px;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--white)}
+details.proposal-disclosure>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 0;list-style:none;font-size:.95rem}
+details.proposal-disclosure>summary::-webkit-details-marker{display:none}
+details.proposal-disclosure>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:auto;flex:none}
+details.proposal-disclosure[open]>summary::after{transform:rotate(225deg)}
+.proposal-disclosure>summary .ui-icon,.reference-row .ui-icon{width:17px;height:17px;flex:none}
+.proposal-disclosure>p{font-size:.85rem;color:var(--muted);margin:6px 0}
+.proposal-disclosure .reference-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;min-height:44px;border-top:1px solid var(--line);font-size:.85rem;overflow-wrap:anywhere}
+.reference-row>span{min-width:0}
+.reference-row small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}
+.reference-row>span>.ui-icon{vertical-align:middle;margin-right:6px}
+.follow-control[aria-pressed=true]{background:var(--soft);color:var(--green)}
