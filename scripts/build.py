@@ -366,8 +366,19 @@ def recent_updates(proposals):
         "university-laws":"The proposal amends seven university statutes, including those governing Kerala, Calicut, Mahatma Gandhi, Kannur, Kerala Agricultural, Sree Sankaracharya Sanskrit and National University of Advanced Legal Studies.",
         "university-laws-2":"The published December erratum clarifies that the stated objective concerns uniformity in vice-chancellors’ terms of office."
     })
+    def bill_icon(kind):
+        paths={"file":"M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h8","external":"M13 3h8v8m0-8L10 14M10 3H3v18h18v-7","check":"M4 12l5 5L20 6","calendar":"M3 5h18v16H3zM7 2v6m10-6v6M3 10h18"}
+        return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[kind]+'"/></svg>'
+    def bill_date(value):
+        try:
+            from datetime import date as calendar_date
+            return calendar_date.fromisoformat(value).strftime("%d %b %Y").lstrip("0")
+        except (ValueError,TypeError):
+            return value
+    def bill_doc(label,url):
+        return '<a class="bill-doc-row" href="'+E(url,quote=True)+'">'+bill_icon("file")+'<span>'+E(label)+'</span>'+bill_icon("external")+'</a>'
     def pdf_reader(pdf):
-        return "<section class='bill-document'><h2>Read the original bill</h2><p>"+link("Open source PDF in a separate page",pdf)+"</p><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Original bill PDF'><p>Inline PDF unavailable in this browser. "+link("Open PDF",pdf)+"</p></object></section>"
+        return '<section class="bill-document"><h2>Original document</h2>'+bill_doc("Open source PDF",pdf)+'</section>'
     known_kerala={"41":"sports-welfare","34":"university-laws-2","35":"fiscal-responsibility","37":"psc-universities","38":"shops","33":"university-laws"}
     published=set()
     for r in records:
@@ -389,27 +400,30 @@ def recent_updates(proposals):
         name=r["title"]
         date,status,history=bill_timing(r)
         summary=r.get("summary") or "Government bill introduced in "+r["house"]+" on "+r["date"]+"."
-        body=head(name,region+" · "+date+" · "+status)+notice("Dates reflect available evidence. Assent alone does not establish commencement.")
-        body+="<section class='tldr'><h2>TL;DR — In simple terms</h2><p>"+E(summary)+"</p></section>"
+        body=head(name,region+" · "+bill_date(date))+'<p class="bill-status">'+bill_icon("calendar")+E(status)+'</p>'
+        body+="<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section><dl class='bill-facts'>"
         for label,field in [("Bill number","number"),("Ministry","ministry"),("Enacted as","act"),("Act number","actNumber"),("Act year","actYear")]:
-            if r.get(field): body+="<p>"+label+" · "+E(str(r[field]))+"</p>"
+            if r.get(field): body+="<div><dt>"+label+"</dt><dd>"+E(str(r[field]))+"</dd></div>"
+        body+="</dl>"
         if history:
-            body+="<h2>Legislative history</h2><ol>"
+            body+="<h2>Legislative journey</h2><ol class='bill-timeline'>"
             for event in history:
-                body+="<li>"+E(event["date"])+" · "+link(event["event"],event["source"])+"</li>"
-            body+="</ol>"+link("Official source",r.get("source",official))
+                body+="<li>"+link(event["event"],event["source"])+"<time>"+E(bill_date(event["date"]))+"</time></li>"
+            body+="</ol>"
         if r.get("agenda"):
             body+="<p>Parliament listed this bill for the session. The date shown is the bulletin date. Introduction has yet to be confirmed.</p>"
-        if r.get("pdf","").startswith("https://mls.org.in/"):
-            body+="<p>"+link("Assembly bill text",r["pdf"],"btn")+"</p>"
         docs=r.get("documents",{})
         pdf=r.get("pdf") or docs.get("billPassedInBothHousesFile") or docs.get("billIntroducedFile")
-        for field,label in [("billIntroducedFile","Introduced text"),("billPassedInLSFile","Lok Sabha text"),("billPassedInRSFile","Rajya Sabha text"),("billPassedInBothHousesFile","Both Houses"),("billGazettedFile","Gazette"),("reportFile","Committee report")]:
-            if docs.get(field): body+="<p>"+link(label,docs[field])+"</p>"
-        if pdf and pdf.startswith(("https://sansad.in/getFile/","https://www.wcd.gov.in/","https://www.niyamasabha.org/","https://niyamasabha.org/")):
-            body+="<p>"+link("Official document",pdf,"btn")+"</p>"
-            if region=="Central" and r.get("pdf"): body+=bill_full_text(pdf)
-            body+="<object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill document'></object>"
+        body+="<h2>Official documents and sources</h2>"
+        seen=set()
+        for field,label in [("billIntroducedFile","Introduced bill"),("billPassedInLSFile","Lok Sabha text"),("billPassedInRSFile","Rajya Sabha text"),("billPassedInBothHousesFile","Both Houses text"),("billGazettedFile","Gazette"),("reportFile","Committee report")]:
+            if docs.get(field) and docs[field] not in seen:
+                body+=bill_doc(label,docs[field])
+                seen.add(docs[field])
+        if pdf and pdf not in seen: body+=bill_doc("Original bill document",pdf)
+        if r.get("source",official) not in seen and r.get("source",official)!=pdf: body+=bill_doc("Official source",r.get("source",official))
+        body+="<p class='bill-evidence-note'>Dates reflect available evidence. Parliamentary passage, assent and commencement are distinct stages. Assent alone does not establish commencement.</p>"
+        if pdf and region=="Central" and r.get("pdf") and pdf.startswith(("https://sansad.in/getFile/","https://www.wcd.gov.in/","https://www.niyamasabha.org/","https://niyamasabha.org/")): body+=bill_full_text(pdf)
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,region+" · "+status))
     for state,slug,name,date,pdf,event,summary in state_records:
@@ -418,9 +432,9 @@ def recent_updates(proposals):
         key="bills/"+state.lower()+"/"+slug+"-2026"
         url="/"+key+"/"
         ROUTES[key]=url
-        body=head(name,state+" · "+event+" · "+date)+notice("Bill document located; current passage, assent and commencement status not independently confirmed.")+"<section class='tldr'><h2>TL;DR — In simple terms</h2><p>"+E(summary)+"</p></section><h2>Source document</h2><p>"+link("Read bill PDF (via PRS Legislative Research)",pdf,"btn")+"</p><p>"+link("State bill index","https://prsindia.org/bills/states")+"</p>"
+        body=head(name,state+" · "+bill_date(date)) + '<p class="bill-status">'+bill_icon("calendar")+E(event)+'</p>'+notice("Bill document located; current passage, assent and commencement status not independently confirmed.")+"<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section><h2>Source document</h2><p>"+link("Read bill PDF (via PRS Legislative Research)",pdf,"btn")+"</p><p>"+link("State bill index","https://prsindia.org/bills/states")+"</p>"
         body+=bill_full_text(pdf)
-        body+="<section class='bill-document'><h2>Original document reader</h2><object data='"+E(pdf,quote=True)+"' type='application/pdf' width='100%' height='760' aria-label='Bill PDF'><p>Inline PDF unavailable. "+link("Open source PDF",pdf)+"</p></object></section>"
+
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,state+" · "+event))
     for key,p in proposals:
@@ -986,11 +1000,11 @@ def build():
     groups={"pages":[],"laws":[],"proposals":[]}
     for url,(key,label,desc,body,group,index) in PAGES.items():
         if key not in ('', 'laws') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
-            summary="<section class='tldr' aria-label='TL;DR'><h2>TL;DR — In simple terms</h2><p>"+E(CATEGORY_SUMMARIES.get(key) or PLAIN_SUMMARIES[key])+"</p><small>AI-written explanation of the archived text. Verify the original and current legal status.</small></section>"
+            summary="<section class='tldr' aria-label='TL;DR'><h2>In simple terms</h2><p>"+E(CATEGORY_SUMMARIES.get(key) or PLAIN_SUMMARIES[key])+"</p><small>AI-written explanation of the archived text. Verify the original and current legal status.</small></section>"
             body=body.replace("</h1>","</h1>"+summary,1)
         if url in expected_enrichment:
             item=expected_enrichment[url]
-            summary="<section class='tldr' aria-label='TL;DR'><h2>TL;DR — In simple terms</h2><p>"+E(item["summary"])+"</p><small>Explanation, not the original legal text.</small></section>"
+            summary="<section class='tldr' aria-label='TL;DR'><h2>In simple terms</h2><p>"+E(item["summary"])+"</p><small>Explanation, not the original legal text.</small></section>"
             details="<section class='paper'><h2>What does this mean?</h2><p>"+E(item["explanation"])+"</p><h2>Example</h2><p>"+E(item["example"])+"</p><h2>Frequently asked question</h2><h3>"+E(item["question"])+"</h3><p>"+E(item["answer"])+"</p><p><a href='"+E(item["source"],quote=True)+"'>Reviewed source</a> · "+E(item["scope"])+" · Reviewed "+E(item["verified"])+"</p></section>"
             body=re.sub(r"<section class='tldr'[^>]*>.*?</section>","",body,count=1,flags=re.S)
             body=body.replace("</h1>","</h1>"+summary+details,1)
