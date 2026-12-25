@@ -7,7 +7,7 @@
 <div class="header-tools">
 <a href="/search/" aria-label="Search"><!--Search--></a>
 <button type="button" id="theme-toggle" aria-label="Switch theme"></button>
-<button id="nav-toggle" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><!--More--></button></div>
+</div>
 </div></header>
 <div class="shell">
 <aside id="sidebar"><nav id="side-nav" aria-label="More">
@@ -50,16 +50,16 @@ async function proposalDetail(id,g){if(!/^\d+$/.test(id)){app.append(fail(Error(
 async function contribute(g){app.append(heading('Public participation','Contribute','Propose a new law or an amendment through the public GitHub repository.'),el('div',{class:'actions'},a('Fork law repository',GH+'/fork','btn'),a('Open proposals',route('proposals'),'btn outline')));let c=el('div',{class:'section'},'Loading contribution guide…');app.append(c);try{let t=await load(raw(REPO,'main','CONTRIBUTING.md'),false);if(g===generation)c.replaceChildren(markdown(t))}catch(e){if(g===generation)c.replaceChildren(fail(e,GH+'/blob/main/CONTRIBUTING.md'))}}
 function about(){app.append(heading('About this initiative','Open Law India','We make the legal archive and public legislative proposals easier to browse.'),el('article',{class:'paper'},el('h2',{},'Independent and open'),el('p',{},'This project is not affiliated with the Government of India or Parliament. Publishing a proposal does not introduce or enact a Bill.'),el('h2',{},'Our sources'),el('p',{},'The law archive is a fork of ',a('lexifina/india-law','https://github.com/lexifina/india-law'),'. Drafts are read from the public pull requests against the fork. The archive project discloses gaps in coverage, amendment histories and source freshness.'),el('p',{},a('Archive coverage, methodology and limitations',GH+'/blob/main/README.md')),el('p',{},a('Archive licence',GH+'/blob/main/LICENSE')),el('p',{},archiveNote),el('p',{},'This website is a read-only view of GitHub, which remains the source of truth. Directory browsing is subject to GitHub API limits.')))}
 
-const sidebar=document.querySelector('#sidebar'), sideNav=document.querySelector('#side-nav'), navToggle=document.querySelector('#nav-toggle');
+const sidebar=document.querySelector('#sidebar'), sideNav=document.querySelector('#side-nav');
 const moreNav=document.querySelector('#more-nav')
 let opener
 function menu(open){
  sidebar.classList.toggle('is-open',open)
- for(const button of [navToggle,moreNav])button.setAttribute('aria-expanded',String(open))
+ for(const button of [moreNav])button.setAttribute('aria-expanded',String(open))
  if(open)sideNav.querySelector('a').focus()
 }
-for(const button of [navToggle,moreNav])button.onclick=()=>{opener=button;menu(!sidebar.classList.contains('is-open'))}
-document.addEventListener('click',e=>{if(!e.target.closest('#nav-toggle,#more-nav,#sidebar'))menu(false)})
+for(const button of [moreNav])button.onclick=()=>{opener=button;menu(!sidebar.classList.contains('is-open'))}
+document.addEventListener('click',e=>{if(!e.target.closest('#more-nav,#sidebar'))menu(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sidebar.classList.contains('is-open')){menu(false);opener.focus()}})
 function render(){let g=++generation;app.replaceChildren();let parts=location.hash.replace(/^#\/?/,'').split('/');let page=parts.shift()||'';let path;try{path=parts.map(decodeURIComponent).join('/')}catch{path='..'};document.querySelectorAll('[data-nav]').forEach(n=>{if(n.dataset.nav===page)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});window.scrollTo(0,0);if(page==='laws')laws(path,g);else if(page==='proposals')path?proposalDetail(path,g):proposalList(g);else if(page==='contribute')contribute(g);else if(page==='about')about();else home(g)}
 window.addEventListener('hashchange',render);render();
