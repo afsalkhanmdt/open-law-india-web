@@ -378,5 +378,105 @@
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-385.md",
     "verified": "2026-12-25",
     "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-243.md": {
+    "summary": "Article 243 defines key terms for rural local self-government.",
+    "explanation": "A Gram Sabha consists of people registered on the relevant village electoral rolls. A Panchayat is a rural self-government institution constituted under Article 243B. The article also defines village, district, intermediate level and population.",
+    "example": "A registered village voter is part of the Gram Sabha as defined here.",
+    "question": "Is a Gram Sabha the same as a Panchayat?",
+    "answer": "No. They are separately defined bodies.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-243.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-015.md": {
+    "summary": "Article 15 prohibits specified forms of discrimination against citizens and permits certain special provisions.",
+    "explanation": "The State cannot discriminate solely on religion, race, caste, sex or place of birth. Clause (2) protects access to specified public facilities. Other clauses permit special provisions for women, children, specified disadvantaged groups and economically weaker sections, subject to stated conditions.",
+    "example": "A shop denying access to a citizen solely because of caste raises an Article 15(2) issue.",
+    "question": "Does Article 15 prohibit all reservations?",
+    "answer": "No. Clauses (4), (5) and (6) expressly permit specified special provisions.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-015.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-050.md": {
+    "summary": "Article 50 directs the State to separate the judiciary from the executive in State public services.",
+    "explanation": "This Directive Principle calls for institutional separation of judicial and executive functions. It is a policy obligation rather than a standalone enforceable fundamental right under Article 37.",
+    "example": "Separating judicial magistrates' functions from executive administration advances this principle.",
+    "question": "Does Article 50 itself prescribe a complete court administration system?",
+    "answer": "No. It states the objective.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-050.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-051.md": {
+    "summary": "Article 51 directs the State to promote international peace and respect for international law.",
+    "explanation": "It encourages honourable relations between nations, respect for treaty obligations and settlement of international disputes through arbitration. It is a Directive Principle.",
+    "example": "Seeking arbitration to resolve an international dispute reflects clause (d).",
+    "question": "Does Article 51 require every international dispute to be arbitrated?",
+    "answer": "No. It directs the State to encourage arbitration.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-051.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-110.md": {
+    "summary": "Article 110 defines which parliamentary bills qualify as Money Bills.",
+    "explanation": "A Money Bill must contain only provisions on the listed financial matters or matters incidental to them. Fines, service fees or local taxes alone do not qualify a bill. The text assigns certification to the Lok Sabha Speaker; questions of judicial review require separate case-law analysis.",
+    "example": "A bill dealing solely with appropriation from the Consolidated Fund may qualify.",
+    "question": "Is every bill involving money a Money Bill?",
+    "answer": "No. It must satisfy the specific conditions of Article 110.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-110.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-178.md": {
+    "summary": "Article 178 requires each State Legislative Assembly to choose a Speaker and Deputy Speaker from its members.",
+    "explanation": "The Assembly must choose these officeholders as soon as may be and select another member when either office becomes vacant.",
+    "example": "If the Speaker's office becomes vacant, the Assembly chooses a replacement.",
+    "question": "Are these officeholders selected from outside the Assembly?",
+    "answer": "No. Article 178 requires Assembly members.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-178.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-243-b.md": {
+    "summary": "Article 243B provides for Panchayats at village, intermediate and district levels.",
+    "explanation": "Subject to the provisions of Part IX, Panchayats are to be constituted at all three levels. States with populations not exceeding twenty lakh may omit the intermediate level.",
+    "example": "A State with fifteen lakh residents may omit intermediate-level Panchayats under clause (2).",
+    "question": "Must every State have an intermediate-level Panchayat?",
+    "answer": "No. The article provides the stated population exception.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-243-b.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-003.md": {
+    "summary": "Article 3 empowers Parliament to form new States and alter existing States' areas, boundaries or names by law.",
+    "explanation": "A bill requires the President's recommendation. Where it affects a State's area, boundary or name, the President must refer it to that State legislature for views and the specified period must expire. The text does not require State consent.",
+    "example": "A proposal to rename a State follows the recommendation and consultation process before introduction.",
+    "question": "Can a State legislature alone change its constitutional name?",
+    "answer": "No. Article 3 assigns the lawmaking power to Parliament.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-003.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-324.md": {
+    "summary": "Article 324 vests supervision and control of specified elections in the Election Commission of India.",
+    "explanation": "It covers electoral rolls and elections to Parliament, State legislatures, President and Vice-President. It provides for appointment of commissioners subject to parliamentary law, service conditions and removal safeguards. Current appointment legislation must be consulted separately.",
+    "example": "The Commission supervises the conduct of a Lok Sabha election.",
+    "question": "Does Article 324 itself specify the current appointment selection committee?",
+    "answer": "No. It makes appointments subject to applicable parliamentary law.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-324.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-038.md": {
+    "summary": "Article 38 directs the State to promote welfare and reduce inequalities.",
+    "explanation": "The State should strive for a social order informed by social, economic and political justice, minimise income inequalities and seek to eliminate inequalities in status, facilities and opportunities among individuals and groups.",
+    "example": "Policies improving access to public services in underserved regions may advance Article 38.",
+    "question": "Does Article 38 guarantee identical incomes?",
+    "answer": "No. It directs the State to strive to minimise inequalities.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-038.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
   }
 }
