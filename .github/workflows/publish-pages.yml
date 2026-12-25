@@ -82,7 +82,14 @@ jobs:
             echo "$repo $(git -C data/$repo rev-parse HEAD)"
           done > dist/data-revisions.txt
       - name: Check generated JavaScript
-        run: node --check dist/assets/site.js && node --check dist/assets/routes.js
+        run: |
+          for file in dist/assets/*.js; do node --check "$file"; done
+          node tests/compare.cjs
+      - name: Browser layout and search checks
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          node tests/ui.cjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
