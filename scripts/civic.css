@@ -349,3 +349,21 @@ details.proposal-disclosure[open]>summary::after{transform:rotate(225deg)}
 #discussion .comment-meta small{font-size:inherit}
 #discussion .comment>p{margin:8px 0}
 #discussion #comments>h3{margin:18px 0 8px}
+
+/* Final discussion spacing and input refinements */
+#discussion .discussion-composer{gap:6px;margin:8px 0}
+#discussion .discussion-composer>p:empty,#discussion .composer-guidance[hidden]{display:none}
+#discussion .composer-label textarea{resize:none;min-height:80px;max-height:240px;overflow-y:auto;box-sizing:border-box;line-height:1.5}
+#discussion .composer-label textarea::placeholder{color:var(--muted);opacity:1}
+#discussion .composer-surface:focus-within{border-color:var(--green)}
+#discussion .composer-surface .discussion-consent{display:flex;align-items:flex-start;gap:8px;padding:8px 6px;min-height:44px;box-sizing:border-box;cursor:pointer}
+#discussion .discussion-consent input[type=checkbox]{appearance:none;-webkit-appearance:none;display:grid;place-content:center;width:18px;height:18px;min-width:18px;min-height:18px;padding:0;margin:2px 0 0;border:1.5px solid var(--muted);border-radius:4px;background:transparent;flex:none}
+#discussion .discussion-consent input:checked{background:var(--green);border-color:var(--green)}
+#discussion .discussion-consent input:checked::after{content:"";width:8px;height:4px;border-left:2px solid var(--bg,#101e1b);border-bottom:2px solid var(--bg,#101e1b);transform:rotate(-45deg)}
+#discussion .discussion-consent input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+#discussion .composer-toolbar button:disabled{opacity:.45;cursor:not-allowed}
+#discussion .comment-meta{display:grid;grid-template-columns:28px 1fr;gap:2px 8px;align-items:center}
+#discussion .comment-meta>*{grid-column:2;margin:0;min-height:0;padding:0}
+#discussion .comment-meta strong{font-weight:650;color:inherit}
+#discussion .comment-meta .comment-avatar{grid-column:1;grid-row:1/span 2;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;color:var(--green)}
+#discussion .comment>p{margin:6px 0}
