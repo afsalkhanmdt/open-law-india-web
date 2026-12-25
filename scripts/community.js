@@ -188,7 +188,11 @@
     const meta=el('div','')
     meta.className='comment-meta'
     const author=el('strong',topic==='proposals/2'&&p.id===1?'Project discussion starter':'Community contribution')
-    meta.append(author,permanent)
+    const avatar=el('span','')
+    avatar.className='comment-avatar'
+    avatar.setAttribute('aria-hidden','true')
+    avatar.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>'
+    meta.append(avatar,author,permanent)
     if(topic==='proposals/2'&&p.id===1)meta.append(el('small','AI-assisted'))
     if(p.parent)meta.append(link('Reply to #'+p.parent,'#comment-'+p.parent))
     if(p.stance)meta.append(el('small',p.stance))
@@ -322,6 +326,7 @@
   else box.prepend(bar)
   bar.append(el('small','Follow to see new comments on the proposals page, or use Discussion RSS in the footer.'))
   window.addEventListener('hashchange',()=>jump().catch(()=>{}))
+  let refreshComposer=()=>{},posting=false
   if(enabled){
     const consent=$('#idea-consent')||Object.assign(el('input',''),{type:'checkbox',required:true})
     const submit=$('#idea-submit')||el('button','Post comment')
@@ -348,10 +353,21 @@
       toolbar.className='composer-toolbar'
       submit.textContent='Post'
       toolbar.append(stance,submit)
-      composer.append(label,toolbar)
+      composer.append(label,agree,toolbar)
       const guidance=el('p','Use 25–1,800 characters. Discuss the policy and cite reliable sources.')
       guidance.className='composer-guidance'
-      form.append(replyLabel,composer,agree,guidance)
+      form.append(replyLabel,composer,guidance)
+      guidance.hidden=true
+      refreshComposer=()=>{
+        textarea.style.height='auto'
+        textarea.style.height=Math.min(240,Math.max(80,textarea.scrollHeight))+'px'
+        guidance.hidden=!textarea.value && document.activeElement!==textarea
+        submit.disabled=posting||!consent.checked||textarea.value.trim().length<25||textarea.value.length>textarea.maxLength||(stance.value==='Amendment'&&!form.elements.clause?.value.trim())
+      }
+      form.addEventListener('input',refreshComposer)
+      form.addEventListener('change',refreshComposer)
+      textarea.addEventListener('focus',refreshComposer)
+      textarea.addEventListener('blur',refreshComposer)
       const clause=Object.assign(el('input',''),{name:'clause',maxLength:100,placeholder:'e.g. 2 or 4(b)'})
       const row=el('label','Clause number or section title')
       row.append(clause)
@@ -361,6 +377,7 @@
         row.hidden=stance.value!=='Amendment'
         clause.required=!row.hidden
         label.querySelector('textarea').maxLength=row.hidden?1800:1680
+        refreshComposer()
       }
       stance.onchange=sync
       sync()
@@ -392,6 +409,7 @@
         fields[0]='Clause '+data.get('clause').trim()+' — '+fields[0]
       }
       if(fields.join('\n\n').length>1800){status.textContent='Shorten the entry to 1,800 characters including evidence.';return}
+      posting=true
       submit.disabled=true
       status.textContent='Checking your entry…'
       try{
@@ -415,9 +433,10 @@
         if(!idea&&data.get('stance')==='Amendment')window.gtag?.('event','amendment_received',{content_id:location.pathname})
         await page().catch(()=>{})
       }catch(err){status.textContent=err.message}
-      finally{submit.disabled=false}
+      finally{posting=false;submit.disabled=false;refreshComposer()}
     }
     submit.disabled=false
+    refreshComposer()
   }
   await jump().catch(()=>{})
 })()
