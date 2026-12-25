@@ -524,7 +524,7 @@ def court_maps():
  if(item[key]){append('h3',label);append('p',item[key]);}
  }
  append('small','AI-written explanation of the archived order. Later appeals and current legal status have not been verified. Reviewed '+item.reviewed+'. Evidence: '+item.evidence);
- const source=document.createElement('a');source.href='https://github.com/'+repo+'/blob/'+item.source_sha+'/'+path;source.textContent='Reviewed source revision';section.append(document.createElement('br'),source);
+ const source=document.createElement('a');source.href=item.source;source.textContent='Reviewed archive source';section.append(document.createElement('br'),source);
  body.before(section);
  description.content=item.summary;
  title(item.title+' · '+heading);
@@ -754,13 +754,15 @@ def build():
     enrichment=json.loads((ROOT/"content/explanations/constitution.json").read_text(encoding="utf-8"))
     act_enrichment=json.loads((ROOT/"content/explanations/acts.json").read_text(encoding="utf-8"))
     act_enrichment.update(json.loads((ROOT/"content/explanations/bills.json").read_text(encoding="utf-8")))
+    expected_enrichment={"/"+key.removesuffix(".md")+"/":item for key,item in enrichment.items()}
+    expected_enrichment.update(act_enrichment)
     groups={"pages":[],"laws":[],"proposals":[]}
     for url,(key,label,desc,body,group,index) in PAGES.items():
         if key not in ('', 'laws') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
             summary="<section class='tldr' aria-label='TL;DR'><h2>TL;DR — In simple terms</h2><p>"+E(CATEGORY_SUMMARIES.get(key) or PLAIN_SUMMARIES[key])+"</p><small>AI-written explanation of the archived text. Verify the original and current legal status.</small></section>"
             body=body.replace("</h1>","</h1>"+summary,1)
-        if key in enrichment or url in act_enrichment:
-            item=enrichment.get(key) or act_enrichment[url]
+        if url in expected_enrichment:
+            item=expected_enrichment[url]
             summary="<section class='tldr' aria-label='TL;DR'><h2>TL;DR — In simple terms</h2><p>"+E(item["summary"])+"</p><small>Explanation, not the original legal text.</small></section>"
             details="<section class='paper'><h2>What does this mean?</h2><p>"+E(item["explanation"])+"</p><h2>Example</h2><p>"+E(item["example"])+"</p><h2>Frequently asked question</h2><h3>"+E(item["question"])+"</h3><p>"+E(item["answer"])+"</p><p><a href='"+E(item["source"],quote=True)+"'>Reviewed source</a> · "+E(item["scope"])+" · Reviewed "+E(item["verified"])+"</p></section>"
             body=re.sub(r"<section class='tldr'[^>]*>.*?</section>","",body,count=1,flags=re.S)
@@ -898,6 +900,11 @@ def build():
         html = target.read_text(encoding="utf-8")
         assert '<link rel="canonical" href="'+E(SITE+url,quote=True)+'">' in html, "Missing canonical: "+url
         assert not re.search(r'<meta[^>]+name=["\']robots["\'][^>]+content=["\'][^"\']*noindex', html, re.I), "Noindex in sitemap: "+url
+    for url,item in expected_enrichment.items():
+        target=OUT/url.strip("/")/"index.html"
+        if not target.is_file() or E(item["summary"]) not in target.read_text(encoding="utf-8") or E(item["explanation"]) not in target.read_text(encoding="utf-8"):
+            raise ValueError("Missing published enrichment: "+url)
+    print("Verified enriched static pages:",len(expected_enrichment))
     print("Indexed:", {g:len(u) for g,u in groups.items()}, "optional failures:",len(FAILURES))
     if FAILURES:print("\n".join(FAILURES[:20]))
 if __name__=="__main__":build()
