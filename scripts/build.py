@@ -570,11 +570,21 @@ def court_maps():
  const expectedPages=Number(field('pages'));
  const bareNumbers=sourceLines.map((line,i)=>({line:line.trim(),i})).filter(x=>/^\d{1,4}$/.test(x.line));
  const barePages=expectedPages>1&&bareNumbers.length===expectedPages&&bareNumbers.every((x,i)=>Number(x.line)===i+1);
+ const footerNumbers=sourceLines.map(line=>line.trim().match(/^Page\s*(\d+)\s+of\s+(\d+)$/i)).filter(Boolean);
+ const footerPages=courtName==='Madras High Court'&&expectedPages>1&&footerNumbers.length===expectedPages&&footerNumbers.every((m,i)=>Number(m[1])===i+1&&Number(m[2])===expectedPages);
+ let pendingSheet=false;
  const runningHeaders=sourceLines.map(line=>line.trim().match(/^([A-Za-z][A-Za-z .'-]{0,35})\s+(\d{1,4})\s+(\d+-[A-Z][A-Z0-9-]+-\d{4})$/i)).filter(Boolean);
  const repeatedHeader=m=>runningHeaders.some(n=>n[1]===m[1]&&n[3]===m[3]&&n[2]!==m[2]);
  for(const line of sourceLines){
  const trimmed=line.trim();
  if(!trimmed){flush();continue}
+ if(footerPages&&/^Page\s*\d+\s+of\s+\d+$/i.test(trimmed)){flush();const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed;sheet.append(marker);pendingSheet=true;continue}
+ if(pendingSheet&&/^https?:\/\/\S+$/i.test(trimmed)){const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
+ if(pendingSheet){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet);pendingSheet=false}
+ if(frontMatter&&/^(?:Mat\.?\s*Appeal|Civil Writ Jurisdiction Case|CRL OP No\.?|S\.B\. Criminal Miscellaneous|CNR(?: No\.)?\s*[:.]?|AT JODHPUR|\[ CIRCUIT BENCH|CORAM\s*$|DATED\s*:|Date of decision)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
+ if(/^(?:\*{3,}|[-=_\s]{5,})$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
+ if(/^(?:I attest to the accuracy and|integrity of this document|Sd\/-)\s*$/i.test(trimmed)){flush();const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
+
  if(frontMatter&&courtName==='High Court of Delhi'&&/^(?:[$%]\s*[-\d]|Present:|(?:\+\s*)?W\.P\.|Afr\.\s)/i.test(trimmed)){flush();paragraph.push(line);if(/^[%$]/.test(trimmed))flush();continue}
  if(/^\*\s*$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
 
@@ -598,8 +608,8 @@ def court_maps():
  flush();if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
  const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent='Page '+running[2];marker.title=trimmed;sheet.append(marker);const header=document.createElement('p');header.className='court-running-header';header.textContent=trimmed;sheet.append(header);continue
  }
- if(/^(?:page\s*(?:no\.?\s*#?\s*)?\d+(?:\s*(?:of|\/)\s*\d+)?|[-–]\s*\d+\s*[-–])$/i.test(trimmed)){
- flush();const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed.replace(/^page\s*(?:no\.?\s*#?\s*)?/i,'Page ');if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}sheet.append(marker);continue
+ if(!footerPages&&/^(?:page\s*(?:no\.?\s*#?\s*)?\d+(?:\s*(?:of|\/)\s*\d+)?|[-–]\s*\d+\s*[-–])$/i.test(trimmed)){
+ flush();const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed.replace(/^page\s*(?:no\.?\s*#?\s*)?/i,'Page ');if(expectedPages===1){sheet.append(marker);continue}if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}sheet.append(marker);continue
  }
  if(/^(?:JUDGMENT|JUDGEMENT|ORDER|COMMON ORDER|ORAL ORDER|ORAL JUDGMENT|ORAL JUDGEMENT|COMMON JUDGMENT|JUDGMENT\s*(?:&|AND)\s*ORDER|REASONS|FINAL ORDER|OPERATIVE ORDER|BACKGROUND|FACTS|CONCLUSION|VERSUS|VESUS|VS\.?|BEFORE|P\.C\.)\s*[:.]?$/i.test(trimmed)){
  flush();if(!/^(?:VERSUS|VESUS|VS\.?|BEFORE)/i.test(trimmed))frontMatter=false;const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue
