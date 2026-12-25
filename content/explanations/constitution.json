@@ -128,5 +128,75 @@
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-246-a.md",
     "verified": "2026-12-25",
     "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-032.md": {
+    "summary": "Article 32 guarantees access to the Supreme Court to enforce fundamental rights.",
+    "explanation": "The Court can issue appropriate directions, orders and writs, including habeas corpus and mandamus. Parliament may empower other courts under clause (3). The right is subject to constitutional provisions on suspension.",
+    "example": "A person alleging unlawful detention may seek an appropriate writ to enforce a fundamental right.",
+    "question": "Can Article 32 be used for every legal dispute?",
+    "answer": "It specifically concerns enforcement of fundamental rights.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-032.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-164.md": {
+    "summary": "Article 164 governs appointment, tenure and collective responsibility of State ministers.",
+    "explanation": "The Governor appoints the Chief Minister and other ministers on the Chief Minister's advice. The Council is collectively responsible to the Legislative Assembly. Clause (1A) generally caps its size at 15% of Assembly membership, subject to the minimum of twelve.",
+    "example": "A minister who remains outside the State legislature for six consecutive months ceases to be a minister.",
+    "question": "Must a minister already be a legislator when appointed?",
+    "answer": "Not necessarily, but clause (4) imposes the six-month membership requirement.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-164.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-014.md": {
+    "summary": "Article 14 guarantees equality before law and equal protection of laws to every person in India.",
+    "explanation": "It restricts State action that denies equality. Equal protection does not necessarily require identical treatment in every circumstance; the legal justification for distinctions matters.",
+    "example": "A person may challenge a State decision alleged to deny equal protection.",
+    "question": "Is Article 14 limited to Indian citizens?",
+    "answer": "No. Its text protects any person.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-014.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-039.md": {
+    "summary": "Article 39 directs State policy towards livelihood, economic fairness, equal pay and protection of workers and children.",
+    "explanation": "It sets out policy goals including distribution of resources for the common good, avoiding harmful concentration of wealth and protecting children from exploitation. It is a Directive Principle, read with Article 37.",
+    "example": "A policy promoting equal pay for equal work can advance clause (d).",
+    "question": "Is every policy goal in Article 39 directly enforceable as a fundamental right?",
+    "answer": "No. Directive Principles are not directly enforceable by courts under Article 37.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-039.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-051-a.md": {
+    "summary": "Article 51A lists fundamental duties of Indian citizens.",
+    "explanation": "The duties include respecting the Constitution, promoting harmony, protecting the environment and public property, developing scientific temper and providing educational opportunities for children aged six to fourteen where the citizen is a parent or guardian.",
+    "example": "Protecting rivers and avoiding damage to public property reflect duties in clauses (g) and (i).",
+    "question": "Does Article 51A itself specify a criminal penalty for each duty?",
+    "answer": "No. Specific legal consequences depend on applicable legislation.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-051-a.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-166.md": {
+    "summary": "Article 166 governs how State government executive action is formally expressed and organised.",
+    "explanation": "Executive action is expressed in the Governor's name. Authentication rules govern orders and instruments; properly authenticated instruments cannot be challenged merely on the specified ground that they were not made or executed by the Governor. Business rules allocate work among ministers, subject to constitutional discretion.",
+    "example": "A department may issue an order in the Governor's name using the prescribed authentication process.",
+    "question": "Does every government order require the Governor's personal signature?",
+    "answer": "The article provides for authentication under rules; it does not require a personal signature on every order.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-166.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-243-p.md": {
+    "summary": "Article 243P defines key terms used in the constitutional provisions on municipalities.",
+    "explanation": "It defines municipality, municipal area, metropolitan area and population, among other terms. A metropolitan area requires at least ten lakh people and the specified territorial and notification conditions.",
+    "example": "A region with ten lakh residents is not automatically a metropolitan area under this definition without the other required conditions.",
+    "question": "Which population figures are used?",
+    "answer": "The last preceding census for which relevant figures have been published.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-243-p.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments not independently verified."
   }
 }
