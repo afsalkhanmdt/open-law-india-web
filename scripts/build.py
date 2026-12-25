@@ -467,17 +467,24 @@ def court_maps():
     """Publish the reader and reuse the existing court sitemap files."""
     order=OUT/"laws/courts/order"
     order.mkdir(parents=True,exist_ok=True)
-    (order/"index.html").write_text(r"""<!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Court order | Open Law India</title><link rel="stylesheet" href="/assets/site.css">
-<style>main{max-width:780px;margin:auto;padding:20px}article{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}</style>
-</head><body><main><a href="/laws/courts/">Open Law India · Court judgments</a>
-<h1>Court order</h1><p id="meta"></p><article>Loading the archived decision…</article>
+    # Reuse the rendered site shell, including navigation, theme and footer.
+    shell=(OUT/"laws/courts/index.html").read_text(encoding="utf-8")
+    shell=re.sub(r'<title>.*?</title>',"<title>Court order | Open Law India</title>",shell,count=1)
+    shell=re.sub(r'<meta name="description" content="[^"]*">',"",shell,count=1)
+    shell=re.sub(r'<link rel="canonical"[^>]*>',"",shell,count=1)
+    # The reader records its own privacy-preserving page view.
+    shell=re.sub(r'<script>\s*\(function\(\)\{\s*const test=.*?</script>',"",shell,count=1,flags=re.S)
+    opening=re.search(r'<div id="app"[^>]*>',shell)
+    closing=shell.index('</div></div></main>',opening.end())
+    content=r"""<a href="/laws/courts/">Open Law India · Court judgments</a>
+<h1>Court order</h1><p id="meta"></p><article class="paper court-text">Loading the archived decision…</article>
 <p><a id="original">Archive source</a> · Indian court records via Dattam Labs, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Verify the text against the official copy.</p>
-<nav aria-label="Explore the legal archive"><h2>Explore Indian law</h2><ul><li><a href="/laws/courts/">Browse court judgments</a></li><li><a href="/laws/constitution/">Read the Indian Constitution</a></li><li><a href="/laws/central/acts/">Browse Central Acts</a></li><li><a href="/recent/">Latest legislative updates</a></li><li><a href="/proposals/">Explore citizen proposals</a></li></ul></nav></main>
-<script>
+<nav aria-label="Explore the legal archive"><h2>Explore Indian law</h2><ul><li><a href="/laws/courts/">Browse court judgments</a></li><li><a href="/laws/constitution/">Read the Indian Constitution</a></li><li><a href="/laws/central/acts/">Browse Central Acts</a></li><li><a href="/recent/">Latest legislative updates</a></li><li><a href="/proposals/">Explore citizen proposals</a></li></ul></nav>"""
+    shell=shell[:opening.end()]+content+shell[closing:]
+    shell=shell.replace("</head>","<style>.court-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}</style></head>",1)
+    script=r"""<script>
 (async()=>{
- const id=new URLSearchParams(location.search).get('id')||'', body=document.querySelector('article');
+ const id=new URLSearchParams(location.search).get('id')||'', body=document.querySelector('.court-text');
  function fail(msg,invalid=false){if(invalid){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}body.textContent=msg}
  if(!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.',true);
  const path='courts/'+id+'.md', repo='afsalkhanmdt/open-law-india';
@@ -517,7 +524,8 @@ def court_maps():
  }catch{}
  }catch{fail('This decision could not be loaded. Open the archive source below.')}
 })();
-</script></body></html>""",encoding="utf-8")
+</script>"""
+    (order/"index.html").write_text(shell.replace("</body>",script+"</body>",1),encoding="utf-8")
     # Frozen 2026-12-21 snapshot. Never traverse the archive on a website build.
     cache=ROOT/".court-snapshot"
     cache.mkdir(exist_ok=True)
