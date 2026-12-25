@@ -178,8 +178,8 @@ def markdown(text):
             base='doc-'+slug(label);anchor=base;n=1
             while anchor in anchors:n+=1;anchor=base+'-'+str(n)
             anchors.add(anchor)
-            if len(toc)<60:toc.append(link(label,'#'+anchor))
-            result.append(f'<h{level} id="{anchor}">'+inline(label)+' <a class="permalink" aria-label="Link to '+E(label)+'" href="#'+anchor+'">#</a></h'+str(level)+'>')
+            if len(toc)<60:toc.append(f'<a class="toc-level-{level}" href="#{anchor}">'+E(label)+'</a>')
+            result.append(f'<h{level} id="{anchor}">'+inline(label)+' <a class="permalink" aria-label="Link to '+E(label)+'" href="#'+anchor+'"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg></a></h'+str(level)+'>')
             continue
         if '|' in line and i<len(lines) and '|' in lines[i] and cells(lines[i]) and all(re.fullmatch(r':?-{3,}:?',v) for v in cells(lines[i])):
             flush();i+=1
@@ -205,7 +205,7 @@ def markdown(text):
     if notes:
         result.append('<h2>Footnotes</h2>')
         for name,value in notes.items():result.append('<p id="note-'+E(name)+'">['+E(name)+'] '+inline(value)+'</p>')
-    if len(toc)>1:result.insert(0,'<details class="contents"><summary>On this page</summary><nav aria-label="Document sections">'+''.join(toc)+'</nav></details>')
+    if len(toc)>1:result.insert(0,'<details class="contents"><summary>Contents</summary><nav aria-label="Document sections">'+''.join(toc)+'</nav></details>')
     return "<article class='paper'>"+''.join(result)+"</article>"
 
 def reading_order(key,body):
