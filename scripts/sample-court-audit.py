@@ -1,14 +1,34 @@
 """Sample 10 distinct documents per court from a pinned archive revision."""
-import os, json, random, urllib.request, concurrent.futures
+import os, json, random, urllib.request, urllib.error, concurrent.futures, time
 from pathlib import Path
 from functools import lru_cache
 from urllib.parse import quote
 BASE="https://api.github.com/repos/afsalkhanmdt/open-law-india"
 HEADERS={"Authorization":"Bearer "+os.environ["GITHUB_TOKEN"],"Accept":"application/vnd.github+json"}
 def get(url, headers=HEADERS):
-    with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=45) as r:
-        return r.read()
-revision=json.loads(get(BASE+"/commits/main"))["sha"]
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=45) as r:
+                return r.read()
+        except (urllib.error.URLError, TimeoutError) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code not in (429,500,502,503,504):
+                raise
+            if attempt == 5:
+                raise
+            time.sleep(min(60, 2**attempt * 2))
+
+revision=os.environ.get("AUDIT_ARCHIVE_REVISION","c19829129ac994700f60edec68dece0123724822")
+cache=Path("audit-sample.json")
+if cache.exists():
+    data=json.loads(cache.read_text())
+    records=data.get("records",[])
+    from collections import Counter
+    counts=Counter(x["path"].split("/")[2] for x in records)
+    if data.get("revision")==revision and len(records)==250 and len({x["path"] for x in records})==250 and len(counts)==25 and set(counts.values())=={10} and all(x.get("text") for x in records):
+        print("Using cached 250-document sample")
+        raise SystemExit(0)
+    cache.unlink()
+
 @lru_cache(maxsize=None)
 def entries(path):
     return json.loads(get(BASE+"/contents/"+quote(path)+"?ref="+revision))
@@ -49,12 +69,12 @@ def sample(court):
     return list(found.values())[:10]
 courts=[x["name"] for x in entries("courts/high-courts") if x["type"]=="dir"]
 assert len(courts)==25, courts
-with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
     files=[x for group in pool.map(sample,courts) for x in group]
 def fetch(x):
     url="https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/"+revision+"/"+quote(x["path"])
     return {"path":x["path"],"text":get(url,{}).decode("utf-8")}
-with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
     records=list(pool.map(fetch,files))
 assert len({x["path"] for x in records})==250
 Path("audit-sample.json").write_text(json.dumps({"revision":revision,"records":records},ensure_ascii=False))
