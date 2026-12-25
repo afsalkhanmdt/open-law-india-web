@@ -1,0 +1,62 @@
+{
+  "/laws/central/acts/prevention-of-cruelty-to-animals-act-1960/": {
+    "summary": "The Act requires people responsible for animals to protect their welfare and prevent unnecessary suffering.",
+    "explanation": "Sections 3 and 11 address duties of care and specified forms of cruelty, including inadequate food, water or shelter and harmful confinement. Exceptions and State amendments may apply.",
+    "example": "An animal owner who fails to provide sufficient water or shelter may fall within section 11.",
+    "question": "Does the law cover neglect as well as physical abuse?",
+    "answer": "Yes, specified forms of neglect are covered by section 11.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/prevention-of-cruelty-to-animals-act-1960/sec-003.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived sections reviewed; not a complete review of the Act or subsequent amendments."
+  },
+  "/laws/central/acts/protection-of-civil-rights-act-1955/": {
+    "summary": "The Act penalises specified discrimination arising from untouchability.",
+    "explanation": "Sections 3 and 4 address religious and social disabilities, including denial of access to public worship, shops, restaurants and public facilities on grounds of untouchability.",
+    "example": "Refusing access to a public restaurant on grounds of untouchability may fall under section 4.",
+    "question": "Does this cover every form of discrimination?",
+    "answer": "These provisions specifically address discrimination on grounds of untouchability.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/protection-of-civil-rights-act-1955/sec-004.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived sections reviewed; not a complete review of the Act or subsequent amendments."
+  },
+  "/laws/central/acts/railway-claims-tribunal-act-1987/": {
+    "summary": "The Act provides a specialist tribunal for specified railway compensation and refund claims.",
+    "explanation": "Section 13 covers specified claims concerning goods entrusted for carriage, fare and freight refunds, and compensation under referenced railway legislation. Eligibility depends on the relevant provisions and facts.",
+    "example": "A consignor seeking compensation for goods lost during railway carriage may have a claim within the tribunal's jurisdiction.",
+    "question": "Does the tribunal handle every dispute involving railways?",
+    "answer": "No. Its jurisdiction is defined by the legislation, including section 13.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/railway-claims-tribunal-act-1987/sec-013.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived sections reviewed; not a complete review of the Act or subsequent amendments."
+  },
+  "/laws/central/acts/copyright-act-1957/": {
+    "summary": "The Act defines exclusive rights in protected works and exceptions to infringement.",
+    "explanation": "Section 14 describes rights such as reproduction, public communication and adaptation, depending on the work. Section 52 provides specified exceptions, including fair dealing for certain purposes.",
+    "example": "Republishing a protected article may require permission unless an applicable exception permits the use.",
+    "question": "Does educational or research use automatically permit unlimited copying?",
+    "answer": "No. The applicable statutory exception and its conditions must be considered.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/copyright-act-1957/sec-052.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived sections reviewed; not a complete review of the Act or subsequent amendments."
+  },
+  "/laws/central/acts/credit-information-companies-regulation-act-2005/": {
+    "summary": "The Act provides a framework for credit information, including requests to correct or update records.",
+    "explanation": "Section 21 allows borrowers or clients to request updates. It specifies a thirty-day period for appropriate steps and conditions concerning certification by the credit institution and pending disputes.",
+    "example": "A borrower who notices an incorrect loan entry may request correction from the relevant institution or credit information company.",
+    "question": "Can a borrower request correction of inaccurate credit information?",
+    "answer": "Yes, subject to the conditions in section 21.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/credit-information-companies-regulation-act-2005/sec-021.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived sections reviewed; not a complete review of the Act or subsequent amendments."
+  },
+  "/laws/central/acts/press-council-act-1978/": {
+    "summary": "The Act provides for the Press Council to protect press freedom and improve journalistic standards.",
+    "explanation": "Sections 13 and 14 describe its objectives and inquiry powers. Following an opportunity to be heard, the Council may warn, admonish or censure in appropriate cases; section 14 excludes matters pending before a court.",
+    "example": "A complaint alleging a newspaper breached journalistic ethics may be considered under section 14.",
+    "question": "Can the Council inquire into a matter already pending in court under section 14?",
+    "answer": "No. Section 14(3) excludes such inquiries.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/central/acts/press-council-act-1978/sec-014.md",
+    "verified": "2026-12-25",
+    "scope": "Selected archived sections reviewed; not a complete review of the Act or subsequent amendments."
+  }
+}
