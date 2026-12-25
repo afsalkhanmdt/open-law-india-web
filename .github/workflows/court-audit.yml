@@ -1,0 +1,30 @@
+name: Court parser coverage audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/build.py
+      - scripts/sample-court-audit.py
+      - scripts/audit-court-parser.cjs
+      - .github/workflows/court-audit.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sample all 25 High Courts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/sample-court-audit.py
+      - name: Check parser coverage
+        run: node scripts/audit-court-parser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: court-parser-audit
+          path: court-audit-report.json
+          if-no-files-found: warn
