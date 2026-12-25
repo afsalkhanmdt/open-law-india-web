@@ -568,8 +568,11 @@ def build():
     for x in articles:
         k="laws/"+x["path"];t=texts.get(k)
         if not t:continue
-        name="Constitution of India — "+title(x["path"]).replace("Art ","Article ",1)
-        add(k,ROUTES[k],name,f"Read {name} from the legal archive.",head(name)+notice()+link("Original article and version history",source(x["path"]))+markdown(t),"laws")
+        article_title=title(x["path"]).replace("Art ","Article ",1)
+        number, separator, subject=article_title.partition(" — ")
+        name=number+" of the Indian Constitution"+(separator+subject if subject else "")
+        desc=PLAIN_SUMMARIES.get(k) or f"Read the archived text of {name}, with the original article and version history."
+        add(k,ROUTES[k],name,desc,head(name)+notice()+link("Original article and version history",source(x["path"]))+markdown(t),"laws")
     for path,name in CATS:
         k="laws/"+path
         rows=[(title(x["name"]),href("laws/"+x["path"])) for x in dirs[path]]
