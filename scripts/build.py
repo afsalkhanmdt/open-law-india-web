@@ -476,12 +476,15 @@ def court_maps():
     shell=re.sub(r'<script>\s*\(function\(\)\{\s*const test=.*?</script>',"",shell,count=1,flags=re.S)
     opening=re.search(r'<div id="app"[^>]*>',shell)
     closing=shell.index('</div></div></main>',opening.end())
-    content=r"""<a href="/laws/courts/">Open Law India · Court judgments</a>
-<h1>Court order</h1><p id="meta"></p><article class="paper court-text">Loading the archived decision…</article>
-<p><a id="original">Archive source</a> · Indian court records via Dattam Labs, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Verify the text against the official copy.</p>
-<nav aria-label="Explore the legal archive"><h2>Explore Indian law</h2><ul><li><a href="/laws/courts/">Browse court judgments</a></li><li><a href="/laws/constitution/">Read the Indian Constitution</a></li><li><a href="/laws/central/acts/">Browse Central Acts</a></li><li><a href="/recent/">Latest legislative updates</a></li><li><a href="/proposals/">Explore citizen proposals</a></li></ul></nav>"""
+    content=r"""<div class="court-reader"><a class="court-back" href="/laws/courts/">← Court judgments</a>
+<p id="court-label" class="court-label">Archived court decision</p><h1>Court order</h1><p id="meta" class="court-meta"></p>
+<div class="court-actions" hidden><a class="btn outline" href="#judgment-text">Original text</a><button type="button" id="court-share">Share</button><button type="button" id="court-font" aria-label="Increase judgment text size" aria-pressed="false">A+</button></div>
+<p id="court-feedback" role="status" hidden></p><div id="court-explanation"></div>
+<h2 id="judgment-text">Original judgment</h2><article class="paper court-text" aria-label="Original judgment text">Loading the archived decision…</article>
+<p class="court-source"><a id="original">Archive source</a> · Indian court records via Dattam Labs, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Verify the text against the official copy.</p>
+<nav aria-label="Explore the legal archive"><h2>Explore Indian law</h2><ul><li><a href="/laws/courts/">Browse court judgments</a></li><li><a href="/laws/constitution/">Read the Indian Constitution</a></li><li><a href="/laws/central/acts/">Browse Central Acts</a></li><li><a href="/recent/">Latest legislative updates</a></li><li><a href="/proposals/">Explore citizen proposals</a></li></ul></nav></div>"""
     shell=shell[:opening.end()]+content+shell[closing:]
-    shell=shell.replace("</head>","<style>.court-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}</style></head>",1)
+    shell=shell.replace("</head>","<style>.court-reader{max-width:760px;margin:auto}.court-back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}.court-label{color:var(--muted);font-size:.88rem;margin:8px 0}.court-reader h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.3;margin:0 0 10px}.court-meta,.court-source{font-size:.88rem;color:var(--muted)}.court-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.court-actions>*{flex:1;white-space:nowrap;font-size:.9rem;padding:8px}.court-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:1.05rem;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,3vw,28px)}.court-text.large-text{font-size:1.25rem}.court-reader .tldr h3{font-size:1rem}.court-reader .tldr small{display:block;line-height:1.55}.court-reader #judgment-text{scroll-margin-top:16px}.court-reader nav a{display:inline-flex;align-items:center;min-height:44px}@media(max-width:520px){.court-reader .court-text{padding:12px;line-height:1.8}.court-reader .tldr{padding:15px}.court-reader h1{letter-spacing:-.015em}}</style></head>",1)
     script=r"""<script>
 (async()=>{
  const id=new URLSearchParams(location.search).get('id')||'', body=document.querySelector('.court-text');
@@ -503,7 +506,8 @@ def court_maps():
  const courtName=field('court')||court, citation=field('neutral_citation')||field('case_no')||label;
  const date=field('decided');
  const heading=[courtName,citation,date].filter(Boolean).join(' · ');
- title(heading);
+ title(citation);
+ document.querySelector('#court-label').textContent=courtName;
  const description=document.createElement('meta');description.name='description';description.content='Read the archived court decision: '+heading+'. View the judgment text and archive source on Open Law India.';document.head.append(description);
  const cnr=field('cnr');
  if(cnr)description.content+=' CNR: '+cnr+'.';
@@ -511,6 +515,10 @@ def court_maps():
  const structured=document.createElement('script');structured.type='application/ld+json';
  structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name:heading,url:canonical.href,description:description.content,...(date?{dateCreated:date}:{}),...(cnr?{identifier:cnr}:{})});document.head.append(structured);
  body.textContent=(parts?parts[2]:text).trim();
+ document.querySelector('.court-actions').hidden=false;
+ const font=document.querySelector('#court-font');
+ font.onclick=()=>{const large=body.classList.toggle('large-text');font.setAttribute('aria-pressed',String(large));font.setAttribute('aria-label',large?'Restore judgment text size':'Increase judgment text size');font.textContent=large?'A−':'A+'};
+ document.querySelector('#court-share').onclick=async()=>{const feedback=document.querySelector('#court-feedback');try{if(navigator.share){await navigator.share({title:document.title,url:canonical.href});return}await navigator.clipboard.writeText(canonical.href);feedback.textContent='Link copied.'}catch(e){if(e.name==='AbortError')return;feedback.textContent='Copy the page address from your browser to share.'}feedback.hidden=false};
  // Optional reviewed explanation; a missing record never blocks the original.
  try {
  const response=await fetch('/assets/judgment-explanations/'+id+'.json');
@@ -525,9 +533,11 @@ def court_maps():
  }
  append('small','AI-written explanation of the archived order. Later appeals and current legal status have not been verified. Reviewed '+item.reviewed+'. Evidence: '+item.evidence);
  const source=document.createElement('a');source.href=item.source;source.textContent='Reviewed archive source';section.append(document.createElement('br'),source);
- body.before(section);
+ document.querySelector('#court-explanation').append(section);
  description.content=item.summary;
- title(item.title+' · '+heading);
+ title(item.title);
+ document.title=item.title+' · '+heading+' | Open Law India';
+ structured.textContent=JSON.stringify({...JSON.parse(structured.textContent),name:item.title+' · '+heading,description:item.summary});
  }
  }
  }catch{}
