@@ -511,6 +511,27 @@ def court_maps():
  const structured=document.createElement('script');structured.type='application/ld+json';
  structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name:heading,url:canonical.href,description:description.content,...(date?{dateCreated:date}:{}),...(cnr?{identifier:cnr}:{})});document.head.append(structured);
  body.textContent=(parts?parts[2]:text).trim();
+ // Optional reviewed explanation; a missing record never blocks the original.
+ try {
+ const response=await fetch('/assets/judgment-explanations/'+id+'.json');
+ if(response.ok){
+ const item=await response.json();
+ if(item.summary && item.source_sha && item.evidence){
+ const section=document.createElement('section');section.className='tldr';
+ const append=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;section.append(el)};
+ append('h2','TL;DR — In simple terms');append('p',item.summary);
+ for(const [label,key] of [['Case background','background'],['Legal issue','issue'],['Court reasoning','reasoning']]){
+ if(item[key]){append('h3',label);append('p',item[key]);}
+ }
+ append('small','AI-written explanation of the archived order. Later appeals and current legal status have not been verified. Reviewed '+item.reviewed+'. Evidence: '+item.evidence);
+ const source=document.createElement('a');source.href='https://github.com/'+repo+'/blob/'+item.source_sha+'/'+path;source.textContent='Reviewed source revision';section.append(document.createElement('br'),source);
+ body.before(section);
+ description.content=item.summary;
+ title(item.title+' · '+heading);
+ }
+ }
+ }catch{}
+
  // Track successfully loaded court documents without sending case identifiers.
  try{
  const test=new URLSearchParams(location.search).get('internal')==='1';
@@ -525,6 +546,14 @@ def court_maps():
  }catch{fail('This decision could not be loaded. Open the archive source below.')}
 })();
 </script>"""
+    # Publish only reviewed records, partitioned by document ID; no archive-wide download.
+    records=json.loads((ROOT/"content/explanations/judgments.json").read_text(encoding="utf-8"))
+    for ident,item in records.items():
+        if not re.fullmatch(r"[\w/-]+",ident) or ".." in ident or not re.fullmatch(r"[0-9a-f]{40}",item["source_sha"]):
+            raise ValueError("Invalid judgment enrichment ID or source revision")
+        dest=OUT/"assets/judgment-explanations"/(ident+".json")
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        dest.write_text(json.dumps(item,ensure_ascii=False),encoding="utf-8")
     (order/"index.html").write_text(shell.replace("</body>",script+"</body>",1),encoding="utf-8")
     # Frozen 2026-12-21 snapshot. Never traverse the archive on a website build.
     cache=ROOT/".court-snapshot"
