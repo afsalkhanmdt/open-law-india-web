@@ -238,3 +238,14 @@ main .wrap:has(#feed-status)>h1{margin-bottom:.4em}
 .panel .ballot [role=status]{order:3;flex-basis:100%;font-size:.78rem;margin:0}
 .panel .ballot [role=status]:empty{display:none}
 @media(max-width:365px){.panel .ballot .counts{margin-inline-start:0}}
+
+/* Compact proposal voting pill; keep each control independently accessible. */
+.panel:has(.ballot) h3 a{min-height:0;padding-block:4px;align-items:center}
+.panel:has(.ballot) h3{margin:8px 0 4px}
+.panel .ballot .actions{display:inline-flex;flex-wrap:nowrap;gap:0;border:1px solid var(--line);border-radius:999px;padding:0;align-items:center}
+.panel .ballot .actions button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;font-size:.82rem;box-shadow:none}
+.panel .ballot .actions button svg{width:17px;height:17px}
+.panel .ballot .actions button+button{border-inline-start:1px solid var(--line)}
+.panel .ballot .actions button[aria-pressed=true]{background:var(--soft);color:var(--green)}
+.panel .ballot .actions button[aria-pressed=true] svg{stroke:currentColor;color:inherit}
+.panel .ballot .actions button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
