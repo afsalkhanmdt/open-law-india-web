@@ -890,7 +890,11 @@ def build():
     for path,name in CATS:
         k="laws/"+path
         rows=[(title(x["name"]),href("laws/"+x["path"])) for x in dirs[path]]
-        body=head(name,"Browse the archive by document or directory.")+notice()+listing(rows)+link("Source directory",source(path,True))
+        if path=="constitution":
+            rows=[(label,url) for label,url in rows if label.lower()!="readme"]
+            body=head(name)+'<div class="constitution-directory">'+listing(rows)+'</div>'+notice("Independent archive. Verify current law against official sources.")+link("Source directory",source(path,True))
+        else:
+            body=head(name,"Browse the archive by document or directory.")+notice()+listing(rows)+link("Source directory",source(path,True))
         if path=="courts":
             body+='<h2>Browse selected court archives</h2><p>Explore archived decisions by court and bench.</p>'+"".join(link(label,href("laws/courts/"+folder),"item") for label,folder in [("Supreme Court of India","supreme-court"),("Bombay High Court — Appellate Side","high-courts/bombay/appellate-side"),("Bombay High Court — Original Side","high-courts/bombay/original-side"),("Gujarat High Court — Principal Bench","high-courts/gujarat/principal"),("High Court of Karnataka — Dharwad Bench","high-courts/karnataka/dharwad")])
         if path=="courts":
@@ -928,7 +932,7 @@ def build():
     recent_updates(proposals)
     add("recent","/recent/","Legislative updates","Latest bills and proposals.",civic.updates(civic.feed(EVENTS,PAGES)))
     add("","/","Open Law India","Understand India's laws. Discuss changes. Help shape better laws.",civic.home(records,civic.feed(EVENTS[:4],PAGES)))
-    add("search","/search/","Search the archive","Search published pages by title, summary or jurisdiction.",head("Search the archive","Search published records. Try “refund” or “unpaid wages”.")+SEARCH+civic.topics()+"""<div class="find"><select id="year" aria-label="Year"><option value="">All years</option></select><select id="status" aria-label="Legislative status"><option value="">All statuses</option></select><select id="kind" aria-label="Document type"><option value="">All types</option><option>Law</option><option>Bill</option><option>Proposal</option></select><select aria-label="Jurisdiction" id="region"><option value="">All states</option></select></div><p id="total" role="status">Loading index…</p><ol id="matches"></ol><button id="more" class="btn" hidden>More results</button><noscript>Enable JavaScript for search or browse the archive from the menu.</noscript>""")
+    add("search","/search/","Search the archive","Search published pages by title, summary or jurisdiction.",'<h1 class="search-heading">Search the archive</h1>'+SEARCH+civic.topics()+"""<div class="search-controls"><p id="total" role="status">Loading index…</p><button type="button" id="open-search-filters" class="share">☷ Filters</button></div><dialog id="search-filters"><div class="search-controls"><h2>Filters</h2><button type="button" id="close-search-filters" class="share" aria-label="Close filters">×</button></div><div class="find"><select id="year" aria-label="Year"><option value="">All years</option></select><select id="status" aria-label="Legislative status"><option value="">All statuses</option></select><select id="kind" aria-label="Document type"><option value="">All types</option><option>Law</option><option>Bill</option><option>Proposal</option></select><select aria-label="Jurisdiction" id="region"><option value="">All states</option></select></div><div class="search-controls"><button type="button" id="reset-search-filters" class="share">Clear filters</button><button type="button" id="apply-search-filters" class="btn">Show results</button></div></dialog><p class="search-scope muted">Search covers indexed records, not the entire court archive.</p><ol id="matches"></ol><button id="more" class="btn" hidden>More results</button><noscript>Enable JavaScript for search or browse the archive from the menu.</noscript>""")
     add("privacy","/privacy/","Privacy and participation","How we handle drafts, analytics and comments.",head("Privacy and participation")+"""<h2>Reading and drafting</h2><p><a href="/analytics-preferences/">Manage analytics on this browser</a>. Receipt checks and preference pages run without Google Analytics. Receipt codes are private. Save yours when you submit.</p><p>GitHub Pages hosts this site. Google Analytics measures page visits and interactions. Your browser may send the page address, device details and network information to these providers. Keep sensitive details out of searches. Theme preferences and followed discussion IDs may be stored on this device. Following works in this browser.</p><p>Draft downloads and text comparisons run in your browser. GitHub contributions are public and subject to GitHub’s terms.</p><h2>Proposal votes</h2><p>Your browser saves a separate random key for each proposal. Cloudflare stores a keyed hash and your choice until you remove your vote. Only totals are public. A temporary code derived from your network address limits repeated voting. Clearing browser data removes your ability to change a saved vote. These counts represent browser votes and may include repeat voters.</p><h2>Community rules</h2><p>Discuss the policy, cite evidence and respect other contributors. Avoid personal information, threats, advertising and allegations about individuals. When posting is enabled, Cloudflare processes submitted text for automated screening and draft generation and stores entries in D1. Draft clauses may contain errors. Reported posts are flagged for review. A short-lived code derived from the network address limits repeated posting. Published text is public. Held entries are visible to project administrators. Automated checks may hold an entry for review or miss a problem. Report concerns with the page URL and entry number via <a href="https://github.com/afsalkhanmdt/open-law-india-web/issues">the issue tracker</a>. Do not repeat sensitive information there.</p>""")
     today=dt.datetime.now(dt.timezone(dt.timedelta(hours=5,minutes=30))).date()
     start=today-dt.timedelta(days=6)
@@ -960,7 +964,27 @@ def build():
     template=re.sub(r"<style>.*?</style>",'<link rel="stylesheet" href="/assets/site.css">',template,flags=re.S)
     template=re.sub(r"<script>.*?</script>",'<script src="/assets/routes.js"></script><script src="/assets/site.js"></script>',template,flags=re.S)
     template=template.replace('href="#/"','href="/"')
-    css=(ROOT/"scripts/civic.css").read_text()
+    css=(ROOT/"scripts/civic.css").read_text()+"""
+#app:has(#matches) .search-heading{font-size:1.25rem;margin:0 0 12px}
+#app:has(#matches) .topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#app:has(#matches) .topics a{flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#app:has(#matches) .topics svg{display:block;width:17px;height:17px}
+.search-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.search-controls p,.search-controls h2{margin:0}
+#search-filters{color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(90vw,480px);max-height:85vh}
+#search-filters::backdrop{background:#0008}
+@media(max-width:600px){#search-filters{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;box-sizing:border-box;border-radius:16px 16px 0 0}}
+#matches li{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:14px 0;margin:0}
+#matches a{min-height:0;margin:5px 0}
+#matches p{font-size:.9rem;line-height:1.5;margin:6px 0}
+.search-scope{font-size:.8rem;margin:8px 0}
+.constitution-directory .listing{padding:0;border:0;background:transparent}
+.constitution-directory .item{padding:12px 4px}
+#app:has(.constitution-directory) .tldr{padding:14px;margin:12px 0}
+#app:has(.constitution-directory) .tldr h2{font-size:1rem;margin:0 0 6px}
+#app:has(.constitution-directory) .tldr p{font-size:.9rem;margin:0 0 6px}
+#app:has(.constitution-directory) .notice{font-size:.8rem;padding:10px}
+"""
     template=template.replace("<!--nav-->",civic.nav())
     for name in ("Search","More"):
         template=template.replace("<!--"+name+"-->",civic.icon(name))
@@ -990,7 +1014,19 @@ def build():
         catalog.append(dict(title=label,url=url,type=kind,summary=PLAIN_SUMMARIES.get(key,CATEGORY_SUMMARIES.get(key,desc)),date=date,event=event,region=event.split(" · ")[0] if kind=="Bill" else ""))
     (OUT/"catalog.json").write_text(json.dumps(catalog,ensure_ascii=False))
     (OUT/"assets/community.js").write_text("const proposalTopics="+json.dumps({href(k):k for k,_ in proposals})+";\n"+(ROOT/"scripts/compare.js").read_text()+";\n"+(ROOT/"scripts/community.js").read_text()+";\n"+(ROOT/"scripts/participation.js").read_text())
-    with (OUT/"assets/community.js").open("a") as bundle:bundle.write("\n;"+(ROOT/"scripts/civic.js").read_text())
+    with (OUT/"assets/community.js").open("a") as bundle:
+        bundle.write("\\n;"+(ROOT/"scripts/civic.js").read_text())
+        bundle.write(r"""
+;(function(){
+ const dialog=document.getElementById('search-filters');if(!dialog)return;
+ document.getElementById('open-search-filters').onclick=()=>dialog.showModal();
+ for(const id of ['close-search-filters','apply-search-filters'])document.getElementById(id).onclick=()=>dialog.close();
+ document.getElementById('reset-search-filters').onclick=()=>{for(const field of dialog.querySelectorAll('select')){field.value='';field.dispatchEvent(new Event('change'))}};
+ const input=document.querySelector('.find.global input');
+ const clear=document.createElement('button');clear.type='button';clear.textContent='×';clear.setAttribute('aria-label','Clear search');clear.style.flex='0 0 44px';input.after(clear);
+ clear.onclick=()=>{input.value='';input.dispatchEvent(new Event('input'));input.focus()};
+})();
+""")
     template=template.replace("</body>",'<script src="/assets/community.js"></script></body>')
     reverse={v:k for k,v in ROUTES.items() if k!="@reader"}
     (OUT/"assets/routes.js").write_text("const SEO_ROUTES="+json.dumps(ROUTES,ensure_ascii=True)+";const SEO_REVERSE="+json.dumps(reverse,ensure_ascii=True)+";",encoding="utf-8")
