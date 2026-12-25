@@ -485,7 +485,11 @@ def court_maps():
  const heading=[courtName,citation,date].filter(Boolean).join(' · ');
  title(heading);
  const description=document.createElement('meta');description.name='description';description.content='Read the archived court decision: '+heading+'. View the judgment text and archive source on Open Law India.';document.head.append(description);
- document.querySelector('#meta').textContent=[date,field('case_no'),label].filter(Boolean).join(' · ');
+ const cnr=field('cnr');
+ if(cnr)description.content+=' CNR: '+cnr+'.';
+ document.querySelector('#meta').textContent=[date,field('case_no'),cnr||label].filter(Boolean).join(' · ');
+ const structured=document.createElement('script');structured.type='application/ld+json';
+ structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name:heading,url:canonical.href,description:description.content,...(date?{dateCreated:date}:{}),...(cnr?{identifier:cnr}:{})});document.head.append(structured);
  body.textContent=(parts?parts[2]:text).trim();
  }catch{fail('This decision could not be loaded. Open the archive source below.')}
 })();
