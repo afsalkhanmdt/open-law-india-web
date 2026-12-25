@@ -628,5 +628,55 @@
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-005.md",
     "verified": "2026-12-25",
     "scope": "Checked against archived article text; current amendments not independently verified."
+  },
+  "laws/constitution/art-006.md": {
+    "summary": "Article 6 concerns citizenship at the commencement of the Constitution for certain migrants from Pakistan.",
+    "explanation": "It requires the specified birthplace connection to India as defined in the original Government of India Act, 1935. For migration before 19 July 1948, ordinary residence since migration was required; later migrants needed registration on an application made before commencement, with at least six months of prior residence.",
+    "example": "A qualifying migrant arriving before 19 July 1948 could satisfy the residence condition by remaining ordinarily resident in India until commencement.",
+    "question": "Is Article 6 a current citizenship application route?",
+    "answer": "No. It concerns citizenship at constitutional commencement.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-006.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-016.md": {
+    "summary": "Article 16 guarantees equality of opportunity for citizens in public employment, subject to specified constitutional provisions.",
+    "explanation": "It prohibits discrimination solely on listed grounds and permits specified measures including reservations for inadequately represented backward classes, promotion reservations for Scheduled Castes and Scheduled Tribes, and economically weaker section reservations subject to the stated conditions. Applicable legislation and judicial decisions determine implementation.",
+    "example": "A public employer cannot reject a citizen solely because of caste.",
+    "question": "Does Article 16 prohibit every public employment reservation?",
+    "answer": "No. Several clauses expressly permit specified reservations.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-016.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-028.md": {
+    "summary": "Article 28 protects freedom concerning religious instruction and worship in specified educational institutions.",
+    "explanation": "Institutions wholly maintained by State funds cannot provide religious instruction, subject to the exception for State-administered institutions established under a trust or endowment requiring it. State-recognised or State-aided institutions cannot compel participation in religious instruction or worship without the required consent.",
+    "example": "A minor attending a State-aided school cannot be required to attend religious worship without guardian consent.",
+    "question": "Does Article 28 ban all religious instruction in every school?",
+    "answer": "No. Its rules depend on the institution's funding, recognition and establishment.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-028.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-031.md": {
+    "summary": "Article 31, formerly concerning compulsory acquisition of property, was omitted with effect from 20 June 1979.",
+    "explanation": "The Forty-fourth Amendment removed this article. Property protection is now addressed separately under Article 300A, which requires authority of law for deprivation of property. The omitted Article 31 should not be treated as an operative fundamental right.",
+    "example": "A present-day challenge to deprivation of property must consider Article 300A and applicable law rather than rely on omitted Article 31.",
+    "question": "Is Article 31 still operative?",
+    "answer": "No. It was omitted by the Forty-fourth Amendment.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-031.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
+  },
+  "laws/constitution/art-083.md": {
+    "summary": "Article 83 sets the duration of the two Houses of Parliament.",
+    "explanation": "The Rajya Sabha is not dissolved, with approximately one-third of members retiring every two years. The Lok Sabha ordinarily lasts five years from its appointed first meeting unless dissolved earlier. During a proclaimed Emergency, Parliament may extend its duration by law within the limits specified in the article.",
+    "example": "A Lok Sabha may be dissolved before its normal five-year term ends.",
+    "question": "Can an Emergency extension continue indefinitely after the Emergency ends?",
+    "answer": "No. The article limits extensions to one year at a time and no more than six months after the Emergency ceases.",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/constitution/art-083.md",
+    "verified": "2026-12-25",
+    "scope": "Checked against archived article text; current amendments and related case law not independently verified."
   }
 }
