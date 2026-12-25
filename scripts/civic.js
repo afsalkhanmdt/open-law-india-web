@@ -151,6 +151,10 @@
     }
     for(const a of all('a[href="#discussion"]'))a.onclick=()=>track('discussion_join')
   }
+  // Abbreviate display counts only; preserve exact totals in accessible labels.
+  const compactCount=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1})
+  const exactCount=new Intl.NumberFormat('en-US')
+  const displayCount=n=>n<1000?String(n):compactCount.format(n)
   // Keep the random key for each proposal on this browser. Never put it in URLs or analytics.
   for(const box of all('[data-ballot]')){
     const topic=box.dataset.ballot
@@ -192,10 +196,20 @@
         buttons.forEach(b=>{
           const value=Number(b.dataset.choice)
           b.setAttribute('aria-pressed',String(mine===value))
-          b.querySelector('span').textContent=value===1?data.up:data.down
+          const count=value===1?data.up:data.down
+          const label=(value===1?'Upvote':'Downvote')+' · '+exactCount.format(count)+' '+(count===1?'vote':'votes')
+          b.querySelector('span').textContent=displayCount(count)
+          b.setAttribute('aria-label',label)
+          b.title=label
           b.disabled=false
         })
-        comments.textContent=data.comments+(data.comments===1?' comment':' comments')
+        const suffix=data.comments===1?' comment':' comments'
+        comments.textContent=displayCount(data.comments)+suffix
+        const commentLink=comments.closest('a')
+        if(commentLink){
+          commentLink.setAttribute('aria-label',exactCount.format(data.comments)+suffix)
+          commentLink.title=exactCount.format(data.comments)+suffix
+        }
         if(writing)box.dispatchEvent(new Event('vote-saved'))
         status.textContent=mine===1?'Upvoted. Tap again to undo.':mine===-1?'Downvoted. Tap again to undo.':writing?'Vote removed.':''
       }catch(error){
