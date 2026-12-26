@@ -1,0 +1,6 @@
+name = "openlawindia-court-reader"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+# Enable after the domain is proxied and the edge certificate is active.
+# routes = [{pattern = "openlawindia.org/laws/courts/order/*", zone_name = "openlawindia.org"}]

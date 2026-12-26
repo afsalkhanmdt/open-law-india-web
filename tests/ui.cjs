@@ -1,5 +1,6 @@
 const {chromium}=require('playwright')
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+require('node:child_process').execFileSync(process.execPath,['tests/edge.mjs'],{stdio:'inherit'})
 const root=path.resolve('dist')
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://localhost');let f=path.resolve(root,'.'+decodeURIComponent(u.pathname))

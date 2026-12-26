@@ -544,17 +544,22 @@ def court_maps():
  function fail(msg,invalid=false){if(invalid){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}body.textContent=msg}
  if(!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.',true);
  const path='courts/'+id+'.md', repo='afsalkhanmdt/open-law-india';
- const canonical=document.createElement('link');canonical.rel='canonical';canonical.href='https://openlawindia.org/laws/courts/order/?id='+id;document.head.append(canonical);
+ const edge=body.querySelector('[data-order-body]');
+ const canonical=document.querySelector('link[rel=canonical]')||document.createElement('link');canonical.rel='canonical';canonical.href='https://openlawindia.org/laws/courts/order/?id='+id;document.head.append(canonical);
  document.querySelector('#original').href='https://github.com/'+repo+'/blob/main/'+path;
  const label=id.split('/').pop().replaceAll('-',' ').toUpperCase();
  const court=id.startsWith('supreme')?'Supreme Court of India':id.split('/')[1].replaceAll('-',' ')+' High Court';
  const title=s=>{document.title=s+' | Open Law India';document.querySelector('h1').textContent=s};
- title(court+' · '+label);
+ if(!edge)title(court+' · '+label);
  try{
+ let rawOrder;
+ if(edge)rawOrder=edge.dataset.prefix+edge.textContent;
+ else{
  const r=await fetch('https://raw.githubusercontent.com/'+repo+'/main/'+path);
  if(r.status===404)return fail('This order was not found. Check the archive source below.',true);
  if(!r.ok)throw Error();
- const rawOrder=await r.text();
+ rawOrder=await r.text();
+ }
  const text=rawOrder.replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
  const meta=parts?parts[1]:'', value=k=>(meta.match(new RegExp('^'+k+': (.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
  const field=k=>{const v=value(k)?.trim();return v && /[a-z0-9]/i.test(v) && !/^(null|unknown|n\/a|none)$/i.test(v)?v:''};
@@ -589,8 +594,8 @@ def court_maps():
  title(displayTitle);
  document.querySelector('#court-label').textContent=courtName;
  const cnr=field('cnr');
- const description=document.createElement('meta');description.name='description';document.head.append(description);
- const structured=document.createElement('script');structured.type='application/ld+json';document.head.append(structured);
+ const description=document.querySelector('meta[name=description]')||document.createElement('meta');description.name='description';document.head.append(description);
+ const structured=document.querySelector('script[type="application/ld+json"]')||document.createElement('script');structured.type='application/ld+json';document.head.append(structured);
  function describe(topic='',summary=''){
    const number=field('case_no').replace(/^\/+/,''), neutral=field('neutral_citation');
    const reference=[...new Set([number,neutral].filter(Boolean))].join(' · ')||cnr||label;
@@ -776,6 +781,8 @@ def court_maps():
  // Only show a detailed explanation for the exact archive revision reviewed.
  async function explanation(){
    const reviewed=__REVIEWED_ORDERS__;
+   const embedded=document.getElementById('edge-summary');
+   if(embedded)return JSON.parse(embedded.textContent);
    if(!reviewed.includes(id))return;
    const response=await fetch('/assets/judgment-explanations/'+id+'.json');
    if(!response.ok)return;
@@ -834,7 +841,7 @@ def court_maps():
    for(const [label,url] of [['Read full order ↓','#judgment-text'],['Archive source',document.querySelector('#original').href]]){
      const a=document.createElement('a');a.href=url;a.textContent=label;links.append(a);
    }
-   document.querySelector('#court-explanation').append(section);
+   document.querySelector('#court-explanation').replaceChildren(section);
  }
  showExplanation().catch(()=>{});
  courtConnections(id,cnr,date,original);
@@ -864,6 +871,12 @@ def court_maps():
     script=script.replace("<script>","<script>\n"+(ROOT/"scripts/court-links.js").read_text()+"\n",1)
     script=script.replace("__REVIEWED_ORDERS__",json.dumps(sorted(records)))
     (order/"index.html").write_text(shell.replace("</body>",script+"</body>",1),encoding="utf-8")
+    # Shared template for Cloudflare. Version the reader and individual explanations independently.
+    reader=(order/'index.html').read_text(encoding='utf-8')
+    versions={k:hashlib.sha256(json.dumps(v,sort_keys=True).encode()).hexdigest()[:16] for k,v in records.items()}
+    stable=reader.replace(json.dumps(sorted(records)),'[]')
+    version=hashlib.sha256(stable.encode()).hexdigest()[:16]
+    (OUT/'assets/court-edge.json').write_text(json.dumps(dict(version=version,versions=versions,reader=reader)),encoding='utf-8')
     # Frozen 2026-12-21 snapshot. Never traverse the archive on a website build.
     cache=ROOT/".court-snapshot"
     cache.mkdir(exist_ok=True)
