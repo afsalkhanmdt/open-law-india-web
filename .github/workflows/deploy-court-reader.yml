@@ -1,0 +1,51 @@
+name: Deploy court reader
+on:
+  push:
+    branches: [main]
+    paths:
+      - edge/**
+      - .github/workflows/deploy-court-reader.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: court-reader-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test against the published reader
+        run: |
+          mkdir -p dist/assets
+          curl -fsS --retry 3 https://openlawindia.org/assets/court-edge.json -o dist/assets/court-edge.json
+          node --check edge/worker.mjs
+          node tests/edge.mjs
+      - name: Publish only the court reader module
+        env:
+          DEPLOY_TOKEN: ${{ secrets.COURT_READER_DEPLOY_TOKEN }}
+        run: |
+          set -eu
+          test -n "$DEPLOY_TOKEN"
+          echo '{"main_module":"worker.mjs","compatibility_date":"2026-01-01","keep_bindings":["secret_text","plain_text"]}' > metadata.json
+          curl -sS --retry 2 --max-time 60 -X PUT \
+            -H "Authorization: Bearer $DEPLOY_TOKEN" \
+            -F 'metadata=@metadata.json;type=application/json' \
+            -F 'worker.mjs=@edge/worker.mjs;type=application/javascript+module' \
+            https://api.cloudflare.com/client/v4/accounts/358ff641f25e6809592d008c2f822f1f/workers/scripts/openlawindia-court-reader \
+            | jq -e 'if .success then .result.id else error(.errors|tostring) end'
+      - name: Verify production response
+        run: |
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 15 -D headers 'https://openlawindia.org/laws/courts/order/?id=high-courts/bombay/appellate-side/2022/09/07/hcbm010357982022-1' -o page && grep -qi '^x-order-cache: \(HIT\|MISS\)' headers && grep -q '<div data-order-body' page; then
+              grep -i '^x-order-' headers
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
