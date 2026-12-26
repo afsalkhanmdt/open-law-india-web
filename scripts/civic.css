@@ -117,7 +117,7 @@ label:has([type=checkbox]){min-height:44px;cursor:pointer}
  footer{padding-bottom:26px}
  main{padding-top:32px}
 }
-@media(hover:hover){button:hover,.topics a:hover,.card:hover,.panel:hover,.btn:hover{box-shadow:0 0 0 2px var(--green)}a:hover{color:var(--green)}}
+@media(hover:hover){button:hover,.btn:hover{box-shadow:0 0 0 2px var(--green)}a:hover{color:var(--green)}}
 #filters button{flex:auto}
 #filters select{flex-basis:100%}
 #discussion textarea{scroll-margin-bottom:100px}
@@ -278,7 +278,7 @@ details.proposal-disclosure[open]>summary::after{transform:rotate(225deg)}
 .follow-control[aria-pressed=true]{background:var(--soft);color:var(--green)}
 
 /* Reading and discussion refinements. */
-#draft[open]{padding:0 14px 14px}
+#draft[open]{padding:0 0 14px}
 #draft[open]>summary{border-bottom:1px solid var(--line);margin-bottom:14px}
 #draft>summary{padding:12px 4px;line-height:1.4}
 #draft>.btn{display:flex;justify-content:center;margin:0 0 14px;text-align:center}
@@ -288,9 +288,9 @@ details.proposal-disclosure[open]>summary::after{transform:rotate(225deg)}
 #draft .draft-fields dd{margin:3px 0 12px;overflow-wrap:anywhere}
 .provisions{list-style:none;padding:0;counter-reset:point}
 .provisions li{display:grid;grid-template-columns:1.65rem 1fr;gap:10px;line-height:1.5;margin:12px 0}
-.provisions li::before{counter-increment:point;content:counter(point);display:grid;place-items:center;background:var(--soft);color:var(--green);font-size:.82rem;font-weight:650;border-radius:50%;height:1.65rem}
+.provisions li::before{counter-increment:point;content:counter(point) ".";display:grid;place-items:center;color:var(--green);font-size:.94rem;font-weight:650;align-self:start}
 @media(max-width:640px){.provisions+.proposal-action{width:100%;justify-content:center;margin:6px 0}}
-#draft .contents{padding:0 10px;margin:10px 0;border-radius:8px}
+#draft .contents{padding:0;margin:10px 0}
 .contents>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;min-height:44px;font-size:.9rem}
 .contents>summary::-webkit-details-marker{display:none}
 .contents>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px}
@@ -476,7 +476,7 @@ label:has(>input[type=checkbox])>input{margin:3px 0 0}
 @media(prefers-reduced-motion:reduce){#total[aria-busy=true]::before{animation:none}}
 
 /* Directory links share one layout across static and client-rendered pages. */
-.constitution-directory .listing,.listing:has(>a.item){background:var(--white);border:1px solid var(--line);padding:0 14px;border-radius:14px}
+
 .listing a.item{display:grid;grid-template-columns:minmax(0,1fr) 12px;gap:4px 12px;align-items:center;color:var(--ink);font-weight:600;min-height:52px}
 .listing a.item>span,.listing a.item>small{grid-column:1}
 .listing a.item>small{line-height:1.35;justify-self:start}
@@ -501,17 +501,62 @@ details:not(.proposal-disclosure):has(>.paper)>summary::-webkit-details-marker{d
 details:not(.proposal-disclosure):has(>.paper)>summary::after{content:"+";font-size:1.3rem}
 details[open]:not(.proposal-disclosure):has(>.paper)>summary::after{content:"−"}
 details>.paper{border-top:1px solid var(--line);margin-top:10px;padding-top:12px;line-height:1.8}
-.timeline:has(.feed-meta){padding:0 15px;background:var(--white);border:1px solid var(--line);border-radius:14px}
+
 .timeline article:has(.feed-meta){padding:16px 0}
 .timeline article:has(.feed-meta) h3 a{min-height:0}
 .timeline article:has(.feed-meta) h3{margin:9px 0 6px}
 .timeline .feed-meta{align-items:center;gap:6px 10px}
-.timeline .feed-meta .feed-state{background:var(--soft);padding:3px 8px;border-radius:8px;color:var(--green);line-height:1.4}
+.timeline .feed-meta .feed-state{padding:0;color:var(--green);line-height:1.4}
 .timeline + .btn[href="/recent/"],button#load{display:flex;width:100%;justify-content:center;margin:16px auto}
 .registers a{display:flex;align-items:center;min-height:44px;font-size:.87rem}
 @media(max-width:640px){
  footer nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px;border-top:1px solid var(--line);padding-top:10px}
  footer nav a{display:flex;align-items:center;min-height:44px;font-size:.84rem}
  .proposal-actions .btn{flex-basis:100%}
- .timeline .feed-meta{align-items:flex-start;flex-direction:column}
+ .timeline .feed-meta{align-items:center;justify-content:flex-start;column-gap:14px}
+}
+
+/* Editorial layout. Keep controls distinct from the sections around them. */
+#app :is(.hero,.panel,.card,.listing,.timeline,.community,.comment,.tldr,.notice,.paper),
+#app .topics a,#app #matches li,#app details:not(.proposal-disclosure):not(.contents),
+#app details.proposal-disclosure,#app details.contents{
+  background:transparent;border:0;border-radius:0;box-shadow:none;padding-inline:0
+}
+#app .hero{margin-inline:0;padding-block:clamp(18px,4vw,42px)}
+#app .topics a{padding:10px 4px;gap:7px}
+#app .grid,#app .law-directory{gap:0 28px}
+#app :is(.card,.panel,.comment),#app #matches li{
+  padding-block:18px;border-block-end:1px solid var(--line);margin-block:0
+}
+#app .law-directory .card{padding:15px 0;border-radius:0}
+#app .panel:has(.ballot) h3{margin:6px 0;font-size:1.15rem;line-height:1.35}
+#app .panel:has(.ballot) p{margin:0 0 12px}
+#app :is(.timeline,.listing,.paper){padding-block:0}
+#app .community{padding-block:10px 0}
+#app .notice,#app:has(.constitution-directory) .notice{padding:6px 0;line-height:1.55}
+#app .tldr,#app:has(.constitution-directory) .tldr{
+  border-inline-start:3px solid var(--green);padding:2px 0 2px 15px;margin:20px 0 24px
+}
+#app .tldr h2{margin-top:0;font-size:1rem}
+#app .tldr>:last-child{margin-bottom:0}
+#app .tldr small{display:block;line-height:1.5;margin-top:8px}
+#app details:not(.proposal-disclosure):not(.contents),#app details.proposal-disclosure,#app details.contents{
+  margin-block:0;padding-block:0;border-bottom:1px solid var(--line)
+}
+#app details>summary,#app #draft>summary{padding:14px 4px 14px 0;line-height:1.4;background:transparent}
+#app details>.paper{border:0;margin:0;padding:6px 0 16px}
+#app .proposal-disclosure[open]>summary{margin-bottom:10px}
+#app .provisions{padding:0}
+#app .provisions li{grid-template-columns:1.15rem minmax(0,1fr)}
+#app .proposal-action,#app .btn.outline{background:transparent;border:0;padding-inline:0;color:var(--green);justify-content:flex-start}
+#app .proposal-actions .btn.outline{justify-content:center}
+#app .timeline+.btn.outline,#app #load{width:auto;margin-inline:0}
+#app #load{background:transparent;border:0;color:var(--green);padding-inline:0}
+#app #idea :is(input:not([type=checkbox]),textarea){background:var(--white);border-radius:7px}
+footer{background:transparent}
+footer nav a{justify-content:flex-start}
+@media(hover:hover){
+  #app :is(.card:hover h3,.topics a:hover,.btn.outline:hover,.proposal-action:hover,#load:hover){
+    color:var(--green);text-decoration:underline;text-underline-offset:4px;box-shadow:none
+  }
 }
