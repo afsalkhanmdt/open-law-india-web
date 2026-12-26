@@ -100,6 +100,17 @@ def cards(records):
         {ballot(key,url)}</article>"""
     return '<div class="grid">'+items+'</div>' if items else '<p>No open drafts at present.</p>'
 
+def draft_fields(rendered):
+    """Group consecutive bold metadata labels, retaining escaped inline links."""
+    def group(match):
+        parts=re.split(r'<strong>([^<>:]{1,90}):</strong>',match[1])
+        if parts[0].strip() or len(parts)<5:
+            return match[0]
+        return '<dl class="draft-fields">'+''.join(
+            '<dt>'+label+'</dt><dd>'+value.strip()+'</dd>'
+            for label,value in zip(parts[1::2],parts[2::2]))+'</dl>'
+    return re.sub(r'<p>(.*?)</p>',group,rendered,flags=re.S)
+
 def proposal(record,others,text,markdown,discussion):
     key,url,name,p,(intro,impact,benefit,concern,points)=record
     links=list(dict.fromkeys(re.findall(r'\]\((https://[^\s)]+)\)',text)))
@@ -115,10 +126,10 @@ def proposal(record,others,text,markdown,discussion):
     <h2 class="proposal-heading">{icon("People")}How could this affect you?</h2><p>{esc(impact)}</p>
     <h2 class="proposal-heading">Potential benefits and concerns</h2><div class="proposal-point benefit">{icon("Check")}<div><strong>Potential benefit</strong><p>{esc(benefit)}</p></div></div><div class="proposal-point concern">{icon("Alert")}<div><strong>Potential concern</strong><p>{esc(concern)}</p></div></div>
     {ballot(key,url)}
-    <p class="vote-note">Informal poll · One vote per browser. Tap again to undo or select the other option to switch. Comments are optional.</p>
-    <h2 class="proposal-heading">{icon("Checklist")}Key provisions</h2><ul>{''.join('<li>'+esc(s)+'</li>' for s in points)}</ul>
+    <p class="vote-note">Informal poll · One vote per browser. Comments are optional.</p>
+    <h2 class="proposal-heading">{icon("Checklist")}Key provisions</h2><ul class="provisions">{''.join('<li>'+esc(s)+'</li>' for s in points)}</ul>
     <button class="proposal-action" data-stance="Amendment">{icon("Proposals")}Suggest a clause amendment</button>
-    <details class="proposal-disclosure" id="draft"><summary>{icon("Document")}Full legislative draft{' (PDF) and background' if pdf else ''}</summary>{full}{markdown(text)}</details>
+    <details class="proposal-disclosure" id="draft"><summary>{icon("Document")}Full legislative draft{' (PDF) and background' if pdf else ''}</summary>{full}{draft_fields(markdown(text))}</details>
     <details class="proposal-disclosure"><summary>{icon("External")}Sources and references ({len(links)})</summary><p>Independent proposal. Sources below provide context and authorship.</p>{source or 'No external sources listed.'}</details>
     <details class="proposal-disclosure"><summary>{icon("History")}Revision history</summary><a class="reference-row" href="{esc(p['html_url'])}/commits"><span>{icon("History")}View dated revisions</span>{icon("External")}</a><a class="reference-row" href="{esc(p['html_url'])}/files"><span>{icon("Compare")}Compare changes</span>{icon("External")}</a></details>
     {discussion(key)}
