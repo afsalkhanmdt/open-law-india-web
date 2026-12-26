@@ -503,18 +503,11 @@ details:not(.proposal-disclosure):has(>.paper)>summary::after{content:"+";font-s
 details[open]:not(.proposal-disclosure):has(>.paper)>summary::after{content:"−"}
 details>.paper{border-top:1px solid var(--line);margin-top:10px;padding-top:12px;line-height:1.8}
 
-.timeline article:has(.feed-meta){padding:16px 0}
-.timeline article:has(.feed-meta) h3 a{min-height:0}
-.timeline article:has(.feed-meta) h3{margin:9px 0 6px}
-.timeline .feed-meta{align-items:center;gap:6px 10px}
-.timeline .feed-meta .feed-state{background:var(--soft);padding:3px 8px;border-radius:8px;color:var(--green);line-height:1.4}
-.timeline + .btn[href="/recent/"],button#load{display:flex;width:100%;justify-content:center;margin:16px auto}
 .registers a{display:flex;align-items:center;min-height:44px;font-size:.87rem}
 @media(max-width:640px){
  footer nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px;border-top:1px solid var(--line);padding-top:10px}
  footer nav a{display:flex;align-items:center;min-height:44px;font-size:.84rem}
  .proposal-actions .btn{flex-basis:100%}
- .timeline .feed-meta{align-items:flex-start;flex-direction:column}
 }
 
 /* The parent disclosure provides the frame for the document and its navigation. */
