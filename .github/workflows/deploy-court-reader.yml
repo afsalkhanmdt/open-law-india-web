@@ -24,6 +24,9 @@ jobs:
         run: |
           mkdir -p dist/assets
           curl -fsS --retry 3 https://openlawindia.org/assets/court-edge.json -o dist/assets/court-edge.json
+          revision=$(sha256sum edge/worker.mjs | cut -c1-16)
+          echo "REVISION=$revision" >> "$GITHUB_ENV"
+          sed -i "s/const renderer='local-v2'/const renderer='$revision'/" edge/worker.mjs
           node --check edge/worker.mjs
           node tests/edge.mjs
       - name: Publish only the court reader module
@@ -42,7 +45,7 @@ jobs:
       - name: Verify production response
         run: |
           for attempt in {1..12}; do
-            if curl -fsS --max-time 15 -D headers 'https://openlawindia.org/laws/courts/order/?id=high-courts/bombay/appellate-side/2022/09/07/hcbm010357982022-1' -o page && grep -qi '^x-order-cache: \(HIT\|MISS\)' headers && grep -q '<div data-order-body' page; then
+            if curl -fsS --max-time 15 -D headers 'https://openlawindia.org/laws/courts/order/?id=high-courts/bombay/appellate-side/2022/09/07/hcbm010357982022-1' -o page && grep -qi '^x-order-cache: \(HIT\|MISS\)' headers && grep -qi "^x-order-renderer: $REVISION" headers && grep -q '<div data-order-body' page; then
               grep -i '^x-order-' headers
               exit 0
             fi

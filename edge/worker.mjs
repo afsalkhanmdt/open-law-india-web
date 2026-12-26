@@ -2,15 +2,19 @@ const site='https://openlawindia.org', path='/laws/courts/order/', day=86400;
 const valid=/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const safe=v=>JSON.stringify(v).replaceAll('<','\\u003c');
-const get=url=>fetch(url,{redirect:'error',signal:AbortSignal.timeout(7000)});
+const get=(url,headers={})=>fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(7000)});
+// The deploy job stamps the module hash. A logic change cannot reuse old rendered HTML.
+const renderer='local-v2';
+const checkMs=120000;
+const freshUrl=url=>url+'?check='+Math.floor(Date.now()/checkMs);
 let template,until=0;
 async function shell(){
   if(template&&until>Date.now())return template;
-  const r=await get(site+'/assets/court-edge.json');
+  const r=await get(freshUrl(site+'/assets/court-edge.json'));
   if(!r.ok)throw Error('template');
   const data=await r.json();
   if(!data.reader?.includes('Loading the archived decision…')||!data.version)throw Error('reader');
-  template=data;until=Date.now()+120000;
+  template=data;until=Date.now()+checkMs;
   return data;
 }
 async function explanation(id,raw,revision){
@@ -70,6 +74,9 @@ export default {
     const headers=new Headers(r.headers);
     headers.set('Cache-Control','private, no-store');
     headers.set('X-Order-Cache',state);
+    headers.set('X-Order-Renderer',renderer);
+    headers.delete('X-Source-Tag');
+    headers.delete('X-Checked-At');
     if(preview||r.status===404)headers.set('X-Robots-Tag','noindex');
     return new Response(request.method==='HEAD'?null:r.body,{status:r.status,headers});
   };
@@ -77,18 +84,31 @@ export default {
     return respond(new Response('Choose a valid court order.',{status:404}),'INVALID');
   try{
     const config=await shell();
-    const key=new Request(u.origin+path+'?id='+id+'&edge=v1-'+config.version+'-'+(config.versions[id]||'0'));
+    const key=new Request(u.origin+path+'?id='+id+'&edge='+renderer+'-'+config.version+'-'+(config.versions[id]||'0'));
     const cache=caches.default,hit=await cache.match(key);
-    if(hit)return respond(hit,'HIT');
-    const r=await get('https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/main/courts/'+id+'.md');
+    if(hit && Date.now()-Number(hit.headers.get('X-Checked-At'))<checkMs)return respond(hit,'HIT');
+    // Revalidate only a requested order. A time bucket avoids reusing an old raw GitHub response.
+    const etag=hit?.status===200 && hit.headers.get('X-Source-Tag');
+    const url=freshUrl('https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/main/courts/'+id+'.md');
+    const r=await get(url,etag?{'If-None-Match':etag}:{});
+    const save=(result,state,tag)=>{
+      result.headers.delete('Age');
+      result.headers.set('X-Checked-At',String(Date.now()));
+      if(tag)result.headers.set('X-Source-Tag',tag);
+      ctx.waitUntil(cache.put(key,result.clone()).catch(()=>{}));
+      return respond(result,state);
+    };
+    if(etag && (r.status===304 || (r.status===200 && etag===r.headers.get('ETag')))){
+      if(r.body)ctx.waitUntil(r.body.cancel().catch(()=>{}));
+      return save(new Response(hit.body,{headers:hit.headers}),'HIT',etag);
+    }
     if(r.status!==404&&r.status!==200)throw Error('source');
     if(Number(r.headers.get('Content-Length'))>524288)throw Error('large');
     const raw=await r.text();
     if(raw.length>524288)throw Error('large');
     const [html,ttl]=r.status===404?['<meta name="robots" content="noindex"><h1>Order unavailable</h1><a href="'+site+'/laws/courts/">Court archive</a>',300]:await render(id,raw,config,preview);
-    const result=new Response(html,{status:r.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age='+ttl,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
-    ctx.waitUntil(cache.put(key,result.clone()).catch(()=>{}));
-    return respond(result,'MISS');
+    const result=new Response(String(html),{status:r.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age='+ttl,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
+    return save(result,'MISS',r.headers.get('ETag'));
   }catch(e){
     if(preview)return respond(new Response('Reader fallback: '+e.message,{status:503}),'FALLBACK');
     return respond(await fetch(request),'FALLBACK');
