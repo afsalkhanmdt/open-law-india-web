@@ -21,6 +21,7 @@ const run=(k,host='openlawindia.org',method='GET')=>worker.fetch(new Request('ht
 const key='high-courts/bombay/appellate-side/2018/04/02/test-';
 const first=await run(key+1),html=await first.text();
 assert.equal(first.headers.get('X-Order-Cache'),'MISS',html.slice(0,80));
+assert(html.includes('<span><strong>Decision date: </strong>2 April 2018</span>'));
 assert(html.includes('Order &lt;script&gt;bad()&lt;/script&gt; $&'));
 assert(html.includes('rel="canonical" href="https://openlawindia.org/laws/courts/order/?id='+key+'1"'));
 assert.equal((await run(key+'1&utm_source=test')).headers.get('X-Order-Cache'),'HIT');
@@ -60,6 +61,8 @@ if(process.argv[2]){
   raw=src;
   const response=await run(ident,'preview.workers.dev');
   const page=await response.text();
+  assert(page.includes('data-rendered-summary'));
+  assert(page.includes('class="court-summary-links"'));
   assert(page.includes('id="edge-summary"'),ident+' '+page.slice(0,90));
  }
  console.log(docs.length,'summaries verified');

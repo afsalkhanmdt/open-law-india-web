@@ -45,13 +45,23 @@ async function render(id,raw,config,preview){
     '<script type="application/ld+json">'+safe(schema)+'</script>';
   let html=config.reader;
   if(preview)html=html.replace('<head>','<head><base href="'+site+'/">').replaceAll("fetch('/assets/","fetch('"+site+"/assets/").replace('if(!test&&','if(false&&');
-  const summary=item?'<section class="tldr"><h2>This order in plain English</h2><p>'+esc(item.summary)+'</p><small>AI-written explanation of the archived order. '+esc(item.evidence)+'</small></section><script type="application/json" id="edge-summary">'+safe(item)+'</script>':'';
+  // Match the enhanced reader's initial geometry, including long explanations.
+  const formattedDate=/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))
+    ?new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):date;
+  const metadata=[['Decision date',formattedDate],['Case number',field('case_no')===title?'':field('case_no')],['Record ID',field('cnr')===title?'':field('cnr')]]
+    .filter(([,v])=>v).map(([label,v])=>'<span><strong>'+label+': </strong>'+esc(v)+'</span>').join('');
+  const sections=[['Background','background'],['Question before the court','issue'],['Why the court decided this way','reasoning']];
+  const summary=item?'<section class="tldr" data-rendered-summary><h2>This order in plain English</h2><p>'+esc(item.summary)+'</p>'+
+    sections.map(([label,key])=>item[key]?'<h3>'+label+'</h3><p>'+esc(item[key])+'</p>':'').join('')+
+    '<small>AI-written explanation checked against the archived text on '+esc(item.reviewed)+'. '+esc(item.evidence)+' Later developments have not been checked.</small>'+
+    '<div class="court-summary-links"><a href="#judgment-text">Read full order ↓</a><a href="'+source+'">Archive source</a></div></section>'+
+    '<script type="application/json" id="edge-summary">'+safe(item)+'</script>':'';
   // Insert escaped values in one pass so source text can never act as a template.
   const replacements=new Map([
     ['<title>Court order | Open Law India</title>',head],
     ['Archived court decision</p>',esc(court)+'</p>'],
     ['<h1>Court order</h1>','<h1>'+esc(title)+'</h1>'],
-    ['<p id="meta" class="court-meta"></p>','<p id="meta" class="court-meta">'+esc([date,ref,field('cnr')].filter(Boolean).join(' · '))+'</p>'],
+    ['<p id="meta" class="court-meta"></p>','<p id="meta" class="court-meta">'+metadata+'</p>'],
     ['<div id="court-explanation"></div>','<div id="court-explanation">'+summary+'</div>'],
     ['Loading the archived decision…','<div data-order-body data-prefix="'+esc(parts?.[0]||'')+'" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(body)+'</div>'],
     ['<a id="original">','<a id="original" href="'+source+'">'],

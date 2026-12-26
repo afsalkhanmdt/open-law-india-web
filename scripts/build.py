@@ -566,9 +566,10 @@ def court_maps():
  const courtName=field('court')||court, citation=field('neutral_citation')||field('case_no')||label;
  const date=field('decided');
  const original=(parts?parts[2]:text).trim();
+ const completeSummary=edge&&document.querySelector('#court-explanation [data-rendered-summary]');
  const validParty=v=>v&&v.length<=160&&/[a-z]{2}/i.test(v)&&!/[=:]{2,}|^(?:page|case no|coram|date|appearance|in the high court|for approval)/i.test(v);
  const partyLines=original.split('\n').slice(0,100).map(v=>v.trim()).filter(Boolean);
- let caseName=field('case_name');
+ let caseName=completeSummary?document.querySelector('h1').textContent:field('case_name');
  if(!caseName){
  for(let i=1;i<partyLines.length-1;i++){
  if(!/^(?:versus|vesus|vs\.?|v\.)$/i.test(partyLines[i]))continue;
@@ -591,7 +592,7 @@ def court_maps():
  }
  if(!original)return fail('No order text is available for this record.',true);
  const displayTitle=caseName||citation;
- title(displayTitle);
+ if(!completeSummary)title(displayTitle);
  document.querySelector('#court-label').textContent=courtName;
  const cnr=field('cnr');
  const description=document.querySelector('meta[name=description]')||document.createElement('meta');description.name='description';document.head.append(description);
@@ -612,8 +613,10 @@ def court_maps():
    }
    structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name,url:canonical.href,description:description.content,identifier:cnr||reference,isBasedOn:document.querySelector('#original').href,...(/^\d{4}-\d{2}-\d{2}$/.test(date)?{dateCreated:date}:{})});
  }
- describe();
+ if(!completeSummary)describe();
+ if(!edge||!document.querySelector('#meta span')){
  const metadata=document.querySelector('#meta');metadata.replaceChildren();for(const [key,val] of [['Decision date',/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):date],['Case number',field('case_no')===displayTitle?'':field('case_no')],['Record ID',(cnr||label)===citation?'':(cnr||label)]]){if(!val)continue;const row=document.createElement('span');const name=document.createElement('strong');name.textContent=key+': ';row.append(name,document.createTextNode(val));metadata.append(row)}
+ }
  // Presentation only: retain every nonblank source line and its order.
  const fragment=document.createDocumentFragment();
  let paragraph=[],frontMatter=true;
@@ -843,8 +846,17 @@ def court_maps():
    }
    document.querySelector('#court-explanation').replaceChildren(section);
  }
- showExplanation().catch(()=>{});
- courtConnections(id,cnr,date,original);
+ if(!completeSummary)showExplanation().catch(()=>{});
+ const loadConnections=()=>courtConnections(id,cnr,date,original);
+ const panels=document.querySelector('.court-connections');
+ if(completeSummary&&panels&&'IntersectionObserver' in window){
+   const observer=new IntersectionObserver(entries=>{
+     if(!entries.some(entry=>entry.isIntersecting))return;
+     observer.disconnect();
+     loadConnections();
+   },{rootMargin:'400px 0px'});
+   observer.observe(panels);
+ }else loadConnections();
 
  // Track successfully loaded court documents without sending case identifiers.
  try{
@@ -874,7 +886,9 @@ def court_maps():
     # Shared template for Cloudflare. Version the reader and individual explanations independently.
     reader=(order/'index.html').read_text(encoding='utf-8')
     versions={k:hashlib.sha256(json.dumps(v,sort_keys=True).encode()).hexdigest()[:16] for k,v in records.items()}
-    stable=reader.replace(json.dumps(sorted(records)),'[]')
+    # The Worker already knows which order has a summary. Keep the full ID list in the static fallback only.
+    reader=reader.replace('const reviewed='+json.dumps(sorted(records))+';', 'const reviewed=[];')
+    stable=reader
     version=hashlib.sha256(stable.encode()).hexdigest()[:16]
     (OUT/'assets/court-edge.json').write_text(json.dumps(dict(version=version,versions=versions,reader=reader)),encoding='utf-8')
     # Frozen 2026-12-21 snapshot. Never traverse the archive on a website build.
