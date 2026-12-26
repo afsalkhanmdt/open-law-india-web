@@ -361,5 +361,93 @@
     "source_sha": "1935aa59b53ddbe0321019c8873c67b320b8351b",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gauhati/principal/2026/10/12/gahc010216152026-1.md",
     "reviewed": "2026-12-25"
+  },
+  "high-courts/bombay/appellate-side/2022/09/07/hcbm010357982022-1": {
+    "title": "Anticipatory bail in an electricity case",
+    "background": "The applicant sought protection from arrest in an Electricity Act investigation.",
+    "issue": "Would police need to question the applicant in custody?",
+    "summary": "The court granted anticipatory bail. If arrested in this case, the applicant was to be released on a ₹25,000 bond with one or two sureties. The court also required police check-ins and barred witness interference and evidence tampering.",
+    "reasoning": "The prosecutor told the court that investigators did not need to question the applicant in custody.",
+    "evidence": "Paragraphs 1–2 and order (a)–(d), pages 1–2.",
+    "source_sha": "bd823a1c56a0d8d5d396cb63fc7cdfca6289c199",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2022/09/07/hcbm010357982022-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/allahabad/lucknow/2024/08/08/uphc020537352024-1": {
+    "title": "One pair of sureties for three bail orders",
+    "background": "The applicant had already obtained bail in three cases but said he could not afford separate sureties.",
+    "issue": "Could the same two people guarantee the bail bonds in all three cases?",
+    "summary": "The court allowed the same two sureties to cover all three cases. Each surety had to guarantee ₹20,000. The applicant still had to sign a separate ₹20,000 personal bond in each case.",
+    "reasoning": "The court relied on the Supreme Court decision in Hani Nishad after hearing both sides.",
+    "evidence": "Paragraphs 2–6, especially the bond terms in paragraph 6.",
+    "source_sha": "0de00dfe9d27294f8f0abc59d2062ab08f8da3fe",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2024/08/08/uphc020537352024-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/allahabad/principal/2020/01/29/uphc010136802020-1": {
+    "title": "Anticipatory bail until the police report",
+    "background": "The applicant faced an assault allegation and disputed involvement in a property transaction.",
+    "issue": "What protection would apply if police arrested the applicant during the investigation?",
+    "summary": "The court granted anticipatory bail until police submitted their report. It required a ₹25,000 bond and two sureties, cooperation with questioning, and permission before leaving India. Other conditions appear in the order.",
+    "reasoning": "The court considered the accusation and the absence of a reported criminal history. It left the allegations undecided.",
+    "evidence": "Passage beginning “Without expressing any opinion” and conditions (i)–(iii).",
+    "source_sha": "0223bee9535533fd29d30a1d423251bff77350b3",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/principal/2020/01/29/uphc010136802020-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/andhra-pradesh/principal/2020/03/04/aphc010086552020-1": {
+    "title": "Processing a sale deed in Penukonda",
+    "background": "The petitioner sought registration and return of a land sale deed.",
+    "issue": "What should the Sub-Registrar do if the deed was still pending?",
+    "summary": "If the deed had not been processed, the court directed the Sub-Registrar to accept and process it. If the law barred registration, the officer had to issue an order under section 71 of the Registration Act.",
+    "reasoning": "The government lawyer said the deed had already been registered and returned, but supplied no documentary proof.",
+    "evidence": "Final three paragraphs before the closing directions on miscellaneous petitions.",
+    "source_sha": "09763690678c04d6fec3926b8991c4115a47941a",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2020/03/04/aphc010086552020-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/appellate-side/2016/12/02/hcbm010360392016-1": {
+    "title": "Request to transfer a damages suit",
+    "background": "A bank wanted a civil damages suit moved from Sangli to the Debt Recovery Tribunal.",
+    "issue": "Should the High Court move the suit at this stage?",
+    "summary": "The court dismissed the bank’s transfer request and made no costs order. The decision concerned where the suit would proceed and left the damages claim undecided.",
+    "reasoning": "The trial court still had to address jurisdiction, a related question was before a larger bench, and the suit had reached cross-examination.",
+    "evidence": "Paragraphs 1 and 3–5.",
+    "source_sha": "20654aa8328ab0ba119ca94e971d86ccbc6eff7f",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2016/12/02/hcbm010360392016-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/aurangabad/2026/03/27/hcbm030001572026-3": {
+    "title": "Conditional tribe validity certificates",
+    "background": "Two petitioners challenged a committee decision rejecting their Scheduled Tribe claim.",
+    "issue": "Could they rely on conditional certificates granted to their cousins?",
+    "summary": "The court set aside the rejection and directed the committee to issue conditional certificates. Their validity depended on the result of fresh checks on earlier certificates relied on by the family.",
+    "reasoning": "The State did not dispute the family relationship or the conditional approvals already given to the cousins.",
+    "evidence": "Paragraphs 1–5 and order (i)–(v).",
+    "source_sha": "74d2480f779078e7c61fadb13c4648cdec5761d9",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2026/03/27/hcbm030001572026-3.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/kolhapur/2025/12/18/hcbm070462602025-1": {
+    "title": "Time spent obtaining a certified copy",
+    "background": "The dispute concerned whether the petitioner had filed appeals in time.",
+    "issue": "Should the time needed to obtain a certified copy count against the appeal deadline?",
+    "summary": "The High Court found the appeals timely and directed the Joint Charity Commissioner to register them and decide them on their merits. The appeals themselves remained to be decided.",
+    "reasoning": "The record did not show earlier notice of the copying fee. The court excluded the time needed to obtain the copy when calculating the deadline.",
+    "evidence": "Discussion of section 12, paragraph 8 and order (a)–(b).",
+    "source_sha": "8ae8597fbf7c7045b8e51c86d31b0dfa8ce04c24",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/kolhapur/2025/12/18/hcbm070462602025-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/calcutta/appellate-side/2026/08/01/wbchca0381292024-1": {
+    "title": "Municipal inspection of disputed construction",
+    "background": "The petitioner complained that municipal officials had failed to act on alleged illegal construction.",
+    "issue": "How should the municipality investigate the complaint?",
+    "summary": "The court ordered an inspection after notice to the parties. If officials found illegal construction, they had to start proceedings. Otherwise, they had to explain their conclusion in writing to the parties. The court left that finding to the municipality.",
+    "reasoning": "Two years had passed and the municipality had still given its lawyer no instructions. The order specified a preferred six-week period from communication for the proceedings.",
+    "evidence": "Paragraphs 2–8, especially directions in 5–6.",
+    "source_sha": "fa60402686459b90f17d99ba6f5905812f4ac8b0",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/calcutta/appellate-side/2026/08/01/wbchca0381292024-1.md",
+    "reviewed": "2026-12-26"
   }
 }

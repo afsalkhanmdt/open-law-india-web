@@ -514,6 +514,8 @@ def court_maps():
     shell=re.sub(r'<title>.*?</title>',"<title>Court order | Open Law India</title>",shell,count=1)
     shell=re.sub(r'<meta name="description" content="[^"]*">',"",shell,count=1)
     shell=re.sub(r'<link rel="canonical"[^>]*>',"",shell,count=1)
+    # Remove directory metadata before the reader sets order-specific values.
+    shell=re.sub(r'<meta property="og:(?:title|description|url)"[^>]*>|<script type="application/ld\+json">.*?</script>',"",shell,flags=re.S)
     # The reader records its own privacy-preserving page view.
     shell=re.sub(r'<script>\s*\(function\(\)\{\s*const test=.*?</script>',"",shell,count=1,flags=re.S)
     opening=re.search(r'<div id="app"[^>]*>',shell)
@@ -540,8 +542,10 @@ def court_maps():
  title(court+' · '+label);
  try{
  const r=await fetch('https://raw.githubusercontent.com/'+repo+'/main/'+path);
+ if(r.status===404)return fail('This order was not found. Check the archive source below.',true);
  if(!r.ok)throw Error();
- const text=(await r.text()).replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
+ const rawOrder=await r.text();
+ const text=rawOrder.replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
  const meta=parts?parts[1]:'', value=k=>(meta.match(new RegExp('^'+k+': (.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
  const field=k=>{const v=value(k)?.trim();return v && /[a-z0-9]/i.test(v) && !/^(null|unknown|n\/a|none)$/i.test(v)?v:''};
  const courtName=field('court')||court, citation=field('neutral_citation')||field('case_no')||label;
@@ -570,17 +574,31 @@ def court_maps():
  const left=petitioner?.replace(/\.{3,}\s*(?:petitioners?|appellants?)$/i,'').trim(),right=respondent?.replace(/\.{3,}\s*respondents?$/i,'').trim();
  if(validParty(left)&&validParty(right))caseName=left+' vs. '+right;
  }
+ if(!original)return fail('No order text is available for this record.',true);
  const displayTitle=caseName||citation;
- const heading=[caseName,courtName,citation,date].filter(Boolean).join(' · ');
  title(displayTitle);
- document.title=heading+' | Open Law India';
  document.querySelector('#court-label').textContent=courtName;
- const description=document.createElement('meta');description.name='description';description.content='Read the archived court decision: '+heading+'. View the judgment text and archive source on Open Law India.';document.head.append(description);
  const cnr=field('cnr');
- if(cnr)description.content+=' CNR: '+cnr+'.';
+ const description=document.createElement('meta');description.name='description';document.head.append(description);
+ const structured=document.createElement('script');structured.type='application/ld+json';document.head.append(structured);
+ function describe(topic='',summary=''){
+   const number=field('case_no').replace(/^\/+/,''), neutral=field('neutral_citation');
+   const reference=[...new Set([number,neutral].filter(Boolean))].join(' · ')||cnr||label;
+   const name=[topic||caseName,courtName,reference,date].filter(Boolean).join(' · ');
+   document.title=name+' | Open Law India';
+   const intro=[courtName,reference,date].filter(Boolean).join(', ');
+   description.content=summary?intro+'. '+summary:
+     'Read the full order from '+intro+'. '+(cnr&&cnr!==reference?'CNR '+cnr+'. ':'')+'Check the original archive record.';
+   for(const [key,val] of Object.entries({'og:title':document.title,'og:description':description.content,'og:url':canonical.href,'twitter:title':document.title,'twitter:description':description.content})){
+     const attr=key.startsWith('og:')?'property':'name';
+     let tag=document.head.querySelector('meta['+attr+'="'+key+'"]');
+     if(!tag){tag=document.createElement('meta');tag.setAttribute(attr,key);document.head.append(tag)}
+     tag.content=val;
+   }
+   structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name,url:canonical.href,description:description.content,identifier:cnr||reference,isBasedOn:document.querySelector('#original').href,...(/^\d{4}-\d{2}-\d{2}$/.test(date)?{dateCreated:date}:{})});
+ }
+ describe();
  const metadata=document.querySelector('#meta');metadata.replaceChildren();for(const [key,val] of [['Decision date',/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):date],['Case number',field('case_no')===displayTitle?'':field('case_no')],['Record ID',(cnr||label)===citation?'':(cnr||label)]]){if(!val)continue;const row=document.createElement('span');const name=document.createElement('strong');name.textContent=key+': ';row.append(name,document.createTextNode(val));metadata.append(row)}
- const structured=document.createElement('script');structured.type='application/ld+json';
- structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name:heading,url:canonical.href,description:description.content,...(date?{dateCreated:date}:{}),...(cnr?{identifier:cnr}:{})});document.head.append(structured);
  // Presentation only: retain every nonblank source line and its order.
  const fragment=document.createDocumentFragment();
  let paragraph=[],frontMatter=true;
@@ -742,29 +760,70 @@ def court_maps():
  $('court-find').onclick=()=>{panel.hidden=!panel.hidden;$('court-find').setAttribute('aria-expanded',String(!panel.hidden));if(panel.hidden){clearMatches();query.value='';count.textContent=''}else query.focus()};
  query.addEventListener('input',find);$('court-match-prev').onclick=()=>showMatch(active-1);$('court-match-next').onclick=()=>showMatch(active+1);
  document.querySelector('#court-share').onclick=async()=>{const feedback=document.querySelector('#court-feedback');try{if(navigator.share){await navigator.share({title:document.title,url:canonical.href});return}await navigator.clipboard.writeText(canonical.href);feedback.textContent='Link copied.'}catch(e){if(e.name==='AbortError')return;feedback.textContent='Copy the page address from your browser to share.'}feedback.hidden=false};
- // Optional reviewed explanation; a missing record never blocks the original.
- try {
- const response=await fetch('/assets/judgment-explanations/'+id+'.json');
- if(response.ok){
- const item=await response.json();
- if(item.summary && item.source_sha && item.evidence){
- const section=document.createElement('section');section.className='tldr';
- const append=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;section.append(el)};
- append('h2','Summary');append('p',item.summary);
- for(const [label,key] of [['Case background','background'],['Legal issue','issue'],['Court reasoning','reasoning']]){
- if(item[key]){append('h3',label);append('p',item[key]);}
+ // Only show a detailed explanation for the exact archive revision reviewed.
+ async function explanation(){
+   const reviewed=__REVIEWED_ORDERS__;
+   if(!reviewed.includes(id))return;
+   const response=await fetch('/assets/judgment-explanations/'+id+'.json');
+   if(!response.ok)return;
+   const item=await response.json();
+   if(!item.summary||!item.evidence||!item.source_sha)return;
+   const encode=new TextEncoder(), bytes=encode.encode(rawOrder);
+   const blob=encode.encode('blob '+bytes.length+'\0'+rawOrder);
+   const hash=await crypto.subtle.digest('SHA-1',blob);
+   const sha=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+   if(sha===item.source_sha)return item;
  }
- append('small','AI-written explanation of the archived order. Later appeals and current legal status have not been verified. Reviewed '+item.reviewed+'. Evidence: '+item.evidence);
- const source=document.createElement('a');source.href=item.source;source.textContent='Reviewed archive source';const links=document.createElement('div');links.className='court-summary-links';links.append(source);section.append(links);
- const jump=document.createElement('a');jump.href='#judgment-text';jump.className='court-jump';jump.textContent='Read full judgment ↓';links.append(jump);
- document.querySelector('#court-explanation').append(section);
- description.content=item.summary;
- title(caseName||item.title);
- document.title=(caseName?'':item.title+' · ')+heading+' | Open Law India';
- structured.textContent=JSON.stringify({...JSON.parse(structured.textContent),name:item.title+' · '+heading,description:item.summary});
+ // Translate only explicit, standalone directions near the signature.
+ // Do not infer an outcome from a case category or the disposal field.
+ function direction(){
+   const lines=original.trim().split('\n').map(v=>v.trim()).filter(Boolean);
+   const rules=[
+     [/^issue notice\.$/i,'This asks for formal notice to be sent to the other side.'],
+     [/^(?:stand over to|list (?:the matter )?on) \d{1,2}[.\/-]\d{1,2}[.\/-]\d{4}\.?$/i,'This puts the matter on the court calendar for the date shown.'],
+     [/^interim relief,? if any,? to continue\.$/i,'Any temporary protection already in place continues under this direction.'],
+     [/^(?:the )?(?:writ petition|application|appeal) is dismissed as withdrawn\.$/i,'This closes the request because it was withdrawn.'],
+     [/^no order as to costs\.$/i,'This means the court has not directed one side to pay the other side’s legal costs.']
+   ];
+   const notes=[];
+   const tail=lines.slice(-12);
+   const signature=tail.findLastIndex(v=>/^(?:JUDGE|\(.{2,80},\s*J\.\)|[A-Z .]{3,80}, J\.)$/i.test(v));
+   if(signature<1)return notes;
+   if(/["“”]|\b(?:quoted|reproduce[ds]?|earlier order|previous order|order reads|prayer|as follows)\b/i.test(tail.join(' ')))return notes;
+   for(const raw of tail.slice(0,signature)){
+     const line=raw.replace(/^\d+[.)]\s+/,'');
+     const match=rules.find(([pattern])=>pattern.test(line));
+     if(match)notes.push([line,match[1]]);
+   }
+   return notes;
  }
+ async function showExplanation(){
+   const item=await explanation().catch(()=>null);
+   const notes=item?[]:direction();
+   if(!item&&!notes.length)return;
+   const section=document.createElement('section');section.className='tldr';
+   const append=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;section.append(el);return el};
+   if(item){
+     append('h2','This order in plain English');
+     append('p',item.summary);
+     for(const [label,key] of [['Background','background'],['Question before the court','issue'],['Why the court decided this way','reasoning']]){
+       if(item[key]){append('h3',label);append('p',item[key])}
+     }
+     append('small','AI-written explanation checked against the archived text on '+item.reviewed+'. '+item.evidence+' Later developments have not been checked.');
+     if(!caseName)document.querySelector('h1').textContent=item.title;
+     describe(item.title,item.summary);
+   }else{
+     append('h2','Directions in plain English');
+     for(const [line,meaning] of notes){append('p',meaning);append('small','“'+line+'”')}
+     append('p','These automated notes explain only the quoted lines. Read the full order for conditions and other directions.');
+   }
+   const links=append('div','');links.className='court-summary-links';
+   for(const [label,url] of [['Read full order ↓','#judgment-text'],['Archive source',document.querySelector('#original').href]]){
+     const a=document.createElement('a');a.href=url;a.textContent=label;links.append(a);
+   }
+   document.querySelector('#court-explanation').append(section);
  }
- }catch{}
+ showExplanation().catch(()=>{});
 
  // Track successfully loaded court documents without sending case identifiers.
  try{
@@ -788,6 +847,7 @@ def court_maps():
         dest=OUT/"assets/judgment-explanations"/(ident+".json")
         dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_text(json.dumps(item,ensure_ascii=False),encoding="utf-8")
+    script=script.replace("__REVIEWED_ORDERS__",json.dumps(sorted(records)))
     (order/"index.html").write_text(shell.replace("</body>",script+"</body>",1),encoding="utf-8")
     # Frozen 2026-12-21 snapshot. Never traverse the archive on a website build.
     cache=ROOT/".court-snapshot"
@@ -897,7 +957,14 @@ def build():
         if path=="courts":
             body+='<h2>Browse selected court archives</h2><p>Explore archived decisions by court and bench.</p>'+"".join(link(label,href("laws/courts/"+folder),"item") for label,folder in [("Supreme Court of India","supreme-court"),("Bombay High Court — Appellate Side","high-courts/bombay/appellate-side"),("Bombay High Court — Original Side","high-courts/bombay/original-side"),("Gujarat High Court — Principal Bench","high-courts/gujarat/principal"),("High Court of Karnataka — Dharwad Bench","high-courts/karnataka/dharwad")])
         if path=="courts":
-            body+='<h2>Judgment discovery pilot</h2>'+link("Gujarat High Court — 20 June 2000","/laws/courts/discovery/gujarat/2000/06/20/","item")
+            reviewed=json.loads((ROOT/"content/explanations/judgments.json").read_text(encoding="utf-8"))
+            body+='<h2>Court orders in plain English</h2><p>Selected decisions with explanations and links to the archived text.</p>'
+            body+='<details><summary>Browse '+str(len(reviewed))+' explained orders</summary>'
+            for ident,item in reversed(list(reviewed.items())):
+                if not re.fullmatch(r"[\w/-]+",ident):
+                    continue
+                body+=link(item["title"],"/laws/courts/order/?id="+ident,"item")
+            body+='</details><h2>Judgment discovery pilot</h2>'+link("Gujarat High Court — 20 June 2000","/laws/courts/discovery/gujarat/2000/06/20/","item")
         add(k,ROUTES[k],name,f"Browse {name.lower()} in the Indian law archive.",body,"laws")
     pilot_url="/laws/courts/discovery/gujarat/2000/06/20/"
     pilot_ids=["gjhc240003501994-1","gjhc240004761993-1","gjhc240016221982-1","gjhc240020731999-1","gjhc240024221982-1","gjhc240045871981-1","gjhc240047281997-1","gjhc240048201989-1","gjhc240049251989-1","gjhc240049481991-1","gjhc240049571997-1","gjhc240054621989-1","gjhc240055521989-1","gjhc240056751987-1","gjhc240058091989-1","gjhc240059891992-1","gjhc240061121997-1","gjhc240061182000-1","gjhc240061821991-1","gjhc240064421997-1","gjhc240075051991-1","gjhc240075061991-1","gjhc240075071991-1","gjhc240075221990-1","gjhc240075861990-1","gjhc240084671988-1","gjhc240088681987-1","gjhc240090312000-1","gjhc240091881988-1","gjhc240092591987-1","gjhc240093961988-1","gjhc240095711988-1","gjhc240095931988-1","gjhc240095941988-1","gjhc240095951988-1","gjhc240095961988-1","gjhc240095971988-1","gjhc240095981988-1","gjhc240095991988-1","gjhc240096331988-1","gjhc240096341988-1","gjhc240096351988-1","gjhc240096361988-1","gjhc240096371988-1","gjhc240096391988-1","gjhc240096401988-1","gjhc240096411988-1","gjhc240096421988-1","gjhc240096761988-1","gjhc240096771988-1","gjhc240096781988-1","gjhc240096791988-1","gjhc240096801988-1","gjhc240096811988-1","gjhc240096821988-1","gjhc240096831988-1","gjhc240096841988-1","gjhc240096851988-1","gjhc240097682000-1","gjhc240097751988-1","gjhc240097761988-1","gjhc240097771988-1","gjhc240097781988-1","gjhc240097791988-1","gjhc240097801988-1","gjhc240097811988-1","gjhc240099111988-1","gjhc240099121988-1","gjhc240099131988-1","gjhc240099141988-1","gjhc240099651988-1","gjhc240100211988-1","gjhc240104091988-1","gjhc240104101988-1","gjhc240104321989-1","gjhc240105191988-1","gjhc240105201988-1","gjhc240105211988-1","gjhc240110421994-1","gjhc240112481988-1","gjhc240119211988-1","gjhc240128952000-1","gjhc240134761993-1","gjhc240139101999-1","gjhc240143741990-1","gjhc240143811997-1","gjhc240145481999-1","gjhc240171321999-1","gjhc240177381999-1","gjhc240204071996-1","gjhc240220732000-1","gjhc240225951996-1","gjhc240242512000-1"]
