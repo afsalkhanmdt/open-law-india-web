@@ -2,7 +2,7 @@ const site='https://openlawindia.org', path='/laws/courts/order/', day=86400;
 const valid=/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const safe=v=>JSON.stringify(v).replaceAll('<','\\u003c');
-const get=(url,headers={})=>fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(7000)});
+const get=(url,headers={})=>fetch(url,{headers,redirect:'manual',signal:AbortSignal.timeout(7000)});
 // The deploy job stamps the module hash. A logic change cannot reuse old rendered HTML.
 const renderer='local-v2';
 const checkMs=120000;

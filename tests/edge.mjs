@@ -12,7 +12,7 @@ Date.now=()=>clock;
 globalThis.fetch=async (url,options)=>{
  if(url instanceof Request)return new Response('fallback');
  if(url.includes('court-edge.json'))return Response.json(config);
- if(url.includes('/assets/'))return new Response(read(url.split('.org/')[1].split('?')[0]));
+ if(url.includes('/assets/'))return process.argv[2]?new Response(read(url.split('.org/')[1].split('?')[0])):Response.json({summary:'stale',evidence:true,source_sha:'wrong'});
  checks++;
  if(status===200 && options.headers['If-None-Match']===tag)return new Response(null,{status:304});
  return new Response(raw,{status,headers:{ETag:tag}});
@@ -32,7 +32,7 @@ assert.equal((await run(key+3,'example.workers.dev')).headers.get('X-Robots-Tag'
 status=503;assert.equal(await (await run(key+4)).text(),'fallback');
 status=404;assert.equal((await run(key+4)).status,404);
 status=200;
-assert(!(await (await run(id)).text()).includes('id="edge-summary"'));
+const stale=await run(id);assert.equal(stale.headers.get("X-Order-Cache"),"MISS");assert(!(await stale.text()).includes('id="edge-summary"'));
 const before=checks;
 assert.equal((await run(key+1)).headers.get('X-Order-Cache'),'HIT');
 assert.equal(checks,before);
