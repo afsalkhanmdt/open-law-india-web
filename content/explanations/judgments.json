@@ -449,5 +449,986 @@
     "source_sha": "fa60402686459b90f17d99ba6f5905812f4ac8b0",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/calcutta/appellate-side/2026/08/01/wbchca0381292024-1.md",
     "reviewed": "2026-12-26"
+  },
+  "high-courts/allahabad/lucknow/2024/11/21/uphc020801402024-1": {
+    "title": "Refiling a petition with corrected party details",
+    "summary": "The court allowed the petitioners to withdraw and file a fresh petition with corrected details.",
+    "background": "Their lawyer wanted to correct how the parties were described.",
+    "evidence": "See the passage containing “with correct description”.",
+    "source_sha": "23372049f40750609a2aec32c9f01dee17fce4f7",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2024/11/21/uphc020801402024-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/appellate-side/2006/09/13/hcbm010318252005-1": {
+    "title": "Appeal for a longer sentence",
+    "summary": "The court rejected the request to increase the sentence. It considered the existing punishment appropriate.",
+    "background": "The appeal concerned the severity of the sentence.",
+    "evidence": "See the passage containing “punishment awarded is proper”.",
+    "source_sha": "2134e7f1bfc3de9cdbbbe0f6155f1a0fec0f79ff",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2006/09/13/hcbm010318252005-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/appellate-side/2023/09/27/hcbm010146152022-1": {
+    "title": "Unconditional withdrawal after arguments",
+    "summary": "The court allowed the petitioner to withdraw without conditions and closed the petition.",
+    "background": "After hearing arguments, the court indicated it was unwilling to grant the requested relief. The lawyer then asked to withdraw.",
+    "evidence": "See the passage containing “withdraw the Petition unconditionally”.",
+    "source_sha": "e68d123bd3fec8bfcea2bc5b39ef32ec9eebc8f0",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2023/09/27/hcbm010146152022-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/appellate-side/2025/08/12/hcbm010407322025-2": {
+    "title": "Withdrawal ends the related interim application",
+    "summary": "After hearing arguments, the judge indicated an unwillingness to grant relief. The applicant withdrew, and the court closed both the main application and the related temporary request.",
+    "evidence": "See the passage containing “interim application also”.",
+    "source_sha": "99d9d99f127d309151651877316f225a54d50a08",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2025/08/12/hcbm010407322025-2.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did withdrawal of the main request leave the interim application open?"
+  },
+  "high-courts/bombay/appellate-side/2025/10/06/hcbm010506292025-1": {
+    "title": "Challenging an order through revision",
+    "summary": "The applicant could take the challenge to the court that hears revision applications. Time spent here could be considered under section 14. The judge asked for a prompt decision on any request to excuse delay.",
+    "background": "The court considered revision a potentially effective way to challenge the order.",
+    "evidence": "See the passage containing “approach the revisional Court”.",
+    "source_sha": "e4abe29802bd965941b115aa76f3f39d4d1ac550",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2025/10/06/hcbm010506292025-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/appellate-side/2026/04/15/hcbm010147922026-3": {
+    "title": "Criminal appeal filed 226 days late",
+    "summary": "The court excused the 226-day delay and directed the registry to register the appeal. The appeal itself remained undecided.",
+    "background": "The judge considered both lawyers’ submissions and the reasons in the application. The text reflects a correction dated 22 April 2026.",
+    "evidence": "See the passage containing “Criminal Appeal be registered”.",
+    "source_sha": "b9511c8ac74ee77f77bda84dca36d3e3d65371b7",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2026/04/15/hcbm010147922026-3.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/aurangabad/2009/06/16/hcbm030265352006-1": {
+    "title": "Corporation allowed to appeal after 230 days of delay",
+    "summary": "The court gave the corporation permission to appeal in both matters and excused the 230-day delay in each.",
+    "background": "The corporation was responsible for acquisition claims and had a direct interest in the cases. The court accepted the reasons given for the delay.",
+    "evidence": "See the passage containing “delay of 230 days”.",
+    "source_sha": "3b2603c3c159ef27cdacec013a2c2cfc8d79e9a8",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2009/06/16/hcbm030265352006-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/aurangabad/2013/01/30/hcbm030032582013-1": {
+    "title": "Fresh notice to four respondents",
+    "summary": "The court ordered fresh notices for 1 March 2013 and allowed hand delivery. The applicant had to file sworn proof of service by 28 February.",
+    "background": "Respondents 1 and 18 to 20 had yet to receive notice.",
+    "evidence": "See the passage containing “Re-issue notice”.",
+    "source_sha": "693c9c5c680fe80fdc776a75cbb47a31fd1b1bea",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2013/01/30/hcbm030032582013-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/aurangabad/2017/09/11/hcbm030372612017-1": {
+    "title": "Transfer to the principal seat in Bombay",
+    "summary": "The court directed the registry to transfer the case to Bombay immediately.",
+    "background": "Both sides referred to a Supreme Court order calling for a special bench.",
+    "evidence": "See the passage containing “Principal seat at Bombay immediately”.",
+    "source_sha": "5178eab87548bf20d38f48a68b7e50a8115ccb59",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2017/09/11/hcbm030372612017-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/aurangabad/2022/02/21/hcbm030048512022-1": {
+    "title": "Withdrawal to seek regular bail after charge sheet",
+    "summary": "The court closed both applications and allowed the applicants to apply for regular bail in the appropriate court. This order did not grant bail.",
+    "background": "Counsel reported that a charge sheet had been filed while the applications were pending.",
+    "evidence": "See the passage containing “for regular bail”.",
+    "source_sha": "aca9f459c47be18ea602bb96b2a2f87b6aa39aea",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2022/02/21/hcbm030048512022-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/aurangabad/2025/01/29/hcbm030049492003-1": {
+    "title": "Final opportunity for appellants to appear",
+    "summary": "The court postponed the appeal to 13 February 2025. It warned that the appeal would be dismissed if nobody appeared for the appellants then.",
+    "background": "Nobody represented the appellants at this hearing.",
+    "evidence": "See the passage containing “If none appears”.",
+    "source_sha": "67fd34a725246c4d5bdd3a19645061b20d1a346a",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2025/01/29/hcbm030049492003-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/aurangabad/2025/04/25/hcbm030046792025-2": {
+    "title": "Four weeks for the Aurangabad recovery officer to decide",
+    "summary": "The recovery officer’s lawyer offered to decide the pending application within four weeks. The court made that deadline binding and left every underlying issue open.",
+    "evidence": "See the passage containing “All the issues are kept open”.",
+    "source_sha": "ec11b7c3de78b43354f0f1e815d593205d0513d4",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2025/04/25/hcbm030046792025-2.md",
+    "reviewed": "2026-12-26",
+    "issue": "When would the recovery officer at the Aurangabad tribunal decide the application?"
+  },
+  "high-courts/bombay/kolhapur/2010/04/15/hcbm070071782009-1": {
+    "title": "First appeal admitted with a document deadline",
+    "summary": "The court agreed to hear the appeal promptly and waived printing. It required copies of the case papers and decree form within one year of 15 April 2010. Missing that deadline would automatically end the appeal.",
+    "background": "The order set filing requirements for First Appeal 283 of 2009.",
+    "evidence": "See the passage containing “within a period of one year”.",
+    "source_sha": "d84d7fa1ed60c2c05c25e9997812acea341ebd8f",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/kolhapur/2010/04/15/hcbm070071782009-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/nagpur/2024/02/02/hcbm040279822023-1": {
+    "title": "Four-day delay excused in arbitration appeal",
+    "summary": "The court accepted the explanation for filing the arbitration appeal four days late. This decision dealt only with the delay.",
+    "evidence": "See the passage containing “4 days’ delay”.",
+    "source_sha": "92a0b807969bb018c6d89c139cff7d3da81236ea",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/nagpur/2024/02/02/hcbm040279822023-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the arbitration appeal proceed despite the missed deadline?"
+  },
+  "high-courts/bombay/nagpur/2024/04/16/hcbm040055102024-1": {
+    "title": "Pre-arrest bail application withdrawn after hearing",
+    "summary": "After reviewing the investigation papers, the judge indicated that bail was unlikely. Counsel then asked to withdraw. The court closed the application without granting bail.",
+    "evidence": "See the passage containing “disinclination to grant bail”.",
+    "source_sha": "a277781d69ae36a2084b3554d6cab52205f0cc01",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/nagpur/2024/04/16/hcbm040055102024-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What happened to the request for protection from arrest?"
+  },
+  "high-courts/bombay/original-side/2012/04/11/hcbm020179742011-1": {
+    "title": "Two weeks to appeal under the Land Revenue Code",
+    "summary": "The court closed the writ petition and said a time limit could not block an appeal filed under the Code within two weeks of 11 April 2012.",
+    "background": "The judges considered the appeal procedure under the Code the appropriate route.",
+    "evidence": "See the passage containing “within a period of two weeks”.",
+    "source_sha": "78afc6b110f3501a4ff31f68f6ffeca050d127f9",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/original-side/2012/04/11/hcbm020179742011-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/original-side/2014/12/24/hcbm020045932012-1": {
+    "title": "Income tax appeal raises no further substantial question",
+    "summary": "The judges dismissed the appeal without costs. They found that a companion decision and the Godrej & Boyce ruling covered the issues. The assessing officer had been directed to follow the law and that ruling.",
+    "evidence": "See the passage containing “substantial question of law”.",
+    "source_sha": "14a58fe0377b85de6d6acfd291f7d7c1e3fdfe3e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/original-side/2014/12/24/hcbm020045932012-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did the tax appeal raise a substantial legal question that earlier decisions had left open?"
+  },
+  "high-courts/bombay/original-side/2023/07/13/hcbm020366352022-1": {
+    "title": "Time protected for a tribunal claim",
+    "summary": "The court allowed withdrawal so the petitioner could approach the Central Administrative Tribunal. Time spent on the petition up to 13 July 2023 would be excluded when calculating the filing deadline.",
+    "background": "The petitioner wanted to pursue the matter before the tribunal.",
+    "evidence": "See the passage containing “excluded for the purpose of limitation”.",
+    "source_sha": "d7621c5d1e9bfb153f7affe080cfd0c624093e5c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/original-side/2023/07/13/hcbm020366352022-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/calcutta/appellate-side/2026/10/06/wbchca0516462026-1": {
+    "title": "Withdrawal ends any temporary relief",
+    "summary": "The court dismissed the petition as withdrawn and lifted any temporary order in force.",
+    "background": "Counsel presented a communication dated 10 October 2026 saying the petitioner no longer wanted to proceed.",
+    "evidence": "See the passage containing “Interim order, if any”.",
+    "source_sha": "15d40f83ffd8f5646978181bd92d3a39d724c011",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/calcutta/appellate-side/2026/10/06/wbchca0516462026-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/calcutta/original-side/2023/08/22/wbchco0042742016-1": {
+    "title": "Enforcement proceedings dismissed for nonappearance",
+    "summary": "The court dismissed EC/426/2016 and all connected applications. It also lifted any temporary orders.",
+    "background": "Nobody appeared or asked for more time even when the matter was called again. The court considered the warning list sufficient notice.",
+    "evidence": "See the passage containing “dismissed for default”.",
+    "source_sha": "7d43ed70e4d354ff37aba429902e2f8dade1ae84",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/calcutta/original-side/2023/08/22/wbchco0042742016-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/chhattisgarh/principal/2019/07/09/cghc010280652016-1": {
+    "title": "Revision closed after the trial judgment",
+    "summary": "The court dismissed the revision because the trial court had already given its final judgment, leaving no practical purpose for this challenge.",
+    "background": "The respondent’s lawyer reported that the trial judgment was delivered on 16 May 2019.",
+    "evidence": "See the passage containing “revision is dismissed”.",
+    "source_sha": "8b84a6689acadfebb781501d41c6ee1e22812265",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/chhattisgarh/principal/2019/07/09/cghc010280652016-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2020/08/25/gjhc240645502019-4": {
+    "title": "Detention challenge premature without an order",
+    "summary": "Counsel acknowledged that no detention order had been made. The court dismissed the challenge as premature and immediately ended any temporary protection.",
+    "evidence": "See the passage containing “no order of detention”.",
+    "source_sha": "b2aa8d7db42b47b5cb923fb3f108a5798eb63d49",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2020/08/25/gjhc240645502019-4.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the petitioner challenge detention before an order had been issued?"
+  },
+  "high-courts/jharkhand/principal/2017/03/16/jhhc010138092015-1": {
+    "title": "Hearing postponed over discrepancies in a State filing",
+    "summary": "The judge listed the matter for final disposal on 20 January 2017. The order set a hearing date without deciding the dispute.",
+    "background": "The petitioner’s lawyer pointed out discrepancies in a supplementary affidavit. State counsel asked for more time.",
+    "evidence": "See the passage containing “Post the matter”.",
+    "source_sha": "422a153db21eabe4a1ce0a11462993c2a9ebd35f",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/jharkhand/principal/2017/03/16/jhhc010138092015-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/jharkhand/principal/2018/02/20/jhhc010007962017-1": {
+    "title": "Bail refused because applicants were described as absconding",
+    "summary": "The judge refused bail at this stage, stating that the two applicants were absconding. The criminal charges remained undecided.",
+    "background": "The applicants sought bail while criminal proceedings were pending in Hazaribagh.",
+    "evidence": "See the passage containing “on bail at this stage”.",
+    "source_sha": "313e99552bfc38babc58bdbc13bd04d2b6164625",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/jharkhand/principal/2018/02/20/jhhc010007962017-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/appellate-side/2011/03/07/hcbm010071812011-1": {
+    "title": "Arrest warrant paused until the Vasai hearing",
+    "summary": "The court temporarily stopped enforcement of the warrant until 14 March 2011. Counsel promised that the applicant would appear before the magistrate that day to request cancellation. The warrant itself was not cancelled here.",
+    "evidence": "See the passage containing “arrest warrant shall not be executed”.",
+    "source_sha": "3204fa58ab71a566e8c3c81bf7f83c5089f7ca08",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/03/07/hcbm010071812011-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Would the arrest warrant be enforced before the applicant could ask the magistrate to cancel it?"
+  },
+  "high-courts/bombay/appellate-side/2011/03/22/hcbm010028872011-1": {
+    "title": "Settlement request lacked evidence of agreement",
+    "summary": "The applicant wanted to settle the criminal case by agreement. The court closed the application because nothing showed both sides had agreed. The complainant bank was unrepresented.",
+    "evidence": "See the passage containing “agreed to compound”.",
+    "source_sha": "81a0f49b8dbcd8d7f0f702c131e208f46a4bc0a0",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/03/22/hcbm010028872011-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Was there evidence that both sides had agreed to settle the criminal case?"
+  },
+  "high-courts/bombay/appellate-side/2011/04/25/hcbm010079822011-1": {
+    "title": "Review rejected despite excusing 24 days of delay",
+    "summary": "The judge accepted the late filing but found no reason to reconsider the order of 1 October 2010 after hearing both sides. That earlier decision remained in place.",
+    "evidence": "See the passage containing “no reason to review”.",
+    "source_sha": "422b7be8bfe257f1354815736359ea880309a894",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/04/25/hcbm010079822011-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did the judge see grounds to change the earlier order even if late filing was excused?"
+  },
+  "high-courts/bombay/appellate-side/2011/06/16/hcbm010226222010-1": {
+    "title": "Application dismissed after two unanswered calls",
+    "summary": "Nobody appeared for the applicant even when the case was called a second time. The judge dismissed the application for failure to pursue it.",
+    "evidence": "See the passage containing “second call”.",
+    "source_sha": "bc979f04e8c3b0767845c166e3b20f03173897fe",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/06/16/hcbm010226222010-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What happened when nobody appeared for the applicant?"
+  },
+  "high-courts/bombay/appellate-side/2011/07/15/hcbm010193032011-1": {
+    "title": "State appeal accepted for hearing",
+    "summary": "After reviewing the record, the judges agreed to hear the appeal and directed action under section 390 of the Code of Criminal Procedure. They did not decide the appeal here.",
+    "evidence": "See the passage containing “Appeal is admitted”.",
+    "source_sha": "6346956ee020e1239923d0177e48268689ac12c5",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/07/15/hcbm010193032011-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Was the court willing to hear the State’s appeal?"
+  },
+  "high-courts/bombay/appellate-side/2011/08/08/hcbm010272522011-1": {
+    "title": "Six months to decide criminal appeal 48/2009",
+    "summary": "The court directed the appellate court to decide the pending appeal as soon as possible, within six months of 8 August 2011. This resolved the request for a quicker decision.",
+    "evidence": "See the passage containing “six months from today”.",
+    "source_sha": "163d0179fca4b87704e281526f1738379c5a0f68",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/08/08/hcbm010272522011-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "How quickly did the appellate court have to decide the pending appeal?"
+  },
+  "high-courts/bombay/appellate-side/2011/09/13/hcbm010088602011-1": {
+    "title": "Unscheduled application taken up and withdrawn",
+    "summary": "The judge added the matter to the day’s list, then closed it at the applicant’s request. The order gives no ruling on the underlying dispute.",
+    "evidence": "See the passage containing “Taken on today”.",
+    "source_sha": "82929da06d6e35fe6daa0240dab067e3385009c3",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/09/13/hcbm010088602011-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What did the judge do after adding the application to the hearing list?"
+  },
+  "high-courts/bombay/appellate-side/2011/10/10/hcbm010036072009-1": {
+    "title": "Stay refused after possession changed hands",
+    "summary": "The court refused a stay because possession had already been taken. It left the applicant free to seek a separate order protecting the property, to be assessed on its own merits.",
+    "evidence": "See the passage containing “protecting the property”.",
+    "source_sha": "1b653ce893bbb6c059439adbfbfc0bd7fb6022a3",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/10/10/hcbm010036072009-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the court pause an action that had already taken place?"
+  },
+  "high-courts/bombay/appellate-side/2011/11/09/hcbm010193991996-1": {
+    "title": "Petition over old Solapur correspondence dismissed",
+    "summary": "The court found that the passage of time had left nothing practical to decide about the challenged correspondence. It closed the petition without awarding costs.",
+    "evidence": "See the passage containing “passage of time”.",
+    "source_sha": "351dafe1cc1ec1556955393102c0d7439792b040",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/11/09/hcbm010193991996-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did the challenge to the Solapur letters still need a decision?"
+  },
+  "high-courts/bombay/appellate-side/2011/11/16/hcbm010268522011-1": {
+    "title": "Challenge ends after externment order withdrawn",
+    "summary": "The State reported that the order of 7 March 2011 requiring the person to stay out of an area had been withdrawn. The court closed the petition because nothing remained to decide.",
+    "evidence": "See the passage containing “order of externment”.",
+    "source_sha": "da4619b5cd4d5bd437630f88325f78ebec246133",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/11/16/hcbm010268522011-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Was there anything left to decide once the authorities withdrew the restriction?"
+  },
+  "high-courts/bombay/appellate-side/2012/01/06/hcbm010088032011-1": {
+    "title": "Restriction on entering Dongri remains in place",
+    "summary": "The applicant wanted to enter the Dongri police area because family lived there. The judge refused to relax the bail condition at this stage, citing the applicant’s history and earlier complaints.",
+    "evidence": "See the passage containing “relax the condition”.",
+    "source_sha": "91c9d2f716f7a868c888101979b2f8a9353190aa",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/01/06/hcbm010088032011-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the applicant enter the restricted area to be near family?"
+  },
+  "high-courts/bombay/appellate-side/2012/03/28/hcbm010071442012-1": {
+    "title": "Renewed bail request refused but appeal expedited",
+    "summary": "An earlier bail request had failed and the judges found no change in circumstances. They refused bail again but directed that the appeal be listed for final hearing in the week of 18 June 2012.",
+    "evidence": "See the passage containing “no change in the circumstances”.",
+    "source_sha": "7f29c041f5744dde5ac6a23377995d2075a0c14e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/03/28/hcbm010071442012-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Had anything changed since the court last refused bail?"
+  },
+  "high-courts/bombay/appellate-side/2012/04/11/hcbm010148302012-1": {
+    "title": "Flat purchaser may continue the writ petition",
+    "summary": "The purchaser could take the original petitioner’s place. The judge relied on the sale agreement and lack of objection, excluded the bracketed part of request (a) and required the paperwork to be amended within two weeks.",
+    "evidence": "See the passage containing “substituted in place”.",
+    "source_sha": "660751d61d79ac4a25e52e496b52260940507fd1",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/04/11/hcbm010148302012-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the flat purchaser take over the existing petition?"
+  },
+  "high-courts/bombay/appellate-side/2012/06/26/hcbm010214772012-1": {
+    "title": "Anticipatory bail unnecessary for a bailable cable TV offence",
+    "summary": "The judge held that a previous police report alone did not make this a repeat offence. The alleged offence was bailable, so the court rejected the request for anticipatory bail as unnecessary.",
+    "evidence": "See the passage containing “The offence is bailable”.",
+    "source_sha": "1bab9e9e0e645a48557875ff7d7b8f0ac7cfd573",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/06/26/hcbm010214772012-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did an earlier police report make the alleged conduct a repeat offence?"
+  },
+  "high-courts/bombay/appellate-side/2012/10/01/hcbm010466022011-1": {
+    "title": "Fresh petition permitted with all arguments open",
+    "summary": "The court allowed withdrawal and expressly permitted a new petition. Both sides remained free to raise their arguments again.",
+    "evidence": "See the passage containing “All contentions”.",
+    "source_sha": "3c7d62059fa08e97ad9a4fdf0efb35fc24f08085",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/10/01/hcbm010466022011-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the petitioner file again after withdrawing?"
+  },
+  "high-courts/bombay/appellate-side/2012/11/30/hcbm010470172011-1": {
+    "title": "Petition withdrawn after an out-of-court settlement",
+    "summary": "The petitioner instructed counsel by letter to withdraw after the parties settled privately. The court closed the petition on that basis.",
+    "evidence": "See the passage containing “amicably settled”.",
+    "source_sha": "c7fbf972a6c8532a3d6ffa35d9beccefa4de1449",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/11/30/hcbm010470172011-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Why did the petitioner ask to end the case?"
+  },
+  "high-courts/bombay/appellate-side/2012/12/03/hcbm010457932012-1": {
+    "title": "Writ petition 10627/2011 restored",
+    "summary": "The judge recalled the order dated 25 October 2012 and reopened the writ petition. The respondents raised no objection after hearing about the difficulty described in the affidavit.",
+    "evidence": "See the passage containing “restored back to file”.",
+    "source_sha": "bad3b530986efe160376ffea23b28430185e1285",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/12/03/hcbm010457932012-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Would the judge reopen the writ petition?"
+  },
+  "high-courts/bombay/appellate-side/2012/12/11/hcbm010425552012-1": {
+    "title": "Trial timetable directed after withdrawal",
+    "summary": "Counsel withdrew after the judge indicated the application would fail. The court closed the application and instructed the trial judge to set a schedule and complete the trial accordingly.",
+    "evidence": "See the passage containing “programme of the trial”.",
+    "source_sha": "5212c8c04ba53f391f9308e4eac04bfd22a9c50d",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/12/11/hcbm010425552012-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What directions remained for the trial judge after withdrawal?"
+  },
+  "high-courts/bombay/appellate-side/2012/12/13/hcbm010398232012-1": {
+    "title": "Six weeks to answer a pending representation",
+    "summary": "The petitioner was waiting for a response to a request dated 23 August 2012. The court ordered respondent 2 to consider it and communicate the decision within six weeks, leaving the outcome open.",
+    "evidence": "See the passage containing “within six weeks”.",
+    "source_sha": "f3e3eee56038e9796e8d1b66bbc66f955d419f1d",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2012/12/13/hcbm010398232012-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "How long could the authority take to answer the petitioner?"
+  },
+  "high-courts/bombay/appellate-side/2013/01/04/hcbm010348632005-1": {
+    "title": "Expedited hearing without a fixed date",
+    "summary": "The court declined to promise a firm hearing date because older petitions were waiting. This petition already had priority and would go on the final hearing list when ready.",
+    "evidence": "See the passage containing “already been expedited”.",
+    "source_sha": "d54fb8b0af24eba23c94356994f79f2efe873d73",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/01/04/hcbm010348632005-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the court promise a fixed hearing date for a petition already given priority?"
+  },
+  "high-courts/bombay/appellate-side/2013/03/11/hcbm010088492013-1": {
+    "title": "Petition restored on condition filing defects are fixed",
+    "summary": "The court recalled its earlier order and reopened the petition. The applicant had two weeks to resolve all objections raised by the filing office.",
+    "evidence": "See the passage containing “removes all office objections”.",
+    "source_sha": "89abf54304d743acf010ab428668d4ab7bd7731e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/03/11/hcbm010088492013-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What did the applicant have to do to keep the petition open?"
+  },
+  "high-courts/bombay/appellate-side/2013/04/01/hcbm010268052012-1": {
+    "title": "Earlier bail and sentence suspension resolve application",
+    "summary": "The court closed the application because an earlier order dated 22 August 2012 had already granted bail and suspended the substantive sentence.",
+    "evidence": "See the passage containing “substantive sentence”.",
+    "source_sha": "dfaf1c014e740ee0b90727045111951d8af94cc4",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/04/01/hcbm010268052012-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Had the court already dealt with bail and suspension of the sentence?"
+  },
+  "high-courts/bombay/appellate-side/2013/06/14/hcbm010055732013-1": {
+    "title": "Other remedies available for reported threats",
+    "summary": "The judges declined to resolve disputed facts about alleged threats because another effective remedy was available. They dismissed the petition and ordered a copy sent to the petitioner in jail.",
+    "evidence": "See the passage containing “forwarded to the Petitioner in Jail”.",
+    "source_sha": "a2cd27f16d1e6cbd8d16f81a5342d78c66f35d63",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/06/14/hcbm010055732013-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Would the judges decide disputed facts about threats in this petition?"
+  },
+  "high-courts/bombay/appellate-side/2013/07/02/hcbm010169352013-1": {
+    "title": "Challenge involving the Kolhapur cooperatives registrar",
+    "summary": "After reviewing the registrar’s order of 19 July 2011 and the relief sought, the judge dismissed the petition without awarding costs. The brief ruling gives no further reasons.",
+    "evidence": "See the passage containing “District Deputy Registrar”.",
+    "source_sha": "c3e0507f8a3d9db53e1bc2911528d0078707eb47",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/07/02/hcbm010169352013-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did the registrar’s order justify the relief sought?"
+  },
+  "high-courts/bombay/appellate-side/2013/07/09/hcbm010261692013-1": {
+    "title": "Eight days of protection to pursue an appeal",
+    "summary": "The court allowed withdrawal so the petitioner could appeal if permitted by law. The corporation had to pause further steps for eight days. The temporary protection would then end.",
+    "evidence": "See the passage containing “period of eight days”.",
+    "source_sha": "106820cb260935d997264908a6ada5eed7300b07",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/07/09/hcbm010261692013-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "How long would the temporary protection last after withdrawal?"
+  },
+  "high-courts/bombay/appellate-side/2013/07/10/hcbm010198042012-1": {
+    "title": "Other proceedings permitted on the same dispute",
+    "summary": "The judge allowed the petitioner to withdraw and left open the option of bringing appropriate proceedings over the same events.",
+    "evidence": "See the passage containing “same cause of action”.",
+    "source_sha": "3463831d0a9257fdcbcabdccb9358349921e601a",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/07/10/hcbm010198042012-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the petitioner bring other proceedings over the same events?"
+  },
+  "high-courts/bombay/appellate-side/2013/09/06/hcbm010356802013-1": {
+    "title": "Withdrawal with permission to use another procedure",
+    "summary": "The court closed the matter at the requesting party’s initiative and allowed an appropriate alternative proceeding. It did not specify which procedure to use.",
+    "evidence": "See the passage containing “adopt appropriate proceedings”.",
+    "source_sha": "67d2e19342a238252758a382536e98944693bca1",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/09/06/hcbm010356802013-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did withdrawal prevent the party from pursuing another procedure?"
+  },
+  "high-courts/bombay/appellate-side/2013/10/03/hcbm010457902010-1": {
+    "title": "Late filing excused after interest undertaking",
+    "summary": "The applicants promised to forgo interest for the period of delay. Taking that promise and the stated reasons into account, the court excused the delay and allowed requests (a) to (c).",
+    "evidence": "See the passage containing “not claiming interest”.",
+    "source_sha": "af41f8c009fb9e1c10427427a634135285a57079",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/10/03/hcbm010457902010-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Would the court excuse the delay if the applicants gave up interest for that period?"
+  },
+  "high-courts/bombay/appellate-side/2013/11/19/hcbm010433742013-1": {
+    "title": "Newspaper notices allowed for two respondents",
+    "summary": "The applicant could serve respondents 1(e) and 1(f) through the Mumbai editions of Free Press Journal and Navshakti. The court also allowed registered post with acknowledgement for respondent 1(d).",
+    "evidence": "See the passage containing “substituted service”.",
+    "source_sha": "4155aaa525030b07ea34876e2e2a9c76dea37c91",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/11/19/hcbm010433742013-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "How could notice be delivered to the remaining respondents?"
+  },
+  "high-courts/bombay/appellate-side/2014/01/28/hcbm010371162013-1": {
+    "title": "Appeal filed 43 days late",
+    "summary": "After hearing both sides, the court accepted the reasons given for filing 43 days late. The ruling resolved the timing issue without deciding the appeal.",
+    "evidence": "See the passage containing “delay of 43 days”.",
+    "source_sha": "58cde2ddc42433f06e033f4be4681b43e0405a58",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2014/01/28/hcbm010371162013-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did the applicants explain the missed appeal deadline?"
+  },
+  "high-courts/bombay/appellate-side/2014/04/02/hcbm010083912014-1": {
+    "title": "Review refused while the main petition remained open",
+    "summary": "The judge found no basis to excuse the delay or grant review. The main writ petition was separately listed for final hearing on 7 April 2014. The applicants’ lawyer had to inform the other lawyers.",
+    "evidence": "See the passage containing “7th April 2014”.",
+    "source_sha": "ad8fb43241d5e380d8a0ff7d735c90e8bcd1f15e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2014/04/02/hcbm010083912014-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What would happen to the main petition if review was refused?"
+  },
+  "high-courts/bombay/appellate-side/2014/07/04/hcbm010111972014-1": {
+    "title": "Relief on request to recall a partial dismissal",
+    "summary": "The appeal had been dismissed against respondent 1 on 19 September 2013. The judge found sufficient grounds and granted request (a) in the recall application, without awarding costs.",
+    "evidence": "See the passage containing “sufficient cause”.",
+    "source_sha": "aa4e968604c117f85dd96ccf4d5d3e51c96190d0",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2014/07/04/hcbm010111972014-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the applicants challenge the registrar’s dismissal concerning respondent 1?"
+  },
+  "high-courts/bombay/appellate-side/2014/09/02/hcbm010292552014-1": {
+    "title": "Surrender deadline set after withdrawal",
+    "summary": "The applicants had to surrender before the magistrate before 5 pm on 11 September 2014. The court allowed withdrawal and explicitly left the merits undecided.",
+    "evidence": "See the passage containing “shall surrender”.",
+    "source_sha": "a3a3d83a73485d503c1ef4cb36dda11d2fbfaf8d",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2014/09/02/hcbm010292552014-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "When did the applicants have to appear before the magistrate to surrender?"
+  },
+  "high-courts/bombay/appellate-side/2015/01/13/hcbm010495972014-1": {
+    "title": "Faster appeal hearing granted instead of bail",
+    "summary": "The appeal was already on the final hearing list. The judges refused to suspend the prison sentence or grant bail, but agreed to speed up the appeal.",
+    "evidence": "See the passage containing “hearing of the appeal is expedited”.",
+    "source_sha": "2877b27b61a98ffc1b8f93e84c42e9cbc314a70c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2015/01/13/hcbm010495972014-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Would the judges grant bail pending appeal or hear the appeal sooner?"
+  },
+  "high-courts/bombay/appellate-side/2015/02/13/hcbm010261992013-1": {
+    "title": "Rejection based on a companion criminal application",
+    "summary": "The judge rejected the request for the reasons given that day in criminal application 219 of 2013. This order does not repeat those reasons.",
+    "evidence": "See the passage containing “219 of 2013”.",
+    "source_sha": "ae61c1e6fdac9830e1ff287ad8b95f7b0177d226",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2015/02/13/hcbm010261992013-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Where did the judge explain the reasons for rejection?"
+  },
+  "high-courts/bombay/appellate-side/2015/07/08/hcbm010271952015-1": {
+    "title": "Anticipatory bail request redirected to Solapur",
+    "summary": "The applicant had gone straight to the High Court. The judge allowed withdrawal so the applicant could first approach the Sessions Court in Solapur. No bail was granted here.",
+    "evidence": "See the passage containing “Sessions Court, Solapur”.",
+    "source_sha": "240006edc5ae82283ed0b8c83dcf6ea5e5a9e5bc",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2015/07/08/hcbm010271952015-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the applicant first seek protection from arrest in Solapur?"
+  },
+  "high-courts/bombay/appellate-side/2015/09/15/hcbm010384562015-1": {
+    "title": "Intervention refused in a closed public interest case",
+    "summary": "The court said the applicant could no longer join the public interest litigation because it had ended. Other grievances could be raised in separate, appropriate proceedings.",
+    "evidence": "See the passage containing “Intervention in disposed of PIL”.",
+    "source_sha": "c00cfc95bdf34f7a57323a9523cb4a3a051346a2",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2015/09/15/hcbm010384562015-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could a person join public interest litigation after it had ended?"
+  },
+  "high-courts/bombay/appellate-side/2015/09/30/hcbm010270602015-1": {
+    "title": "Correction to the September 2015 student admission order",
+    "summary": "With both sides agreeing, the judges removed the words “admitted the students who have already” from paragraph 3 of the 8 September 2015 order. This was a wording correction.",
+    "evidence": "See the passage containing “paragraph 3”.",
+    "source_sha": "3a574600801211a8466c6fb515fdc65c46a6bd0a",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2015/09/30/hcbm010270602015-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What wording changed in the earlier order?"
+  },
+  "high-courts/bombay/appellate-side/2015/10/01/hcbm010364132015-1": {
+    "title": "Respondent can be notified through a Satara newspaper",
+    "summary": "The court permitted notice to respondent 1 through Aikya. The notice had to give the date of 20 October 2015 and warn that the petition might be decided at the first hearing.",
+    "evidence": "See the passage containing “publishing notice”.",
+    "source_sha": "a179401f412e392a71525876a633e2221cbc5cae",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2015/10/01/hcbm010364132015-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What did the published notice have to tell respondent 1?"
+  },
+  "high-courts/bombay/appellate-side/2015/10/16/hcbm010102072015-1": {
+    "title": "Review petition and civil application withdrawn together",
+    "summary": "The court accepted counsel’s request to withdraw both proceedings. It closed the review petition and the related application without deciding the review.",
+    "evidence": "See the passage containing “both are dismissed”.",
+    "source_sha": "c719103eca03fdd64ed9ad770ee8f177ed13455c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2015/10/16/hcbm010102072015-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Which proceedings did counsel ask to withdraw?"
+  },
+  "high-courts/bombay/appellate-side/2015/12/02/hcbm010288732014-1": {
+    "title": "Application 348 of 2014 withdrawn on instructions",
+    "summary": "The judge granted the lawyer’s request to withdraw the application. The dismissal records that withdrawal and gives no finding on the underlying claim.",
+    "evidence": "See the passage containing “Leave granted”.",
+    "source_sha": "c171d38e391b2b7248f327e15b82847a98a36044",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2015/12/02/hcbm010288732014-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did the court decide the application on its merits?"
+  },
+  "high-courts/bombay/appellate-side/2016/01/14/hcbm010084912008-1": {
+    "title": "Writ petition withdrawn on written instructions",
+    "summary": "The court dismissed the petition as withdrawn after counsel reported written instructions dated 14 December 2015. The order records no decision on the merits.",
+    "evidence": "See the passage containing “written instructions”.",
+    "source_sha": "7c825d841566acbb3370ee3f13902b5ec0abe32c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2016/01/14/hcbm010084912008-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What led counsel to request withdrawal?"
+  },
+  "high-courts/bombay/appellate-side/2016/04/05/hcbm010140282016-1": {
+    "title": "Requests granted in criminal application 428 of 2016",
+    "summary": "The court granted the two requests labelled (a) and (b). The order does not reproduce them, so the precise relief cannot be determined from this text alone.",
+    "evidence": "See the passage containing “Prayer Clauses”.",
+    "source_sha": "93af76bfbfaa1eb9792ffa772d9d0df8ca62e51c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2016/04/05/hcbm010140282016-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Which parts of the request did the court grant?"
+  },
+  "high-courts/bombay/appellate-side/2016/04/13/hcbm010168642002-1": {
+    "title": "First Appeal 1239/2002 put back one week",
+    "summary": "The judicial registrar postponed the matter for one week. The entry records the respondent’s lawyer as present and contains no decision on the appeal.",
+    "evidence": "See the passage containing “S.O. to 1 week”.",
+    "source_sha": "3b17e85f747f2d760557d22edd8b30e7547c2fc1",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2016/04/13/hcbm010168642002-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did the registrar decide the appeal or change the hearing date?"
+  },
+  "high-courts/bombay/appellate-side/2016/05/03/hcbm010092142016-1": {
+    "title": "Bail request may be refiled before the Sessions Court",
+    "summary": "The judge allowed the applicant to withdraw and submit a fresh bail application to the Sessions Court. The question of bail remained open.",
+    "evidence": "See the passage containing “fresh one before the Sessions Court”.",
+    "source_sha": "12b7decc76345a31ef5be8aba01ef28b26d11186",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2016/05/03/hcbm010092142016-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the applicant seek bail again in the Sessions Court?"
+  },
+  "high-courts/bombay/appellate-side/2016/12/09/hcbm010147842012-1": {
+    "title": "December 2016 listing for final hearing",
+    "summary": "Respondent 2 asked for an early hearing. The court directed that the petition be listed for final hearing in the week beginning 13 December 2016 and closed the scheduling request.",
+    "evidence": "See the passage containing “Final Hearing Board”.",
+    "source_sha": "714a6620cb419915b8cb873ece9d9f3559c96900",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2016/12/09/hcbm010147842012-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "When would the petition go on the final hearing list?"
+  },
+  "high-courts/bombay/appellate-side/2017/07/28/hcbm010267102006-1": {
+    "title": "Civil applications dismissed when applicants did not appear",
+    "summary": "Nobody represented the applicants when the matters were called. The judge dismissed the applications for that procedural reason without ruling on the underlying claims.",
+    "evidence": "See the passage containing “dismissed for default”.",
+    "source_sha": "cde3ef39f03cf3cde25976ded52da1aea46af0b6",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2017/07/28/hcbm010267102006-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Why did the civil applications end?"
+  },
+  "high-courts/bombay/appellate-side/2017/09/25/hcbm010416602014-1": {
+    "title": "Property to remain unchanged during second appeal",
+    "summary": "The court agreed to examine whether the first appeal court was right to reverse the 2003 trial decision. It ordered both sides to keep the property as it was and gave the appellants 12 weeks to file the lower court papers. Printing was waived.",
+    "evidence": "See the passage containing “maintain status-quo”.",
+    "source_sha": "bfb62ba176819f6fe9a2981c20283c4c9dd01518",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2017/09/25/hcbm010416602014-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Was the first appeal court right to reverse the trial decision of 6 August 2003?"
+  },
+  "high-courts/bombay/appellate-side/2018/04/04/hcbm010298442016-1": {
+    "title": "Compensation withdrawal subject to repayment with interest",
+    "summary": "The complainant could withdraw deposited compensation after giving an undertaking acceptable to the registrar. If the revision challenges succeeded, the money had to be returned to court within four weeks with 6% annual interest.",
+    "evidence": "See the passage containing “interest at the rate”.",
+    "source_sha": "dad3edafdcf3fbee01171b10d2b5ec179d6c23a3",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2018/04/04/hcbm010298442016-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What repayment promise was required before the complainant could take the compensation?"
+  },
+  "high-courts/bombay/appellate-side/2018/06/07/hcbm010508202016-1": {
+    "title": "Adding a deceased respondent’s legal representatives",
+    "summary": "The registrar allowed the application to add the legal representatives and required the change within three weeks. The request was timely, the other side had received a copy and no objection had arrived.",
+    "evidence": "See the passage containing “Amendment be carried out”.",
+    "source_sha": "22674aee5c49f349db271e3f384acebf9351eb6d",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2018/06/07/hcbm010508202016-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the deceased respondent’s legal representatives be added to the case?"
+  },
+  "high-courts/bombay/appellate-side/2018/08/20/hcbm010213152018-1": {
+    "title": "Appeal reopened with two weeks to fix filing defects",
+    "summary": "The judge excused the delay and set aside the 15 January 2018 order. The appeal was restored on condition that the applicant resolve the filing office’s objections within two weeks.",
+    "evidence": "See the passage containing “Appeal from Order is restored”.",
+    "source_sha": "c19f8bf486b41b3c2bb808051adb4be55a2a5fce",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2018/08/20/hcbm010213152018-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What condition applied when the court reopened the appeal?"
+  },
+  "high-courts/bombay/appellate-side/2018/10/08/hcbm010317962018-1": {
+    "title": "Fresh application permitted after forensic reports",
+    "summary": "The DNA and forensic laboratory reports were still pending. The court allowed withdrawal with permission to apply again once the reports arrived.",
+    "evidence": "See the passage containing “DNA report”.",
+    "source_sha": "7e0ddc197ca5b1da0fc001475f234652646abe7b",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2018/10/08/hcbm010317962018-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the applicant return once the pending reports arrived?"
+  },
+  "high-courts/bombay/appellate-side/2018/10/12/hcbm010241672018-1": {
+    "title": "Late deposit permitted in the Mangaon proceedings",
+    "summary": "An earlier ₹14,000 payment direction appeared to remain unfulfilled. The court allowed deposit in Mangaon or wherever the case was pending. The other side could still raise objections about the delay.",
+    "evidence": "See the passage containing “delay in payment”.",
+    "source_sha": "d14b4f9aa876e55261c68371720d7cc8f6427f3e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2018/10/12/hcbm010241672018-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could a late deposit be made without taking away the other side’s right to object?"
+  },
+  "high-courts/bombay/appellate-side/2018/11/27/hcbm010281252018-1": {
+    "title": "Unconditional withdrawal of two 2018 proceedings",
+    "summary": "The applicant asked to withdraw civil application 418 of 2018 and review petition 17877 of 2018 without conditions. The judge closed both proceedings.",
+    "evidence": "See the passage containing “unconditionally”.",
+    "source_sha": "d4000dfec384a89fcb9746545f8a88455e3a893f",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2018/11/27/hcbm010281252018-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Which proceedings did the applicant ask to end without conditions?"
+  },
+  "high-courts/bombay/appellate-side/2019/01/24/hcbm010506682016-1": {
+    "title": "Stay depends on insurer depositing the full amount",
+    "summary": "The court paused enforcement provided the insurer deposited the entire amount with the tribunal within six weeks. Otherwise the pause would automatically end. The court also ordered the existing ₹25,000 deposit transferred to the tribunal.",
+    "evidence": "See the passage containing “stay to stand automatically”.",
+    "source_sha": "cd09f6eb0ae80c3a0392da15a04fd39a35bf0297",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2019/01/24/hcbm010506682016-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What did the insurer have to do to keep enforcement on hold?"
+  },
+  "high-courts/bombay/appellate-side/2019/01/30/hcbm010031102019-1": {
+    "title": "Petitioners plan alternative proceedings",
+    "summary": "The petitioners said they intended to pursue another legal route. The court permitted withdrawal of these petitions without deciding what would happen in any future case.",
+    "evidence": "See the passage containing “Petitions allowed”.",
+    "source_sha": "4bfe61d32e0a63515873b87d36ba738d6f498a24",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2019/01/30/hcbm010031102019-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Why did the petitioners want to withdraw?"
+  },
+  "high-courts/gujarat/principal/2018/07/02/gjhc240353302018-2": {
+    "title": "Dismissal limited to a small compensation claim",
+    "summary": "The court dismissed this appeal over compensation of ₹1,01,100. It expressly preserved First Appeal 688/2018 and said the ruling should not be treated as a precedent.",
+    "background": "The court considered the amount involved small and limited the ruling to these facts.",
+    "evidence": "See the passage containing “shall not be treated as precedent”.",
+    "source_sha": "8117e766580631761ecbff70d7c8c1e0ff7f1573",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/07/02/gjhc240353302018-2.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2018/07/10/gjhc240379402018-1": {
+    "title": "Revenue appeal filed before a tribunal ruling",
+    "summary": "The court dismissed the appeal as wrongly filed. The tribunal had yet to rule on the taxpayer’s cross-objection.",
+    "background": "The Revenue’s own lawyer drew attention to the missing decision.",
+    "evidence": "See the passage containing “not passed any order”.",
+    "source_sha": "0fb3da5bfdc241a68272c5ae1665a06dff3b2a54",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/07/10/gjhc240379402018-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2018/07/12/gjhc240221272018-6": {
+    "title": "Permission to challenge the Rajkot acquittal decision",
+    "summary": "After reviewing the decision of 30 November 2017 in two criminal appeals, the judge allowed the complainant to appeal. The order gave permission to challenge the decision without reversing it.",
+    "evidence": "See the passage containing “Leave as prayed for”.",
+    "source_sha": "19b4d9ce0f97072c27768eee101d745f9dfa410f",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/07/12/gjhc240221272018-6.md",
+    "reviewed": "2026-12-26",
+    "issue": "Could the complainant challenge the acquittal decision in two criminal appeals?"
+  },
+  "high-courts/gujarat/principal/2018/08/01/gjhc240425262013-1": {
+    "title": "Two petitions closed after the dispute fell away",
+    "summary": "The judge closed both petitions, ended the notices and lifted any temporary orders.",
+    "background": "Counsel reported on instructions that neither petition still served a purpose.",
+    "evidence": "See the passage containing “Both the petitions”.",
+    "source_sha": "8c9d628849fb309f82f26bf1daa14908e9601f14",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/08/01/gjhc240425262013-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2018/08/27/gjhc240421182018-2": {
+    "title": "Permission to appeal granted before a separate admission hearing",
+    "summary": "After considering both sides’ filings, the judge allowed the applicant to bring an appeal and directed that it be listed the following day for the court to decide whether to hear it.",
+    "evidence": "See the passage containing “posted for admission”.",
+    "source_sha": "3e2c82a73d0206370d9b580c0100ff7df2c599fb",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/08/27/gjhc240421182018-2.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did permission to bring the appeal also settle whether it would be heard?"
+  },
+  "high-courts/gujarat/principal/2018/10/29/gjhc240544992018-1": {
+    "title": "Land entry dispute moves toward a civil remedy",
+    "summary": "The court allowed withdrawal of the petition about a land record entry. It did not decide who held rights over the land.",
+    "background": "The petitioner wanted to pursue a civil remedy concerning the property.",
+    "evidence": "See the passage containing “pursue civil remedy”.",
+    "source_sha": "6bc1634c17198f1e1de37ea26dfbcbbcd8540e5d",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/10/29/gjhc240544992018-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2018/11/19/gjhc240680692018-1": {
+    "title": "Parole request for meditation",
+    "summary": "The court refused parole for meditation, saying the request did not establish a sufficient basis for leave.",
+    "background": "The petitioner requested time away from custody for meditation.",
+    "evidence": "See the passage containing “parole leave”.",
+    "source_sha": "c7248dbfc30422010acc8934e5952689bc3fc8d2",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/11/19/gjhc240680692018-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2018/12/10/gjhc240620122018-2": {
+    "title": "Detention challenge closed after revocation",
+    "summary": "The court closed the petition because the detention order had already been revoked.",
+    "background": "The government lawyer reported that the responsible authority had cancelled the order.",
+    "evidence": "See the passage containing “revoked the order”.",
+    "source_sha": "0bc2c2655a57144c6be7ccdf44f878101c6b72a1",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/12/10/gjhc240620122018-2.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2019/06/27/gjhc240415472019-1": {
+    "title": "Withdrawal to pursue criminal procedure remedies",
+    "summary": "The court allowed the petitioner to withdraw and pursue appropriate remedies under criminal procedure law. It expressly left the merits undecided.",
+    "background": "The request referred to sections 36, 154, 156(3) and 200 of the Code of Criminal Procedure.",
+    "evidence": "See the passage containing “not examined the merits”.",
+    "source_sha": "97804e7120fec1049f5b842a4f4052546df8adfb",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2019/06/27/gjhc240415472019-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2019/07/01/gjhc240414392019-1": {
+    "title": "Proposed fresh application before the Sessions Court",
+    "summary": "The court closed this application after the applicants chose not to pursue it. Their lawyer wanted to file again in the Sessions Court.",
+    "background": "Counsel reported that a charge sheet had yet to be filed.",
+    "evidence": "See the passage containing “before the Sessions Court”.",
+    "source_sha": "02b217ae350175b20e227d72d0a02d11b82d4455",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2019/07/01/gjhc240414392019-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2019/08/14/gjhc240175472019-2": {
+    "title": "First appeal can proceed after a 308-day delay",
+    "summary": "The court excused the late filing and directed that the appeal receive a number and take its place in the queue. The appeal itself remained open.",
+    "background": "After hearing both sides, the court accepted the explanation for the delay.",
+    "evidence": "See the passage containing “delay of 308 days”.",
+    "source_sha": "047b73e507bcc2fe11bbe9803e2cafa21cd02732",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2019/08/14/gjhc240175472019-2.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2019/08/29/gjhc240771532018-1": {
+    "title": "Public order assessment required before possible detention",
+    "summary": "The court allowed withdrawal and immediately lifted temporary protection. It told the authority to consider the offences and risk to public order before ordering detention. The petitioner could challenge any later order.",
+    "evidence": "See the passage containing “breach of public order”.",
+    "source_sha": "bb8ad2571fdeb9b6a3d436deb8dcfc67e1c154e3",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2019/08/29/gjhc240771532018-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "What must the authority consider before making a detention order?"
+  },
+  "high-courts/gujarat/principal/2019/09/20/gjhc240654302018-3": {
+    "title": "Appeal closed after the underlying suit ended",
+    "summary": "The court closed the appeal because the trial court had already finished the suit. It discharged the notice and made no costs order.",
+    "background": "The appellant’s lawyer reported the trial court’s decision.",
+    "evidence": "See the passage containing “disposed of the Suit”.",
+    "source_sha": "f9944cd786afed99e12d207a40fd22640030ed4e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2019/09/20/gjhc240654302018-3.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2019/10/03/gjhc240528852019-2": {
+    "title": "Fresh trial court application after charge sheet",
+    "summary": "The judge permitted withdrawal and a fresh application in the trial court. This order did not decide that future application.",
+    "background": "The lawyer explained that a charge sheet had since been filed.",
+    "evidence": "See the passage containing “before the concerned Trial Court”.",
+    "source_sha": "e55f25ef5cdf7a07aaeaf6b89d6c190703ab84b6",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2019/10/03/gjhc240528852019-2.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2019/11/22/gjhc240553522018-1": {
+    "title": "Application closed following acquittal at trial",
+    "summary": "The court dismissed the application because it no longer served a purpose. The acquittal had already occurred at trial.",
+    "background": "The applicant’s lawyer reported that the trial was over.",
+    "evidence": "See the passage containing “already acquitted”.",
+    "source_sha": "bc8fe88549fdf8d14f0f5c2b4b6b4113116be987",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2019/11/22/gjhc240553522018-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2019/11/25/gjhc240641172019-2": {
+    "title": "Settlement with Bagasara Municipality ends petition",
+    "summary": "The court accepted a letter reporting settlement with the municipality, allowed the petitioner to withdraw and discharged the notice.",
+    "evidence": "See the passage containing “settled with the Bagasara Municipality”.",
+    "source_sha": "b1a66cf21f0865b9c231f758d4bf9b141337076a",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2019/11/25/gjhc240641172019-2.md",
+    "reviewed": "2026-12-26",
+    "issue": "What changed after the petitioner settled with the municipality?"
+  },
+  "high-courts/gujarat/principal/2020/01/29/gjhc240061612020-1": {
+    "title": "Criminal application 1966/2020 closed without a merits ruling",
+    "summary": "The court closed the application and expressly left the underlying issues undecided.",
+    "background": "The applicant’s lawyer chose not to pursue the request.",
+    "evidence": "See the passage containing “not examined the merits”.",
+    "source_sha": "c2d1947912d3af9f644faea98397ba1ecaa50042",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2020/01/29/gjhc240061612020-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2020/10/20/gjhc240414892020-3": {
+    "title": "Fresh challenge to section 386 of municipal law",
+    "summary": "The court allowed withdrawal with permission to bring a fresh petition questioning the validity of section 386. This order left the provision’s validity undecided.",
+    "background": "The petitioner wanted to follow the approach taken in Special Civil Application 10747 of 2020.",
+    "evidence": "See the passage containing “Section 386”.",
+    "source_sha": "a929e31864163add0d2134430911be60d3e8528f",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2020/10/20/gjhc240414892020-3.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2020/11/02/gjhc240294852020-4": {
+    "title": "Notice discharged after withdrawal of application 11779/2020",
+    "summary": "The court permitted withdrawal and ended the notice it had issued.",
+    "background": "The applicants asked to withdraw after the court heard the lawyers.",
+    "evidence": "See the passage containing “Notice discharged”.",
+    "source_sha": "de34cb18593b6c9c2a97d6df22fc5daf3161bb78",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2020/11/02/gjhc240294852020-4.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2020/12/09/gjhc240571992020-1": {
+    "title": "Criminal application 18480/2020 withdrawn after arguments",
+    "summary": "The court accepted the request to withdraw and closed the application without deciding the underlying dispute.",
+    "background": "The lawyer requested withdrawal after arguing the matter for some time.",
+    "evidence": "See the passage containing “After arguing the matter”.",
+    "source_sha": "5622c3e07d6e56ac05f2fbe898ff155066dc1176",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2020/12/09/gjhc240571992020-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2020/12/16/gjhc240586322020-1": {
+    "title": "Parole for agricultural work refused",
+    "summary": "The judge found the farming request insufficient and noted earlier parole from 29 March to 6 July 2020. The court declined to release the applicant again at this stage.",
+    "evidence": "See the passage containing “agricultural operations”.",
+    "source_sha": "d39d4cd1cd3afb18dd01d8abacd021c4d885784f",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2020/12/16/gjhc240586322020-1.md",
+    "reviewed": "2026-12-26",
+    "issue": "Did the proposed farm work justify another period of parole?"
+  },
+  "high-courts/gujarat/principal/2021/02/15/gjhc240055132021-1": {
+    "title": "Permission to file a special criminal application",
+    "summary": "The court allowed withdrawal so the petitioners could seek the same relief through a special criminal application. It expressed no view on the merits.",
+    "background": "The petitioners wanted to change the type of proceeding while keeping the same subject and request.",
+    "evidence": "See the passage containing “file Special Criminal Application”.",
+    "source_sha": "41ab157142c5d4a33f248768c879aba9de4aff92",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2021/02/15/gjhc240055132021-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2021/03/17/gjhc240388782020-6": {
+    "title": "Criminal revision filed 136 days late",
+    "summary": "The court accepted the explanation in the application, particularly paragraph 2, and excused the delay. The ruling did not decide the criminal revision itself.",
+    "evidence": "See the passage containing “136 days”.",
+    "source_sha": "793cb68d8e5b6639fa139c5c611f633a13792b8b",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2021/03/17/gjhc240388782020-6.md",
+    "reviewed": "2026-12-26",
+    "issue": "Was the reason for filing the criminal revision late sufficient?"
+  },
+  "high-courts/gujarat/principal/2021/12/14/gjhc240666952021-1": {
+    "title": "Fresh petition permitted against an existing detention order",
+    "summary": "The court allowed withdrawal and expressly preserved the right to file a new challenge to the detention order.",
+    "background": "The detention order had already been issued against the petitioner.",
+    "evidence": "See the passage containing “liberty is reserved”.",
+    "source_sha": "d497df79bf93db2d73913c63167360c09bfbe395",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2021/12/14/gjhc240666952021-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2022/02/21/gjhc240054862022-1": {
+    "title": "Applicants may return to the appropriate forum",
+    "summary": "The applicants could withdraw and bring proceedings before the appropriate forum at a suitable stage. The court left the merits open.",
+    "background": "Their lawyer requested permission to pursue that alternative route.",
+    "evidence": "See the passage containing “appropriate forum”.",
+    "source_sha": "8c9995564cdaf81a4e5ebb40915c61a181fc623e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2022/02/21/gjhc240054862022-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2022/06/07/gjhc240251002022-1": {
+    "title": "Section 14 order removes the need for a petition",
+    "summary": "The court allowed withdrawal after the District Magistrate issued an order under section 14.",
+    "background": "The petitioner’s lawyer said the reason for bringing the petition had fallen away.",
+    "evidence": "See the passage containing “District Magistrate”.",
+    "source_sha": "05c17e59166dc609abf974680d149c73afe2a56e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2022/06/07/gjhc240251002022-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2022/06/27/gjhc240388082017-6": {
+    "title": "Appeal can be revived if the suit is restored",
+    "summary": "The court closed the appeal because the underlying suit had been dismissed for default on 29 August 2019. If the suit was reopened, the appellants could ask to revive the appeal by filing a note with the registry.",
+    "evidence": "See the passage containing “revival of this appeal”.",
+    "source_sha": "0a18f4eca7af74e949dd18e0fbc0461489f79b69",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2022/06/27/gjhc240388082017-6.md",
+    "reviewed": "2026-12-26",
+    "issue": "What would happen to the appeal if the underlying suit were reopened?"
+  },
+  "high-courts/gujarat/principal/2025/06/24/gjhc240388112025-1": {
+    "title": "Late filing excused in criminal application 11693/2025",
+    "summary": "The court accepted the explanation for missing the deadline. This resolved the delay application alone.",
+    "background": "Both sides were heard. The brief order gives no further details about the reason for delay.",
+    "evidence": "See the passage containing “Sufficient cause”.",
+    "source_sha": "a02943976eb6f52f3a3524b63aa66abeec27b8ce",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2025/06/24/gjhc240388112025-1.md",
+    "reviewed": "2026-12-26"
+  },
+  "high-courts/gujarat/principal/2026/09/25/gjhc240723542026-1": {
+    "title": "Two-week deadline to decide a parole request",
+    "summary": "The court allowed withdrawal and instructed the authority to decide the pending request within two weeks. The authority still had to decide whether to grant leave.",
+    "background": "A parole application was already pending with the authority.",
+    "evidence": "See the passage containing “within a period of two weeks”.",
+    "source_sha": "fdc9fcf16894412eed2062c7f4d908d9b76997c4",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2026/09/25/gjhc240723542026-1.md",
+    "reviewed": "2026-12-26"
   }
 }
