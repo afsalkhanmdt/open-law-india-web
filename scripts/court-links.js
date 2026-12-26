@@ -68,6 +68,11 @@ function courtConnections(id,cnr,date,original){
     const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;
   };
   const link=(parent,title,href)=>{const el=make(parent,'a',title);el.href=href;return el};
+  function heading(panel,title,count){
+    const bar=panel.querySelector('summary');
+    make(bar,'span',title);
+    if(count)make(bar,'span',String(count)).className='court-count';
+  }
   const url=key=>'/laws/courts/order/?id='+key;
   const json=async path=>{const r=await fetch(path);if(!r.ok)throw Error();return r.json()};
   const match=id.match(/^high-courts\/([\w-]+\/[\w-]+)\/(\d{4}\/\d\d\/\d\d)\/([a-z]{4}\d{12})-(\d+)$/);
@@ -79,14 +84,21 @@ function courtConnections(id,cnr,date,original){
     const entries=new Set([current,...(db[code+' '+bench]||[])]);
     const sorted=[...entries].filter(s=>/^\d{4}\/\d\d\/\d\d\/\d+$/.test(s)).sort((a,b)=>a.slice(0,10).localeCompare(b.slice(0,10))||Number(a.slice(11))-Number(b.slice(11)));
     const multi=sorted.length>1;
-    make(panel,'summary',multi?'Case timeline · '+sorted.length+' archived orders':'Case timeline · only this order found');
-    make(panel,'p','Matched by CNR '+cnr+' and bench. The archive may omit hearings and later orders. Check the court record for current status.');
+    heading(panel,'Case timeline',sorted.length);
+    make(panel,'p',multi?'Archived orders for this case. Some hearings may be missing.':'Only this order was found in the archive for this case.');
     const list=make(panel,'ol');
     for(const item of sorted){
       const row=make(list,'li'),day=item.slice(0,10),no=item.slice(11);
-      const label=new Date(day.replaceAll('/','-')+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · Order '+no;
-      if(item===current)make(row,'strong',label+' · Viewing now').setAttribute('aria-current','page');
-      else link(row,label,url('high-courts/'+bench+'/'+day+'/'+code+'-'+no));
+      const here=item===current;
+      const entry=here?make(row,'div'):link(row,'',url('high-courts/'+bench+'/'+day+'/'+code+'-'+no));
+      entry.className='court-event';
+      const when=make(entry,'time',new Date(day.replaceAll('/','-')+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}));
+      when.dateTime=day.replaceAll('/','-');
+      make(entry,'span','Order '+no);
+      if(here){
+        entry.setAttribute('aria-current','page');
+        make(entry,'small','Current');
+      }
     }
     panel.hidden=false;
     panel.open=multi&&sorted.length<=5;
@@ -96,24 +108,24 @@ function courtConnections(id,cnr,date,original){
     const refs=courtCitations(original,catalog);
     if(!refs.size)return;
     const panel=byId('order-laws'),other=byId('related-orders'),related=new Map();
-    make(panel,'summary','Laws cited in this order · '+refs.size);
-    make(panel,'p','These are references in the text, including arguments by the parties. Check which version applied on the order date.');
+    heading(panel,'Laws cited',refs.size);
+    make(panel,'p','Citations may come from either party. Check the version in force on the order date.');
     const list=make(panel,'ul');
     for(const [ref,{key,number}] of refs){
-      const row=make(list,'li');
+      const row=make(list,'li');row.className='reference-row';
       let label;
       if(key==='constitution'){
         label='Article '+number+' · Constitution of India';
-        link(row,label,catalog.articles[number]);
+        link(row,'Article '+number,catalog.articles[number]);make(row,'span','Constitution of India');
       }else{
         const [name,act,sections]=catalog.acts[key];
         const section=sections?.[number];
         label='Section '+number+' · '+name;
         if(section){
           link(row,'Section '+number,'/reader/?path='+encodeURIComponent('laws/central/acts/'+key+'/'+section));
-          row.append(' · ');link(row,name,act);
+          link(row,name,act);
         }else{
-          row.append('Section '+number+' · ');
+          make(row,'span','Section '+number);
           const pdf=act.startsWith('https:');
           const a=link(row,name+(pdf?' (India Code PDF)':''),act);
           if(pdf)a.referrerPolicy='no-referrer';
@@ -127,16 +139,17 @@ function courtConnections(id,cnr,date,original){
     }
     panel.hidden=false;panel.open=refs.size<=4;
     if(!related.size)return;
-    make(other,'summary','Other orders citing these provisions · '+related.size);
-    make(other,'p','Selected from explained orders. Shared citations do not imply the same outcome.');
+    heading(other,'Related orders',related.size);
+    make(other,'p','These orders cite the same provisions. Outcomes may differ.');
     const rows=make(other,'ul');
     for(const [target,item] of [...related].sort((a,b)=>b[1].labels.length-a[1].labels.length)){
-      const row=make(rows,'li');link(row,item.title,url(target));make(row,'small',item.labels.join(' · '));
+      const row=make(rows,'li'),a=link(row,'',url(target));a.className='reference-row';
+      const title=make(a,'span',item.title);make(title,'small',item.labels.join(' · '));
     }
     other.hidden=false;
   }
   history().catch(()=>{if(match&&cnr){
-    const panel=byId('case-history');panel.replaceChildren();make(panel,'summary','Case timeline unavailable');
+    const panel=byId('case-history');heading(panel,'Case timeline unavailable');
     make(panel,'p','The archive index could not be loaded. The full order is available below.');panel.hidden=false;
   }});
   laws().catch(()=>{});

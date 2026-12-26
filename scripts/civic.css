@@ -530,3 +530,31 @@ details>.paper{border-top:1px solid var(--line);margin-top:10px;padding-top:12px
 #app .community .comment:target{border-top-color:var(--green)}
 #app .community .comment .comment{padding-inline-start:12px}
 #app .community:has(#idea) #ideas>.comment:first-of-type{border-top:0}
+
+/* Court links use the same disclosure controls as proposals. */
+.court-connections details[hidden]{display:none}
+.court-connections .court-count,.court-event small{display:inline-flex;align-items:center;background:var(--soft);color:var(--green);border-radius:99px;font-weight:650;font-size:.75rem;line-height:1.5;padding:1px 8px}
+.court-connections .proposal-disclosure>p{margin:0 0 10px;line-height:1.5;overflow-wrap:anywhere}
+.court-connections :is(ol,ul){list-style:none;margin:0 0 6px;padding:0}
+.court-connections li{margin:0;padding:0}
+.court-connections a{color:var(--green);text-decoration:none}
+.court-connections a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.court-connections ol li{position:relative;padding-left:18px}
+.court-connections ol li::before,.court-connections ol li::after{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;background:var(--line)}
+.court-connections ol li:first-child::before{top:50%}
+.court-connections ol li:last-child::before{bottom:50%}
+.court-connections ol li::after{top:50%;bottom:auto;transform:translateY(-50%);left:2px;width:8px;height:8px;border-radius:50%;background:var(--white);border:2px solid var(--green);box-sizing:border-box}
+.court-connections ol li:has([aria-current])::after{background:var(--green);box-shadow:0 0 0 3px var(--soft)}
+.court-connections .court-event{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;padding:8px;min-height:46px;line-height:1.35;font-size:.86rem;border-radius:8px}
+.court-event time{font-weight:640;color:var(--ink);font-variant-numeric:tabular-nums;min-width:6.1em}
+.court-event span{color:var(--muted);font-size:.8rem}
+.court-event[aria-current]{background:var(--soft)}
+.court-event small{margin-left:auto;padding:0;font-size:.72rem}
+.court-connections a.court-event::after,#related-orders .reference-row::after{content:"";width:7px;height:7px;border:solid var(--green);border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 3px 0 auto;flex:none}
+#order-laws .reference-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;line-height:1.4;padding:0}
+#order-laws .reference-row>:first-child{font-weight:650}
+#order-laws .reference-row>a{display:flex;align-items:center;padding:8px 0;min-height:44px}
+#related-orders .reference-row{font-weight:600;color:var(--ink);line-height:1.45}
+#related-orders small{margin-top:4px}
+@media(hover:hover){.court-connections a.court-event:hover{background:var(--soft)}#order-laws a:hover{text-decoration:underline}#related-orders a.reference-row:hover{color:var(--green)}}
+.court-reading-region:not(.court-focus) #court-tools{z-index:3}

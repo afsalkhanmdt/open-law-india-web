@@ -32,6 +32,29 @@ const server=http.createServer((req,res)=>{
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)
  assert.ok(!overflow,'Horizontal overflow: '+route+' '+width+' '+theme)
  }
+ // Exercise the actual reader with deterministic archive fixtures in both themes.
+ const cnr='TEST010002972024',path='/laws/courts/order/?id=high-courts/test/principal/2025/07/10/test010002972024-3'
+ await page.route('https://raw.githubusercontent.com/**',r=>r.fulfill({body:'---\ncourt: Test Court\ncnr: '+cnr+'\ndecided: 2025-07-10\n---\nArticle 226 of the Constitution of India. Section 135 of the Electricity Act, 2003.'}))
+ await page.route('**/assets/case-history/297.json',r=>r.fulfill({json:{'test010002972024 test/principal':Array.from({length:10},(_,i)=>'2025/07/'+(10+i)+'/'+(3+i))}}))
+ await page.route('**/assets/court-links.json',r=>r.fulfill({json:{
+   acts:{electricity:['The Electricity Act, 2003','/laws/central/acts/electricity-act-2003/',{'135':'sec-135.md'}]},
+   articles:{226:'/laws/constitution/art-226/'},related:{'constitution:226':[['high-courts/test/principal/2020/01/02/test010012342020-1','Application for review of a municipal decision']]}
+ }}))
+ await page.goto(origin+path)
+ await page.evaluate(t=>document.documentElement.dataset.theme=t,theme)
+ for(const id of ['case-history','order-laws','related-orders']){
+   const section=page.locator('#'+id)
+   await section.waitFor({state:'visible',timeout:5000})
+   if(!await section.evaluate(e=>e.open))await section.locator('summary').click()
+   assert.equal(await section.locator('summary .ui-icon').count(),1)
+   assert.ok(await section.evaluate(e=>e.scrollWidth<=e.clientWidth+2),id+' overflow '+width)
+ }
+ assert.equal(await page.locator('#case-history .court-event').count(),10)
+ assert.equal(await page.locator('#case-history [aria-current]').count(),1)
+ assert.equal(await page.locator('#case-history a').count(),9)
+ await page.unroute('https://raw.githubusercontent.com/**')
+ await page.unroute('**/assets/case-history/297.json')
+ await page.unroute('**/assets/court-links.json')
  }
  await page.close()
  }

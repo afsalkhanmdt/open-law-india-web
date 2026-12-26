@@ -518,17 +518,6 @@ def court_maps():
     shell=re.sub(r'<meta property="og:(?:title|description|url)"[^>]*>|<script type="application/ld\+json">.*?</script>',"",shell,flags=re.S)
     # The reader records its own privacy-preserving page view.
     shell=re.sub(r'<script>\s*\(function\(\)\{\s*const test=.*?</script>',"",shell,count=1,flags=re.S)
-    shell=shell.replace("</head>", """<style>
-.court-connections details[hidden]{display:none}
-.court-connections details{margin:.75rem 0;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;padding:0 1rem;overflow-wrap:anywhere}
-.court-connections summary{padding:.85rem 0;font-weight:650;cursor:pointer}
-.court-connections p,.court-connections small{display:block;font-size:.89rem;line-height:1.5;margin:.2rem 0 .7rem;opacity:.85}
-.court-connections ul,.court-connections ol{padding:0 0 0 1.1rem;margin:0 0 .7rem}
-.court-connections li{padding:.55rem .15rem;line-height:1.5}
-.court-connections a{text-decoration:underline;text-underline-offset:.18em}
-.court-connections ol{list-style:none;border-left:2px solid currentColor;padding-left:.85rem}
-.court-connections li:has([aria-current]){list-style:disc}
-</style></head>""",1)
     opening=re.search(r'<div id="app"[^>]*>',shell)
     closing=shell.index('</div></div></main>',opening.end())
     content=r"""<div class="court-reader"><a class="court-back" href="/laws/courts/">← Court judgments</a>
@@ -543,6 +532,9 @@ def court_maps():
 <div class="court-reading-heading"><h2 id="judgment-text">Full judgment</h2></div><div class="court-reading-region"><div id="court-tools" hidden><div class="court-compact-row"><button id="court-find" type="button" aria-label="Find in judgment" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><div id="court-pages" hidden><button id="court-prev" type="button" aria-label="Previous page">‹</button><select id="court-page-select" aria-label="Jump to page"></select><button id="court-next" type="button" aria-label="Next page">›</button></div><button id="court-fullscreen" type="button" aria-label="Full screen reading" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button><details class="court-more"><summary aria-label="Reading options">⋯</summary><div class="court-menu"><button type="button" id="court-font" hidden aria-label="Increase judgment text size" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19 10 4l7 15M6 13h8M17 10h5m-2.5-2.5v5"/></svg><span>Text size</span></button><button id="court-start" type="button" hidden>Jump to ruling</button><button id="court-print" type="button">Print / Save as PDF</button></div></details></div><progress id="court-progress" aria-label="Reading progress" max="1" value="0" hidden></progress><div id="court-search-panel" hidden><label for="court-query">Search judgment</label><input id="court-query" type="search" placeholder="Enter a word or phrase"><div class="court-tool-row"><button id="court-match-prev" type="button">Previous</button><span id="court-match-count" role="status"></span><button id="court-match-next" type="button">Next</button></div></div></div><article class="paper court-text" aria-label="Original judgment text">Loading the archived decision…</article></div>
 <p class="court-source"><a id="original">Archive source</a> · Indian court records via Dattam Labs, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Verify the text against the official copy.</p>
 <nav aria-label="Explore the legal archive"><h2>Explore Indian law</h2><ul><li><a href="/laws/courts/">Browse court judgments</a></li><li><a href="/laws/constitution/">Read the Indian Constitution</a></li><li><a href="/laws/central/acts/">Browse Central Acts</a></li><li><a href="/recent/">Latest legislative updates</a></li><li><a href="/proposals/">Explore citizen proposals</a></li></ul></nav></div>"""
+    for panel,icon in [('case-history','Clock'),('order-laws','Laws'),('related-orders','Layers')]:
+        content=content.replace(f'<details hidden id="{panel}"></details>',
+            f'<details hidden class="proposal-disclosure" id="{panel}"><summary>{civic.icon(icon)}</summary></details>')
     shell=shell[:opening.end()]+content+shell[closing:]
     script=r"""<script>
 (async()=>{
