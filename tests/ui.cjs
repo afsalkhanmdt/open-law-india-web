@@ -49,6 +49,13 @@ const server=http.createServer((req,res)=>{
    assert.equal(await section.locator('summary .ui-icon').count(),1)
    assert.ok(await section.evaluate(e=>e.scrollWidth<=e.clientWidth+2),id+' overflow '+width)
  }
+ const share=page.getByRole('button',{name:'Share',exact:true})
+ assert.equal(await share.count(),1)
+ assert.equal(await share.locator('svg.ui-icon').count(),1)
+ assert.equal(await share.innerText(),'')
+ await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.sharedOrder=data.url}}))
+ await share.click()
+ assert.equal(await page.evaluate(()=>window.sharedOrder),'https://openlawindia.org'+path)
  assert.equal(await page.locator('#case-history .court-event').count(),10)
  assert.equal(await page.locator('#case-history [aria-current]').count(),1)
  assert.equal(await page.locator('#case-history a').count(),9)

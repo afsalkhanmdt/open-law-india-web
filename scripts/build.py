@@ -520,10 +520,12 @@ def court_maps():
     shell=re.sub(r'<script>\s*\(function\(\)\{\s*const test=.*?</script>',"",shell,count=1,flags=re.S)
     opening=re.search(r'<div id="app"[^>]*>',shell)
     closing=shell.index('</div></div></main>',opening.end())
-    content=r"""<div class="court-reader"><a class="court-back" href="/laws/courts/">← Court judgments</a>
-<p id="court-label" class="court-label">Archived court decision</p><h1>Court order</h1><p id="meta" class="court-meta"></p>
-<div class="court-actions" hidden><button type="button" id="court-share"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/></svg> Share</button></div>
-<p id="court-feedback" role="status" hidden></p><div id="court-explanation"></div>
+    content=f"""<div class="court-reader"><div class="tools">
+<a href="/laws/courts/">{civic.icon('Back')}Court judgments</a>
+<button type="button" id="court-share" aria-label="Share" disabled>{civic.icon('Share')}</button></div>
+<div role="status" id="court-feedback" hidden></div>
+"""+r"""<p id="court-label" class="court-label">Archived court decision</p><h1>Court order</h1><p id="meta" class="court-meta"></p>
+<div id="court-explanation"></div>
 <div class="court-connections">
 <details hidden id="case-history"></details>
 <details hidden id="order-laws"></details>
@@ -741,7 +743,10 @@ def court_maps():
  paragraph.push(line);
  }
  flush();body.replaceChildren(fragment);
- document.querySelector('.court-actions').hidden=false;
+ // The generic share handler drops query parameters. Keep the order ID.
+ const shareOrder=document.querySelector('#court-share');
+ shareOrder.classList.add('share');
+ shareOrder.disabled=false;
  const font=document.querySelector('#court-font');font.hidden=false;
  const setFont=large=>{body.classList.toggle('large-text',large);font.setAttribute('aria-pressed',String(large));font.setAttribute('aria-label',large?'Restore judgment text size':'Increase judgment text size');font.querySelector('span').textContent=large?'Reset size':'Text size'};
  try{setFont(localStorage.getItem('oli-court-large')==='1')}catch(e){}
@@ -767,7 +772,7 @@ def court_maps():
  const find=()=>{clearMatches();const q=query.value.trim();if(!q){count.textContent='';return}const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){const value=node.nodeValue,lower=value.toLowerCase(),needle=q.toLowerCase();let pos=0,i=lower.indexOf(needle);if(i<0)continue;const f=document.createDocumentFragment();while(i>=0){f.append(document.createTextNode(value.slice(pos,i)));const mark=document.createElement('mark');mark.textContent=value.slice(i,i+q.length);f.append(mark);matches.push(mark);pos=i+q.length;i=lower.indexOf(needle,pos)}f.append(document.createTextNode(value.slice(pos)));node.replaceWith(f)}count.textContent=matches.length?matches.length+' matches':'No matches';if(matches.length)showMatch(0)};
  $('court-find').onclick=()=>{panel.hidden=!panel.hidden;$('court-find').setAttribute('aria-expanded',String(!panel.hidden));if(panel.hidden){clearMatches();query.value='';count.textContent=''}else query.focus()};
  query.addEventListener('input',find);$('court-match-prev').onclick=()=>showMatch(active-1);$('court-match-next').onclick=()=>showMatch(active+1);
- document.querySelector('#court-share').onclick=async()=>{const feedback=document.querySelector('#court-feedback');try{if(navigator.share){await navigator.share({title:document.title,url:canonical.href});return}await navigator.clipboard.writeText(canonical.href);feedback.textContent='Link copied.'}catch(e){if(e.name==='AbortError')return;feedback.textContent='Copy the page address from your browser to share.'}feedback.hidden=false};
+ shareOrder.onclick=async()=>{const feedback=document.querySelector('#court-feedback');try{if(navigator.share){await navigator.share({title:document.title,url:canonical.href});return}await navigator.clipboard.writeText(canonical.href);feedback.textContent='Link copied.'}catch(e){if(e.name==='AbortError')return;feedback.textContent='Copy the page address from your browser to share.'}feedback.hidden=false};
  // Only show a detailed explanation for the exact archive revision reviewed.
  async function explanation(){
    const reviewed=__REVIEWED_ORDERS__;
