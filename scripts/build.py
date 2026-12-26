@@ -919,7 +919,7 @@ def build():
         add(key,url,name,"Citizen draft · "+guide[0],body,"proposals")
     promoted=add_snapshots()
     props=head("Public proposals","Read a citizen draft and share your opinion. These drafts have no legal force.")
-    props+=link("Raise a public issue","/issues/","btn")+" "+link("Submit a proposal","/contribute/","btn outline")
+    props+='<div class="proposal-actions">'+link("Raise a public issue","/issues/","btn")+" "+link("Submit a proposal","/contribute/","btn outline")+'</div>'
     props+='<h2>Open for discussion</h2>'+civic.cards(records)+'<section id="saved"></section><div id="participation"></div>'
     if promoted:props+='<h2>Community working drafts</h2>'+cards(promoted)
     props+='<details><summary>How community drafts are selected</summary><p>Working drafts must have a screened clause, an official-domain reference, at least 24 hours for review, two published responses and a proposed amendment of at least 60 characters. Open reports on the draft pause selection. We check the source address only. Publication does not confirm the evidence, independent authorship, legal validity or public support.</p></details>'
@@ -1021,13 +1021,13 @@ def build():
     expected_enrichment.update(act_enrichment)
     groups={"pages":[],"laws":[],"proposals":[]}
     for url,(key,label,desc,body,group,index) in PAGES.items():
-        if key not in ('', 'laws') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
+        if key not in ('', 'laws', 'proposals') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
             summary="<section class='tldr' aria-label='TL;DR'><h2>In simple terms</h2><p>"+E(CATEGORY_SUMMARIES.get(key) or PLAIN_SUMMARIES[key])+"</p><small>AI-written explanation of the archived text. Verify the original and current legal status.</small></section>"
             body=body.replace("</h1>","</h1>"+summary,1)
         if url in expected_enrichment:
             item=expected_enrichment[url]
             summary="<section class='tldr' aria-label='TL;DR'><h2>In simple terms</h2><p>"+E(item["summary"])+"</p><small>Explanation, not the original legal text.</small></section>"
-            details="<section class='paper'><h2>What does this mean?</h2><p>"+E(item["explanation"])+"</p><h2>Example</h2><p>"+E(item["example"])+"</p><h2>Frequently asked question</h2><h3>"+E(item["question"])+"</h3><p>"+E(item["answer"])+"</p><p><a href='"+E(item["source"],quote=True)+"'>Reviewed source</a> · "+E(item["scope"])+" · Reviewed "+E(item["verified"])+"</p></section>"
+            details="<section class='paper'><h2>What does this mean?</h2><p>"+E(item["explanation"])+"</p><h2>Example</h2><p>"+E(item["example"])+"</p><h2>Frequently asked question</h2><h3>"+E(item["question"])+"</h3><p>"+E(item["answer"])+"</p><p class='review-note'><a href='"+E(item["source"],quote=True)+"'>Reviewed source</a> · "+E(item["scope"])+" · Reviewed "+E(item["verified"])+"</p></section>"
             body=re.sub(r"<section class='tldr'[^>]*>.*?</section>","",body,count=1,flags=re.S)
             body=body.replace("</h1>","</h1>"+summary+details,1)
             desc=item["summary"]

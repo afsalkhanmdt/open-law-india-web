@@ -377,7 +377,8 @@
   bar.append(follow)
   $('footer nav').append(link('Discussion RSS',endpoint+'/feed.xml?topic='+encodeURIComponent(topic)))
   const h=box.querySelector('h2')
-  if(h){
+  if(idea) feed.after(bar)
+  else if(h){
     const header=el('div','')
     header.className='discussion-header'
     h.before(header)

@@ -74,6 +74,10 @@
     steps[3]=[preview,...review]
     const heading=idea.parentElement.querySelector('h2')
     heading.tabIndex=-1
+    const progress=document.createElement('div')
+    progress.className='idea-progress'
+    progress.setAttribute('aria-hidden','true')
+    heading.after(progress)
     const back=Object.assign(document.createElement('button'),{type:'button',textContent:'Back'})
     const next=Object.assign(document.createElement('button'),{type:'button',textContent:'Continue',className:'btn'})
     const actions=document.createElement('div')
@@ -83,6 +87,7 @@
     let step=0
     function show(n,focus=true){
       step=n
+      progress.style.setProperty("--complete", (step+1)*25+"%")
       heading.textContent=(step+1)+' of 4 · '+labels[step]
       steps.forEach((group,i)=>group.forEach(el=>el.hidden=i!==step))
       const related=idea.querySelector('.related')

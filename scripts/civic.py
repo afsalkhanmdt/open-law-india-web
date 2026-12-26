@@ -137,7 +137,7 @@ def feed(events,pages):
         title=title[:1].upper()+title[1:]
         status=status.replace('Negatived','Rejected').replace('Introduced','Introduced for consideration')
         state_icon="Check" if status.lower().startswith(("passed","assented","notified","enacted")) else "FilePlus" if status.lower().startswith("introduced") else "Minus" if status.lower().startswith(("withdrawn","rejected")) else "Clock"
-        desc=pages[url][2]
+        desc=re.sub(r"\bDepartment department\b","Department",pages[url][2])
         short=desc[:155].rsplit(' ',1)[0]+'…' if len(desc)>155 else desc
         items+=f"""<article data-region="{esc(region)}"><div class="feed-meta"><small>{icon("Calendar")}{esc(human(day))} · {esc(region)}</small><small class="feed-state">{icon(state_icon)}{esc(status)}</small></div>
         <h3><a href="{esc(url)}"><span>{esc(title)}</span><span class="feed-chevron" aria-hidden="true">›</span></a></h3><p>{esc(short)}</p></article>"""
@@ -157,4 +157,4 @@ def updates(timeline):
     <div class="actions" id="filters"><button aria-pressed="true">{icon("Layers")}All</button><button>{icon("Laws")}Central</button><button>{icon("Pin")}My State</button><button>{icon("Proposals")}Proposals</button>
     <select hidden aria-label="Choose your state" id="state"><option value="">Choose a state</option></select></div>
     <div role="status" id="feed-status"></div>"""+timeline+"""<button hidden id="load">Load more</button>
-    <p><a href="https://sansad.in/ls/legislation/bills">Parliament register</a> · <a href="https://prsindia.org/bills/states">State bill index</a></p>"""
+    <p class="registers"><a href="https://sansad.in/ls/legislation/bills">Parliament register</a> <a href="https://prsindia.org/bills/states">State bill index</a></p>"""
