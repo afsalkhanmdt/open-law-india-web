@@ -271,13 +271,28 @@ def fetch_many(tasks):
         return dict(executor.map(fetch_optional,tasks))
 
 def write_xml(name,urls,index=False):
+    urls=sorted(set(urls))
+    # Cache by actual sitemap inputs, not build date or repository revision.
+    signature=hashlib.sha256(json.dumps(["xml-v1",SITE,index,urls],ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+    folder=CACHE/"sitemaps-v1"
+    folder.mkdir(parents=True,exist_ok=True)
+    cached=folder/name
+    stamp=folder/(name+".sha256")
+    if cached.is_file() and stamp.is_file() and stamp.read_text()==signature:
+        shutil.copyfile(cached,OUT/name)
+        print("Reused sitemap:",name,flush=True)
+        return
     ns="http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("",ns)
     root=ET.Element(f"{{{ns}}}"+("sitemapindex" if index else "urlset"))
-    for url in sorted(set(urls)):
+    for url in urls:
         entry=ET.SubElement(root,f"{{{ns}}}"+("sitemap" if index else "url"))
         ET.SubElement(entry,f"{{{ns}}}loc").text=SITE+url
     ET.ElementTree(root).write(OUT/name,encoding="utf-8",xml_declaration=True)
+    stamp.unlink(missing_ok=True)
+    shutil.copyfile(OUT/name,cached)
+    stamp.write_text(signature)
+    print("Generated sitemap:",name,flush=True)
 
 
 def bill_full_text(pdf):
