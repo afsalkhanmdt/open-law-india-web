@@ -129,6 +129,10 @@ function directoryHTML(p,page,rows,c,preview){
    const link=folder||name.endsWith('.md')?dirUrl(child):'https://github.com/afsalkhanmdt/open-law-india/blob/main/'+sourcePath(child);
    return '<a class="item" href="'+esc(link)+'"><span>'+esc(dirLabel(name.replace(/\.md$/i,'')))+'</span><small>'+(folder?'Folder':'Document')+' →</small></a>';
   }
+  if(typeof value==='string'&&/^new-[a-f0-9]{24}\.md$/.test(value)){
+   const ident=value.slice(4,-3);
+   return '<a class="item" href="/laws/courts/recent/'+ident+'/"><span>Collected judgment · '+esc(ident)+'</span><small>Document →</small></a>';
+  }
   if(typeof value!=='string'||!/^[-\w.]+(?:\/)?$/.test(value)||['.','..','./','../'].includes(value))throw Error('bad entry');
   const folder=value.endsWith('/'),name=folder?value.slice(0,-1):value.slice(0,-3);
   if(!folder&&!value.endsWith('.md'))throw Error('bad order');
