@@ -888,7 +888,16 @@ def build():
         add(k,ROUTES[k],name,desc,head(name)+notice()+link("Original article and version history",source(x["path"]))+markdown(t),"laws")
     for path,name in CATS:
         k="laws/"+path
-        rows=[(title(x["name"]),href("laws/"+x["path"])) for x in dirs[path]]
+        entries = dirs[path]
+        if path != "constitution":
+            def dated_entry(entry):
+                name = entry["name"]
+                match = re.search(r"(?<!\d)((?:18|19|20)\d{2})(?:[-_](\d{2})(?:[-_](\d{2}))?)?(?!\d)", name)
+                if match:
+                    return (0, *(-int(v or 0) for v in match.groups()), name.casefold())
+                return (1, 0, 0, 0, name.casefold())
+            entries = sorted(entries, key=dated_entry)
+        rows=[(title(x["name"]),href("laws/"+x["path"])) for x in entries]
         if path=="constitution":
             rows=[(label,url) for label,url in rows if label.lower()!="readme"]
             body=head(name)+'<div class="constitution-directory">'+listing(rows)+'</div>'+notice("Independent archive. Verify current law against official sources.")+link("Source directory",source(path,True))
