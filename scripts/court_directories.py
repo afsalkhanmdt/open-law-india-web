@@ -9,7 +9,18 @@ from collections import defaultdict
 from pathlib import Path
 
 ORDER = re.compile(rb'/laws/courts/order/\?id=((?:supreme-court/\d{4}/\d{2}|high-courts/[\w-]+/[\w-]+/\d{4}/\d{2}/\d{2}(?:/[\w-]+)*)/[\w.-]+)</loc>')
-SCHEMA = b'court-directory-v2'
+SCHEMA = b'court-directory-v3'
+
+def directory_sort(value):
+    name = value.rstrip('/')
+    # Dates and year/month/day folders newest first; undated names alphabetical.
+    match = re.search(r'(?<!\d)((?:18|19|20)\d{2})(?:[-_](\d{2})(?:[-_](\d{2}))?)?(?!\d)', name)
+    if match:
+        y, m, d = (int(x or 0) for x in match.groups())
+        return (not value.endswith('/'), 0, -y, -m, -d, name.casefold())
+    if value.endswith('/') and re.fullmatch(r'\d{2}', name) and 1 <= int(name) <= 31:
+        return (False, 0, 0, 0, -int(name), name)
+    return (not value.endswith('/'), 1, 0, 0, 0, name.casefold())
 
 def publish(files, cache, out):
     if __package__:
@@ -57,7 +68,7 @@ def publish(files, cache, out):
             def write(prefix, rows):
                 target = folder/prefix/'index.json.gz'
                 target.parent.mkdir(parents=True, exist_ok=True)
-                data = json.dumps({k: sorted(v, key=lambda s:(not s.endswith('/'),s)) for k,v in rows.items()}, separators=(',',':')).encode()
+                data = json.dumps({k: sorted(v, key=directory_sort) for k,v in rows.items()}, separators=(',',':')).encode()
                 if len(data) > 8*1024*1024:
                     raise ValueError('Oversized court directory shard: '+prefix)
                 target.write_bytes(gzip.compress(data, compresslevel=5, mtime=0))
