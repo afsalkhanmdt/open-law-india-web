@@ -567,3 +567,12 @@ details>.paper{border-top:1px solid var(--line);margin-top:10px;padding-top:12px
 .law-reader .court-sheet table{display:block;overflow:auto;max-width:100%}
 .law-reader .court-sheet a{text-decoration:underline;overflow-wrap:anywhere}
 @media print{.law-reader .court-sheet+.court-sheet{break-before:page}}
+
+/* Give each reading control its own column, including inside a details element. */
+#app .court-compact-row{display:grid;grid-template-columns:40px minmax(0,1fr) 40px 40px}
+#app .court-compact-row #court-fullscreen{grid-column:3;margin:0;width:40px;min-width:40px}
+#app .court-compact-row .court-more{grid-column:4;width:40px;min-width:0;max-width:40px}
+#app .court-compact-row .court-more>summary,#app .court-compact-row #court-find{width:40px;min-width:40px;box-sizing:border-box}
+#app .court-compact-row #court-pages{max-width:100%;min-width:0}
+#app .court-compact-row #court-page-select{width:auto;min-width:0;max-width:105px}
+#app .court-compact-row :is(#court-next,#court-prev){min-width:28px;padding-inline:2px}
