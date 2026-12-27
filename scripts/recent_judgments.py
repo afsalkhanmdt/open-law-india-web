@@ -91,16 +91,16 @@ def publish(archive, add, head, link, region):
     records.sort(reverse=True)
     title = "Recent court judgments"
     desc = "Browse Supreme Court and High Court documents by dataset upload date."
-    pages = (len(records) + 49) // 50
+    pages = 1
     def route(i):
         return "/" + BASE + (f"/page/{i}" if i > 1 else "") + "/"
     for i in range(1, pages + 1):
         body = '<nav class="crumbs" aria-label="Breadcrumb">'+link("Court judgments","/laws/courts/")+" / "+title+"</nav>"
         body += head(title,desc)
         start=(i-1)*50
-        body += '<p class="muted">'+str(start+1)+'–'+str(min(start+50,len(records)))+' of '+str(len(records))+' entries</p>'
+        body += '<p class="muted">'+str(start+1)+'–'+str(min(start+30,len(records)))+' of '+str(len(records))+' entries</p>'
         body += '<input type="search" class="filter" id="directory-filter" aria-label="Filter titles on this page" placeholder="Filter titles on this page"><p class="muted" id="directory-count" role="status"></p><div class="listing" id="directory-list">'
-        for stamp, court, label, url in records[start:start+50]:
+        for stamp, court, label, url in records[start:start+30]:
             body += '<a class="item" href="'+url+'"><span>'+E(label)+'</span><small>'+stamp.strftime("%d %b %Y")+' →</small></a>'
         body += """</div><script>(()=>{const q=document.getElementById('directory-filter'),items=document.querySelectorAll('#directory-list .item');q.addEventListener('input',()=>{let n=0;for(const item of items){const show=item.textContent.toLowerCase().includes(q.value.trim().toLowerCase());item.style.display=show?'':'none';if(show)n++}document.getElementById('directory-count').textContent=q.value?n+' matching entries':''})})();</script>"""
         if pages>1:
@@ -112,7 +112,38 @@ def publish(archive, add, head, link, region):
         if i==1 and notices:
             body+='<h2>From the Supreme Court website</h2><p class="muted">These links open the court viewer.</p><div class="listing">'
             body+="".join('<a class="item" href="'+E(url)+'"><span>'+E(label or date)+'</span><small>Source ↗</small></a>' for date,label,url in sorted(notices,reverse=True)[:25])+"</div>"
-        body+='<p>'+link("Collection and sources","https://github.com/"+REPO)+'</p>'
+        body+='<p>'+link("Browse all collected judgments","/laws/courts/recent/archive/","btn")+'</p><p>'+link("Collection and sources","https://github.com/"+REPO)+'</p>'
         add(route(i).strip("/"), route(i), title if i == 1 else f"{title} · Page {i}", desc, body, "laws")
+    # Keep the rolling feed bounded; archive by court level and upload month.
+    archive_base = BASE + "/archive"
+    buckets = {}
+    for row in records:
+        stamp, court, _, _ = row
+        buckets.setdefault((court, stamp.strftime("%Y/%m")), []).append(row)
+    root = head("Collected court judgments", "Browse by court and dataset upload month.")
+    for court, label in (("supreme", "Supreme Court"), ("high", "High Courts")):
+        root += "<h2>" + label + "</h2><div class=\"listing\">"
+        for level, month in sorted(buckets, reverse=True):
+            if level != court:
+                continue
+            slug = archive_base + "/" + court + "/" + month
+            rows = buckets[level, month]
+            root += link(month + " · " + str(len(rows)) + " judgments", "/" + slug + "/", "item")
+            total = (len(rows) + 49) // 50
+            for page in range(1, total + 1):
+                page_slug = slug + ("/page/" + str(page) if page > 1 else "")
+                body = head(label + " · " + month, "Dataset upload month, not necessarily decision month.")
+                body += link("All collected judgments", "/" + archive_base + "/")
+                body += '<div class="listing">'
+                for stamp, _, title, url in rows[(page-1)*50:page*50]:
+                    body += link(title, url, "item")
+                body += "</div>"
+                if page > 1:
+                    body += link("Previous", "/" + slug + ("/page/" + str(page-1) if page > 2 else "") + "/", "btn")
+                if page < total:
+                    body += link("Next", "/" + slug + "/page/" + str(page+1) + "/", "btn")
+                add(page_slug, "/" + page_slug + "/", label + " · " + month + " · Page " + str(page), "Collected judgments by upload month.", body, "laws")
+        root += "</div>"
+    add(archive_base, "/" + archive_base + "/", "Collected court judgments", "Browse collected judgments by upload month.", root, "laws")
     print("Published judgment documents:", len(records))
     return link(title, route(1), "item")
