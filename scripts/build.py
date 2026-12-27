@@ -297,7 +297,18 @@ def bill_full_text(pdf):
                 content=result.stdout.decode("utf-8",errors="replace").strip()
             if len(content)<200:raise ValueError("No usable text layer")
             return content
-        content=cached_text("pdf-v1",pdf,86400,extract)
+        # Legislative PDFs rarely change at an existing URL. Keep successful
+        # extractions for 30 days and retry unavailable sources once daily.
+        failure=CACHE/"pdf-fail-v1"/(hashlib.sha256(pdf.encode()).hexdigest()+".txt")
+        if failure.is_file() and time.time()-failure.stat().st_mtime<86400:
+            raise ValueError("Cached extraction failure")
+        try:
+            content=cached_text("pdf-v1",pdf,30*86400,extract)
+        except Exception:
+            failure.parent.mkdir(parents=True,exist_ok=True)
+            failure.touch()
+            raise
+        failure.unlink(missing_ok=True)
         return "<section class='bill-document'><h2>Full bill text</h2><p class='muted'>Automatically extracted from the source PDF. Formatting and characters may differ; consult the original for authoritative wording.</p><details open><summary>Read searchable document text</summary><pre>"+E(content)+"</pre></details></section>"
     except Exception as exc:
         print("Bill text unavailable:",pdf,type(exc).__name__)
