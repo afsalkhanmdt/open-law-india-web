@@ -3,12 +3,24 @@ from collections import defaultdict
 import gzip
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 
 ROOTS = ('central','constitution','regulators','states','tribunals','union-territories')
+
+def directory_sort(value):
+    name = value.rstrip('/')
+    # Dates and year/month/day folders newest first; undated names alphabetical.
+    match = re.search(r'(?<!\d)((?:18|19|20)\d{2})(?:[-_](\d{2})(?:[-_](\d{2}))?)?(?!\d)', name)
+    if match:
+        y, m, d = (int(x or 0) for x in match.groups())
+        return (not value.endswith('/'), 0, -y, -m, -d, name.casefold())
+    if value.endswith('/') and re.fullmatch(r'\d{2}', name) and 1 <= int(name) <= 31:
+        return (False, 0, 0, 0, -int(name), name)
+    return (not value.endswith('/'), 1, 0, 0, 0, name.casefold())
 
 def generate(records, folder):
     rows = defaultdict(list)
@@ -23,7 +35,7 @@ def generate(records, folder):
     shards = defaultdict(dict)
     for path, values in rows.items():
         key = hashlib.sha256(path.encode()).hexdigest()[:3]
-        shards[key][path] = sorted(values,key=lambda v:(not v.endswith('/'),v))
+        shards[key][path] = sorted(values,key=directory_sort)
     for key, data in shards.items():
         raw = json.dumps(data,separators=(',',':'),ensure_ascii=False).encode()
         if len(raw)>8*1024*1024:
@@ -36,7 +48,7 @@ def publish(revision, get, api, gh, cache, out):
     trees = {r['path']:r['sha'] for r in root['tree'] if r['type']=='tree' and r['path'] in ROOTS}
     if root['truncated'] or set(trees)!=set(ROOTS):
         raise ValueError('Incomplete law archive root')
-    version = hashlib.sha256(('laws-v1'+json.dumps(trees,sort_keys=True)).encode()).hexdigest()[:20]
+    version = hashlib.sha256(('laws-v2'+json.dumps(trees,sort_keys=True)).encode()).hexdigest()[:20]
     folder = cache/'law-directories'/version
     stats = folder/'stats.json'
     if not stats.exists():
