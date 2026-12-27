@@ -1,0 +1,23 @@
+name: Check production ballot reads
+on:
+  push:
+    branches: [diagnose/ballot-read-1227]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public totals and CORS
+        run: |
+          node <<'JS'
+          (async()=>{
+            for(const path of ['/votes?topic=proposals%2F2','/votes?topic=proposals%2Fnew-2','/votes?topic=proposals%2F3','/qualified']){
+              try{
+                const r=await fetch('https://openlawindia-community.afsalkhanmdt.workers.dev'+path,{headers:{Origin:'https://openlawindia.org'},signal:AbortSignal.timeout(12000)})
+                const body=await r.text()
+                console.log(path,r.status,r.headers.get('access-control-allow-origin'),r.headers.get('content-type'),path.startsWith('/votes')?body.slice(0,240):body.length)
+              }catch(e){console.log(path,e.message,e.cause?.code)}
+            }
+          })()
+          JS
