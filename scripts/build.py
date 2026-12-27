@@ -387,6 +387,13 @@ def recent_updates(proposals):
     def pdf_reader(pdf):
         return '<section class="bill-document"><h2>Original document</h2>'+bill_doc("Open source PDF",pdf)+'</section>'
     known_kerala={"41":"sports-welfare","34":"university-laws-2","35":"fiscal-responsibility","37":"psc-universities","38":"shops","33":"university-laws"}
+    def primary_pdf(record):
+        docs=record.get("documents",{})
+        return record.get("pdf") or docs.get("billPassedInBothHousesFile") or docs.get("billIntroducedFile")
+    urls={primary_pdf(r) for r in records}|{row[4] for row in state_records}
+    urls=sorted(u for u in urls if u and u.startswith(("https://sansad.in/getFile/","https://www.wcd.gov.in/","https://www.niyamasabha.org/","https://prsindia.org/")))
+    with cf.ThreadPoolExecutor(max_workers=4) as pool:
+        bill_texts=dict(zip(urls,pool.map(bill_full_text,urls)))
     published=set()
     for r in records:
         slug=r["slug"]
@@ -420,7 +427,7 @@ def recent_updates(proposals):
         if r.get("agenda"):
             body+="<p>Parliament listed this bill for the session. The date shown is the bulletin date. Introduction has yet to be confirmed.</p>"
         docs=r.get("documents",{})
-        pdf=r.get("pdf") or docs.get("billPassedInBothHousesFile") or docs.get("billIntroducedFile")
+        pdf=primary_pdf(r)
         body+="<h2>Official documents and sources</h2>"
         seen=set()
         for field,label in [("billIntroducedFile","Introduced bill"),("billPassedInLSFile","Lok Sabha text"),("billPassedInRSFile","Rajya Sabha text"),("billPassedInBothHousesFile","Both Houses text"),("billGazettedFile","Gazette"),("reportFile","Committee report")]:
@@ -430,7 +437,7 @@ def recent_updates(proposals):
         if pdf and pdf not in seen: body+=bill_doc("Original bill document",pdf)
         if r.get("source",official) not in seen and r.get("source",official)!=pdf: body+=bill_doc("Official source",r.get("source",official))
         body+="<p class='bill-evidence-note'>Dates reflect available evidence. Parliamentary passage, assent and commencement are distinct stages. Assent alone does not establish commencement.</p>"
-        if pdf and pdf.startswith(("https://sansad.in/getFile/","https://www.wcd.gov.in/","https://www.niyamasabha.org/","https://prsindia.org/")): body+=bill_full_text(pdf)
+        body+=bill_texts.get(pdf,"")
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,region+" · "+status))
     for state,slug,name,date,pdf,event,summary in state_records:
@@ -440,7 +447,7 @@ def recent_updates(proposals):
         url="/"+key+"/"
         ROUTES[key]=url
         body=head(name,state+" · "+bill_date(date)) + '<p class="bill-status">'+bill_icon("calendar")+E(event)+'</p>'+notice("Bill document located; current passage, assent and commencement status not independently confirmed.")+"<section class='tldr'><h2>In simple terms</h2><p>"+E(summary)+"</p></section><h2>Source document</h2><p>"+link("Read bill PDF (via PRS Legislative Research)",pdf,"btn")+"</p><p>"+link("State bill index","https://prsindia.org/bills/states")+"</p>"
-        body+=bill_full_text(pdf)
+        body+=bill_texts.get(pdf,"")
 
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,state+" · "+event))

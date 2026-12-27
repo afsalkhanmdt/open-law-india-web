@@ -1,6 +1,6 @@
-// Execute the actual reader parser extracted from the generator, not a duplicate.
+// Execute the actual reader parser from its shared source, not a duplicate.
 const fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync('scripts/build.py','utf8');
+const source=fs.readFileSync('scripts/parse-sheets.js','utf8');
 const start=source.indexOf('const fragment=document.createDocumentFragment();');
 const end=source.indexOf('flush();body.replaceChildren(fragment);',start);
 if(start<0||end<0)throw Error('Parser boundaries changed');
