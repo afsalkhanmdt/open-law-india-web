@@ -209,6 +209,8 @@ def markdown(text):
     return "<article class='paper'>"+''.join(result)+"</article>"
 
 def reading_order(key,body):
+    if key=="laws/courts/recent" or key.startswith("laws/courts/recent/"):
+        return body  # Render the court directory or court reader without a law summary.
     # Render a source extract at build time so the preview never jumps on load.
     paper="<article class='paper'>"
     preview="<section class='tldr'"
@@ -871,7 +873,7 @@ def build():
                 from . import recent_judgments
             else:
                 import recent_judgments
-            body+=recent_judgments.publish(recent_judgments.snapshot(CACHE),add,head,link)
+            body+=recent_judgments.publish(recent_judgments.snapshot(CACHE),add,head,link,READING_REGION)
             body+='<h2>Browse selected court archives</h2><p>Explore archived decisions by court and bench.</p>'+"".join(link(label,href("laws/courts/"+folder),"item") for label,folder in [("Supreme Court of India","supreme-court"),("Bombay High Court — Appellate Side","high-courts/bombay/appellate-side"),("Bombay High Court — Original Side","high-courts/bombay/original-side"),("Gujarat High Court — Principal Bench","high-courts/gujarat/principal"),("High Court of Karnataka — Dharwad Bench","high-courts/karnataka/dharwad")])
         if path=="courts":
             reviewed=json.loads((ROOT/"content/explanations/judgments.json").read_text(encoding="utf-8"))
@@ -1044,11 +1046,12 @@ def build():
             page=page.replace("</head>",'<link rel="alternate" type="application/rss+xml" href="/updates.xml"><meta property="og:title" content="'+E(label)+'"><meta property="og:description" content="'+E(desc)+'"><meta property="og:url" content="'+E(SITE+url)+'"><script type="application/ld+json">'+meta+'</script></head>',1)
         if index:
             page=page.replace("</head>",'<meta property="og:image" content="'+SITE+'/assets/social.png"><meta property="og:locale" content="en_IN"><meta name="twitter:card" content="summary_large_image"></head>')
-        if key.startswith(("bills/","laws/","proposals/community-")):
+        if key=="laws/courts/recent" or key.startswith("laws/courts/recent/"):
+            if 'data-judgment-source' in body:
+                body=body.replace('<div class="court-reader law-reader">','<div class="court-reader law-reader">'+civic.toolbar("Recent judgments","/laws/courts/recent/"),1)
+        elif key.startswith(("bills/","laws/","proposals/community-")):
             body=civic.toolbar(*(("Updates","/recent/") if key.startswith("bills/") else ("Laws","/laws/") if key.startswith("laws/") else ("Proposals","/proposals/")))+body
         if key.startswith("laws/") and "<article class='paper'>" in body:
-            if key.startswith("laws/courts/recent/"):
-                body=body.replace("<div style='white-space:pre-wrap;overflow-wrap:anywhere'>",'<div data-document-source>',1)
             body=re.sub(r"<article class='paper'>(.*?)</article>",lambda m: '<h2>Full text</h2>'+document_region('<section class="court-sheet">'+m[1]+'</section>'),body,count=1,flags=re.S)
             body+='<h2>Check the current law</h2>'+link("India Code","https://www.indiacode.nic.in/")+" · "+link("Raise a related issue","/issues/")
         if key.startswith("bills/"):

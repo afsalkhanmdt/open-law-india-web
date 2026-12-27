@@ -49,6 +49,18 @@
    sheet.append(...article.childNodes);body.append(sheet);article.replaceWith(clone);
   }
   if(!body)return false;
+  const judgment=body.querySelector('[data-judgment-source]');
+  if(judgment){
+   const sheets=document.createElement('div');
+   const original=judgment.textContent;
+   for(const part of original.split('\f')){
+    if(!part.trim())continue;
+    const box=document.createElement('div');
+    parseText(box,part,document.getElementById('court-label').textContent,()=> '');
+    sheets.append(...box.childNodes);
+   }
+   if(sheets.childElementCount && sheets.textContent.replace(/\s/g,'')===original.replace(/\s/g,''))body.replaceChildren(...sheets.childNodes);
+  }
   const raw=body.querySelector('[data-document-source]');
   if(raw)try{format(body,raw.textContent)}catch{ /* Keep the server-rendered text. */ }
   // Use reading sheets for unpaginated material without moving individual table rows.

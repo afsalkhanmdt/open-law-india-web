@@ -44,7 +44,7 @@ def snapshot(cache):
     return old
 
 
-def publish(archive, add, head, link):
+def publish(archive, add, head, link, region):
     if not archive:
         return ""
     records, notices, hashes = [], [], set()
@@ -76,10 +76,13 @@ def publish(archive, add, head, link):
             title = ("Supreme Court of India" if court == "supreme" else "High Court") + " · " + Path(key).stem.replace("_", " ")
             desc = "Uploaded to the public dataset on " + stamp.strftime("%d %B %Y") + ". This is the upload date, which may differ from the decision date."
             slug = BASE + "/" + ident
-            body = head(title, desc) + link("All recent judgments", "/" + BASE + "/", "item") + link("Open source PDF", expected, "item")
             text = doc.get("text", "").strip()
-            body += "<section class='tldr'><h2>About this copy</h2><p>Check quotations against the source PDF. Text extraction can change spacing and omit scanned pages.</p></section>"
-            body += "<article class='paper'><div style='white-space:pre-wrap;overflow-wrap:anywhere'>" + E(text or "This document requires OCR. Open the source PDF to read it.") + "</div></article>"
+            court_name, ref = title.split(" · ", 1)
+            body = '<div class="court-reader law-reader"><p class="court-label" id="court-label">'+E(court_name)+'</p><h1>'+E(ref)+'</h1>'
+            body += '<p class="court-meta" id="meta"><span><strong>Dataset upload: </strong>'+stamp.strftime("%d %B %Y")+'</span></p>'
+            body += '<div class="court-reading-heading"><h2 id="judgment-text">Full judgment</h2></div>'
+            body += region.replace("Loading the archived decision…", '<section class="court-sheet"><div data-judgment-source style="white-space:pre-wrap;overflow-wrap:anywhere">'+E(text or "This document requires OCR. Open the source PDF to read it.")+'</div></section>')
+            body += '<p class="court-source">'+link("Open source PDF",expected)+' · '+link("Archive source","https://github.com/"+REPO+"/blob/main/"+path)+'. Verify the extracted text against the original PDF.</p></div>'
             url = "/" + slug + "/"
             add(slug, url, title, desc, body, "laws", bool(text))
             records.append((stamp, court, title, url))
@@ -92,19 +95,24 @@ def publish(archive, add, head, link):
     def route(i):
         return "/" + BASE + (f"/page/{i}" if i > 1 else "") + "/"
     for i in range(1, pages + 1):
-        body = head(title if i == 1 else f"{title} · Page {i}", desc)
-        body += "<section class='tldr'><h2>Coverage</h2><p>This rolling collection supplements the historical archive. Upload dates can differ from decision dates.</p></section>"
-        body += link("Court archive", "/laws/courts/", "item")
-        if i > 1:
-            body += link("Newer uploads", route(i - 1), "item")
-        for stamp, court, label, url in records[(i-1)*50:i*50]:
-            body += link(stamp.strftime("%d %b %Y") + " · " + label, url, "item")
-        if i < pages:
-            body += link("Older uploads", route(i + 1), "item")
-        if i == 1 and notices:
-            body += "<h2>From the Supreme Court website</h2><p>These links open the court viewer. Some judgments may also appear above.</p>"
-            body += "".join(link(label or date, url, "item") for date, label, url in sorted(notices, reverse=True)[:25])
-        body += link("Collection and sources", "https://github.com/" + REPO, "item")
+        body = '<nav class="crumbs" aria-label="Breadcrumb">'+link("Court judgments","/laws/courts/")+" / "+title+"</nav>"
+        body += head(title,desc)
+        start=(i-1)*50
+        body += '<p class="muted">'+str(start+1)+'–'+str(min(start+50,len(records)))+' of '+str(len(records))+' entries</p>'
+        body += '<input type="search" class="filter" id="directory-filter" aria-label="Filter titles on this page" placeholder="Filter titles on this page"><p class="muted" id="directory-count" role="status"></p><div class="listing" id="directory-list">'
+        for stamp, court, label, url in records[start:start+50]:
+            body += '<a class="item" href="'+url+'"><span>'+E(label)+'</span><small>'+stamp.strftime("%d %b %Y")+' →</small></a>'
+        body += """</div><script>(()=>{const q=document.getElementById('directory-filter'),items=document.querySelectorAll('#directory-list .item');q.addEventListener('input',()=>{let n=0;for(const item of items){const show=item.textContent.toLowerCase().includes(q.value.trim().toLowerCase());item.style.display=show?'':'none';if(show)n++}document.getElementById('directory-count').textContent=q.value?n+' matching entries':''})})();</script>"""
+        if pages>1:
+            body += '<nav class="court-directory-pagination" aria-label="Directory pages">'
+            if i>1: body+=link("← Previous",route(i-1),"btn")
+            body+=f' <span class="muted">Page {i} of {pages}</span> '
+            if i<pages: body+=link("Next →",route(i+1),"btn")
+            body+="</nav>"
+        if i==1 and notices:
+            body+='<h2>From the Supreme Court website</h2><p class="muted">These links open the court viewer.</p><div class="listing">'
+            body+="".join('<a class="item" href="'+E(url)+'"><span>'+E(label or date)+'</span><small>Source ↗</small></a>' for date,label,url in sorted(notices,reverse=True)[:25])+"</div>"
+        body+='<p>'+link("Collection and sources","https://github.com/"+REPO)+'</p>'
         add(route(i).strip("/"), route(i), title if i == 1 else f"{title} · Page {i}", desc, body, "laws")
     print("Published judgment documents:", len(records))
     return link(title, route(1), "item")
