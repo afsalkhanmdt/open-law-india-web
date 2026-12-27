@@ -12,11 +12,11 @@ jobs:
         run: |
           node <<'JS'
           (async()=>{
-            for(const path of ['/votes?topic=proposals%2F2','/votes?topic=proposals%2Fnew-2','/votes?topic=proposals%2F3','/qualified']){
+            for(const path of ['/votes?topic=proposals%2F2']){
               try{
                 const r=await fetch('https://openlawindia-community.afsalkhanmdt.workers.dev'+path,{headers:{Origin:'https://openlawindia.org'},signal:AbortSignal.timeout(12000)})
                 const body=await r.text()
-                console.log(path,r.status,r.headers.get('access-control-allow-origin'),r.headers.get('content-type'),path.startsWith('/votes')?body.slice(0,240):body.length)
+                console.log(path,r.status,r.headers.get('access-control-allow-origin'),r.headers.get('content-type'),body.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').split('Ray ID:')[0].slice(0,750),body.match(/\b10\d\d\b/g)?.slice(0,4))
               }catch(e){console.log(path,e.message,e.cause?.code)}
             }
           })()
