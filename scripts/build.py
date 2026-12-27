@@ -1052,9 +1052,9 @@ def build():
     groups={"pages":[],"laws":[],"proposals":[]}
     # Invalidate cached HTML on renderer, template, viewer or asset changes.
     renderer=hashlib.sha256()
-    for source in sorted((ROOT/"scripts").glob("*")):
-        if source.is_file():
-            renderer.update(source.name.encode()+b"\0"+source.read_bytes()+b"\0")
+    for script_path in sorted((ROOT/"scripts").glob("*")):
+        if script_path.is_file():
+            renderer.update(script_path.name.encode()+b"\0"+script_path.read_bytes()+b"\0")
     renderer.update(template.encode())
     renderer.update(viewer_script.encode())
     renderer_version=renderer.hexdigest()
