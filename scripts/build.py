@@ -958,6 +958,14 @@ def build():
     (OUT/"favicon.svg").write_text("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><rect width=\"100\" height=\"100\" rx=\"20\" fill=\"#075844\"/><g stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M50 23V76 M31 77H69 M20 35H80 M29 35L17 58H41Z M71 35L59 58H83Z\"/><path d=\"M17 58Q29 72 41 58 M59 58Q71 72 83 58\"/></g><rect x=\"25\" y=\"85\" width=\"17\" height=\"4\" rx=\"2\" fill=\"#ff9933\"/><rect x=\"42\" y=\"85\" width=\"16\" height=\"4\" fill=\"white\"/><rect x=\"58\" y=\"85\" width=\"17\" height=\"4\" rx=\"2\" fill=\"#138808\"/></svg>",encoding="utf-8")
     shutil.copy(ROOT/"scripts/social.png",OUT/"assets/social.png")
     (OUT/"assets/site.css").write_text(css,encoding="utf-8")
+    # Expose only court/bench routes, not the full judgment catalogue, to the legacy directory UI.
+    try:
+        collected = recent_judgments.DIRECTORIES
+    except NameError:
+        collected = {}
+    collected_routes = {folder: "/laws/courts/recent/by-court/" + folder.removeprefix("courts/") + "/" for folder in collected}
+    js += "const COLLECTED_COURTS=" + json.dumps(collected_routes) + ";\n"
+    js = js.replace("app.append(content);try{if(path.endsWith('.md'))", """app.append(content);if(path.startsWith('courts/')&&!path.endsWith('.md')){const matches=Object.entries(COLLECTED_COURTS).filter(([folder])=>folder===path||folder.startsWith(path+'/'));if(matches.length){const panel=el('section',{class:'section'},el('h2',{},'Newly collected judgments'));for(const [folder,url] of matches)panel.append(a(folder===path?'Browse new judgments by month':pretty(folder.split('/').pop())+' · New judgments',url,'item'));content.before(panel)}}try{if(path.endsWith('.md'))""")
     (OUT/"assets/site.js").write_text(js,encoding="utf-8")
     catalog=[]
     events={url:(date,kind) for date,name,url,kind in EVENTS}
