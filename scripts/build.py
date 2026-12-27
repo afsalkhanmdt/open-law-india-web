@@ -16,9 +16,9 @@ import urllib.request as ur
 import xml.etree.ElementTree as ET
 
 if __package__:
-    from . import civic, court_links
+    from . import civic, court_links, court_directories
 else:
-    import civic, court_links
+    import civic, court_links, court_directories
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 OUT=ROOT/"dist"
@@ -923,6 +923,7 @@ def court_maps():
     restore(index)
     with cf.ThreadPoolExecutor(max_workers=12) as pool:
         list(pool.map(restore,names))
+    court_directories.publish([cache/n for n in names],CACHE,OUT)
     court_links.timelines([cache/n for n in names[1:]],CACHE,OUT)
     court_links.publish(ROOT,OUT,PAGES,records,raw,contents,cached_text)
     return ["/"+n for n in names]

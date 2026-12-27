@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - edge/**
+      - tests/directory.*
+      - scripts/court_directories.py
       - .github/workflows/deploy-court-reader.yml
   workflow_dispatch:
 permissions:
@@ -29,6 +31,9 @@ jobs:
           sed -i "s/const renderer='local-v2'/const renderer='$revision'/" edge/worker.mjs
           node --check edge/worker.mjs
           node tests/edge.mjs
+          curl -fsS --retry 3 https://openlawindia.org/reader/ -o reader.html
+          python3 tests/directory.py reader.html
+          node tests/directory.mjs
       - name: Publish only the court reader module
         env:
           DEPLOY_TOKEN: ${{ secrets.COURT_READER_DEPLOY_TOKEN }}
