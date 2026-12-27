@@ -15,6 +15,7 @@ REPO = "afsalkhanmdt/open-law-india-judgments"
 BASE = "laws/courts/recent"
 E = html.escape
 DIRECTORIES = {}
+MERGED_PATHS = []
 
 
 def snapshot(cache):
@@ -97,6 +98,22 @@ def publish(archive, add, head, link, region):
                 code, bench = match_bench.groups() if match_bench else ("unknown","unknown")
                 folder = "courts/high-courts/" + court_names.get(code,code) + "/" + bench_names.get(bench,bench)
             DIRECTORIES.setdefault(folder, []).append((stamp.isoformat(), title, url))
+            # High Court filenames encode the order date; Supreme Court reports
+            # have a standalone decision date in the opening case header.
+            decision = None
+            if court == "high":
+                date_match = re.search(r"_(\d{4}-\d{2}-\d{2})\.pdf$", key)
+                if date_match:
+                    try: decision = dt.date.fromisoformat(date_match.group(1))
+                    except ValueError: pass
+            else:
+                date_match = re.search(r"(?m)^\s*(\d{1,2} [A-Za-z]+ \d{4})\s*$", text[:1500])
+                if date_match:
+                    try: decision = dt.datetime.strptime(date_match.group(1), "%d %B %Y").date()
+                    except ValueError: pass
+            if decision and decision.year == int(year):
+                suffix = decision.strftime("%Y/%m" if court == "supreme" else "%Y/%m/%d")
+                MERGED_PATHS.append(folder.removeprefix("courts/") + "/" + suffix + "/new-" + ident)
     if not records:
         raise ValueError("No valid judgment documents")
     records.sort(reverse=True)
