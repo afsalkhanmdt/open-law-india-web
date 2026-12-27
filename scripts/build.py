@@ -1041,7 +1041,29 @@ def build():
     expected_enrichment.update(act_enrichment)
     viewer_script=document_assets()
     groups={"pages":[],"laws":[],"proposals":[]}
+    # Invalidate cached HTML on renderer, template, viewer or asset changes.
+    renderer=hashlib.sha256()
+    for source in sorted((ROOT/"scripts").glob("*")):
+        if source.is_file():
+            renderer.update(source.name.encode()+b"\0"+source.read_bytes()+b"\0")
+    renderer.update(template.encode())
+    renderer.update(viewer_script.encode())
+    renderer_version=renderer.hexdigest()
+    html_cache=CACHE/"html-v1"
+    html_cache.mkdir(parents=True,exist_ok=True)
+    reused=generated=0
     for url,(key,label,desc,body,group,index) in PAGES.items():
+        signature=hashlib.sha256(json.dumps([renderer_version,SITE,url,key,label,desc,body,group,index,expected_enrichment.get(url)],ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+        cache_id=hashlib.sha256(url.encode()).hexdigest()
+        cached=html_cache/(cache_id+".html")
+        stamp=html_cache/(cache_id+".sha256")
+        target=OUT/url.strip("/")/"index.html"
+        target.parent.mkdir(parents=True,exist_ok=True)
+        if cached.is_file() and stamp.is_file() and stamp.read_text()==signature:
+            shutil.copyfile(cached,target)
+            reused+=1
+            if index:groups[group].append(url)
+            continue
         if key not in ('', 'laws', 'proposals') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
             summary="<section class='tldr' aria-label='TL;DR'><h2>In simple terms</h2><p>"+E(CATEGORY_SUMMARIES.get(key) or PLAIN_SUMMARIES[key])+"</p><small>AI-written explanation of the archived text. Verify the original and current legal status.</small></section>"
             body=body.replace("</h1>","</h1>"+summary,1)
@@ -1108,8 +1130,13 @@ def build():
             page=re.sub(r'<script defer src="/assets/routes.js[^"]*"></script>', '<script>const SEO_ROUTES={},SEO_REVERSE={};</script>', page)
         marker=' data-static'   if key!='@reader' else ''
         page=page.replace('id="app" aria-live="polite"></div>','id="app" aria-live="polite"'+marker+'>'+body+'</div>',1)
-        target=OUT/url.strip("/")/"index.html";target.parent.mkdir(parents=True,exist_ok=True);target.write_text(page,encoding="utf-8")
+        target.write_text(page,encoding="utf-8")
+        stamp.unlink(missing_ok=True)
+        shutil.copyfile(target,cached)
+        stamp.write_text(signature)
+        generated+=1
         if index:groups[group].append(url)
+    print("Static HTML: reused",reused,"generated",generated,flush=True)
     for key,slug in SLUGS.items():
         if key not in ROUTES:continue
         dest=ROUTES[key]
