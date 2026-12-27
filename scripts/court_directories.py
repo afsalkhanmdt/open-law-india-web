@@ -9,10 +9,16 @@ from collections import defaultdict
 from pathlib import Path
 
 ORDER = re.compile(rb'/laws/courts/order/\?id=((?:supreme-court/\d{4}/\d{2}|high-courts/[\w-]+/[\w-]+/\d{4}/\d{2}/\d{2}(?:/[\w-]+)*)/[\w.-]+)</loc>')
-SCHEMA = b'court-directory-v1'
+SCHEMA = b'court-directory-v2'
 
 def publish(files, cache, out):
+    if __package__:
+        from . import recent_judgments
+    else:
+        import recent_judgments
+    merged = sorted(set(recent_judgments.MERGED_PATHS))
     signature = hashlib.sha256(SCHEMA)
+    signature.update(json.dumps(merged).encode())
     for file in files:
         signature.update(hashlib.sha256(file.read_bytes()).digest())
     version = signature.hexdigest()[:20]
@@ -39,6 +45,15 @@ def publish(files, cache, out):
                     target.parent.mkdir(parents=True, exist_ok=True)
                     with target.open('ab') as f:
                         f.write(b'\n'.join(paths)+b'\n')
+            for ident in merged:
+                parts = ident.split('/')
+                n = 3 if parts[0] == 'supreme-court' else 5
+                if any(not re.fullmatch(r'[\w-]+', p) for p in parts):
+                    continue
+                target = root/'/'.join(parts[:n])
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open('ab') as f:
+                    f.write(('/'.join(parts[n:])+'\n').encode())
             def write(prefix, rows):
                 target = folder/prefix/'index.json.gz'
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -81,6 +96,6 @@ def publish(files, cache, out):
         raise ValueError('Reader body changed')
     html = re.sub(r'<title>.*?</title>', '__DIRECTORY_HEAD__', html, count=1, flags=re.S)
     html = re.sub(r'<meta name="description" content="[^"]*">','',html,count=1)
-    config = dict(version=version, templateVersion=hashlib.sha256(html.encode()).hexdigest()[:16], reader=html, snapshot='21 December 2026')
+    config = dict(version=version, templateVersion=hashlib.sha256(html.encode()).hexdigest()[:16], reader=html, snapshot='Historical archive and collected judgments')
     (target/'config.json').write_text(json.dumps(config))
     print('Court directory coverage:', (folder/'stats.json').read_text(),flush=True)
