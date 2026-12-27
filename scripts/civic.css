@@ -558,3 +558,12 @@ details>.paper{border-top:1px solid var(--line);margin-top:10px;padding-top:12px
 #related-orders small{margin-top:4px}
 @media(hover:hover){.court-connections a.court-event:hover{background:var(--soft)}#order-laws a:hover{text-decoration:underline}#related-orders a.reference-row:hover{color:var(--green)}}
 .court-reading-region:not(.court-focus) #court-tools{z-index:3}
+
+/* The shared reader also hosts structured legal text and extracted bill pages. */
+.law-reader{min-width:0;max-width:min(100%,760px)}
+.law-reader .court-text{white-space:normal}
+.law-reader .court-sheet pre,.law-reader .court-text>details pre,.law-reader [data-document-source]{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;max-width:100%;color:inherit;background:transparent;padding:0}
+.law-reader .court-sheet :is(h2,h3,h4,h5,h6,li,td,th,blockquote){color:inherit}
+.law-reader .court-sheet table{display:block;overflow:auto;max-width:100%}
+.law-reader .court-sheet a{text-decoration:underline;overflow-wrap:anywhere}
+@media print{.law-reader .court-sheet+.court-sheet{break-before:page}}

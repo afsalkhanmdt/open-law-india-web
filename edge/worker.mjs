@@ -144,6 +144,42 @@ function directoryHTML(p,page,rows,c,preview){
  if(preview)html=html.replace('<head>','<head><base href="'+site+'/">');
  return html;
 }
+async function lawDocument(request,u,ctx,preview,p){
+ const fallback=()=>preview?new Response('Document fallback',{status:503,headers:{'X-Robots-Tag':'noindex'}}):fetch(request);
+ try{
+  const c=await directoryShell();
+  const region=c.reader.match(/<template id="law-template">([\s\S]+?)<\/template>/)?.[1];
+  if(!region||!c.documentRevision) return fallback();
+  const url=site+dirUrl(p),key=new Request(u.origin+dirUrl(p)+'&doc='+renderer+'-'+c.templateVersion+'-'+c.documentRevision);
+  const cache=caches.default,hit=await cache.match(key);
+  const respond=(r,state)=>{
+   const headers=new Headers(r.headers);
+   headers.set('Cache-Control','private, no-store');headers.set('X-Document-Cache',state);
+   headers.set('X-Document-Renderer',renderer);
+   if(preview)headers.set('X-Robots-Tag','noindex');
+   return new Response(request.method==='HEAD'?null:r.body,{headers});
+  };
+  if(hit)return respond(hit,'HIT');
+  const file=sourcePath(p),repo='afsalkhanmdt/open-law-india';
+  const r=await get('https://raw.githubusercontent.com/'+repo+'/'+c.documentRevision+'/'+file);
+  if(r.status!==200||Number(r.headers.get('Content-Length'))>4194304)return fallback();
+  const raw=await r.text();
+  if(!raw.trim()||raw.length>4194304||/^\s*(?:<!doctype|<html)/i.test(raw))return fallback();
+  const parts=p.split('/'),parent=parts.slice(0,-1).join('/');
+  const title=raw.match(/^#\s+([^\n]{2,180})$/m)?.[1]?.trim()||dirLabel((parts.at(-1)==='README.md'?parts.at(-2):parts.at(-1)).replace(/\.md$/i,''));
+  const label=parts.slice(1,-1).map(dirLabel).join(' · ');
+  const description=('Read '+title+' in '+label+' on Open Law India.').slice(0,280);
+  const source='https://github.com/'+repo+'/blob/'+c.documentRevision+'/'+file;
+  const head='<title>'+esc(title)+' | Open Law India</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+esc(url)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:url" content="'+esc(url)+'"><script type="application/ld+json">'+safe({'@context':'https://schema.org','@type':'DigitalDocument',name:title,url,description,isBasedOn:source})+'</script>';
+  const text=region.replace('</article>',()=>'<div data-document-source>'+esc(raw)+'</div></article>');
+  const body='<div class="tools"><a href="'+esc(dirUrl(parent))+'">← '+esc(dirLabel(parts.at(-2)))+'</a><button type="button" id="document-share">Share</button></div><p class="muted">'+esc(label)+'</p><h1>'+esc(title)+'</h1>'+text+'<p><a href="'+esc(source)+'">Original archive</a> · <a href="https://github.com/'+repo+'/commits/main/'+esc(file)+'">Version history</a></p>';
+  const html=c.reader.replace(/__DIRECTORY_HEAD__|__DIRECTORY_BODY__/g,k=>k==='__DIRECTORY_HEAD__'?head:body);
+  const result=new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age='+day,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
+  ctx.waitUntil(cache.put(key,result.clone()).catch(()=>{}));
+  return respond(result,'MISS');
+ }catch{return fallback()}
+}
+
 async function directory(request,u,ctx,preview){
  const p=u.searchParams.get('path')||'',pageParam=u.searchParams.get('page')||'1',page=Number(pageParam);
  const fallback=()=>preview?new Response('Directory fallback',{status:503,headers:{'X-Robots-Tag':'noindex','X-Directory-Cache':'FALLBACK'}}):fetch(request);
@@ -168,6 +204,8 @@ async function directory(request,u,ctx,preview){
 export default {
  async fetch(request,env,ctx){
   const u=new URL(request.url),preview=u.origin!==site;
+  const doc=u.searchParams.get('path')||'';
+  if(u.pathname===directoryRoute&&['GET','HEAD'].includes(request.method)&&doc.length<=600&&lawPattern.test(doc)&&/\.md$/i.test(doc)&&!doc.split('/').some(x=>x==='.'||x==='..')&&u.searchParams.getAll('path').length===1&&!u.searchParams.has('live'))return lawDocument(request,u,ctx,preview,doc);
   if(u.pathname.startsWith(directoryRoute)&&u.pathname!==directoryRoute)return fetch(request);
   if(u.pathname===directoryRoute||u.pathname==='/reader')return directory(request,u,ctx,preview);
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405});

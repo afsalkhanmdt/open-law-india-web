@@ -59,4 +59,5 @@ def publish(revision, get, api, gh, cache, out):
     config = target/'config.json'
     data = json.loads(config.read_text())
     data['laws'] = version
+    data['documentRevision'] = revision
     config.write_text(json.dumps(data))

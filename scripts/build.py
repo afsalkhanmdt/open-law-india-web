@@ -283,7 +283,7 @@ def bill_full_text(pdf):
     import subprocess
     import tempfile
     try:
-        if up.urlparse(pdf).hostname not in ("sansad.in","prsindia.org","www.niyamasabha.org"): raise ValueError("Unsupported document host")
+        if up.urlparse(pdf).hostname not in ("sansad.in","prsindia.org","www.niyamasabha.org","www.wcd.gov.in"): raise ValueError("Unsupported document host")
         def extract():
             with ur.urlopen(ur.Request(pdf,headers={"User-Agent":"OpenLawIndia/1.0"}),timeout=25) as response:
                 data=response.read(25*1024*1024+1)
@@ -430,7 +430,7 @@ def recent_updates(proposals):
         if pdf and pdf not in seen: body+=bill_doc("Original bill document",pdf)
         if r.get("source",official) not in seen and r.get("source",official)!=pdf: body+=bill_doc("Official source",r.get("source",official))
         body+="<p class='bill-evidence-note'>Dates reflect available evidence. Parliamentary passage, assent and commencement are distinct stages. Assent alone does not establish commencement.</p>"
-        if pdf and region=="Central" and r.get("pdf") and pdf.startswith(("https://sansad.in/getFile/","https://www.wcd.gov.in/","https://www.niyamasabha.org/","https://niyamasabha.org/")): body+=bill_full_text(pdf)
+        if pdf and pdf.startswith(("https://sansad.in/getFile/","https://www.wcd.gov.in/","https://www.niyamasabha.org/","https://prsindia.org/")): body+=bill_full_text(pdf)
         add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,region+" · "+status))
     for state,slug,name,date,pdf,event,summary in state_records:
@@ -505,6 +505,20 @@ def add_snapshots():
     return rows
 
 
+READING_REGION=(ROOT/'scripts/reading-region.html').read_text()
+SHEET_PARSER=(ROOT/'scripts/parse-sheets.js').read_text()
+READING_CONTROLS=(ROOT/'scripts/reading-controls.js').read_text()
+DOCUMENT_REGION=READING_REGION.replace('judgment','document').replace('Jump to ruling','Jump to document').replace('Loading the archived decision…','__SOURCE__')
+
+def document_region(contents):
+    return '<div class="court-reader law-reader">'+DOCUMENT_REGION.replace('__SOURCE__',contents)+'</div>'
+
+def document_assets():
+    code=(ROOT/'scripts/document-reader.js').read_text().replace('__PARSE_SHEETS__',SHEET_PARSER).replace('__READING_CONTROLS__',READING_CONTROLS.replace('judgment','document'))
+    version=hashlib.sha256(code.encode()).hexdigest()[:16]
+    (OUT/'assets/document-reader.js').write_text(code)
+    return '<script defer src="/assets/document-reader.js?v='+version+'"></script>'
+
 def court_maps():
     """Publish the reader and reuse the existing court sitemap files."""
     order=OUT/"laws/courts/order"
@@ -531,12 +545,13 @@ def court_maps():
 <details hidden id="order-laws"></details>
 <details hidden id="related-orders"></details>
 </div>
-<div class="court-reading-heading"><h2 id="judgment-text">Full judgment</h2></div><div class="court-reading-region"><div id="court-tools" hidden><div class="court-compact-row"><button id="court-find" type="button" aria-label="Find in judgment" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><div id="court-pages" hidden><button id="court-prev" type="button" aria-label="Previous page">‹</button><select id="court-page-select" aria-label="Jump to page"></select><button id="court-next" type="button" aria-label="Next page">›</button></div><button id="court-fullscreen" type="button" aria-label="Full screen reading" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button><details class="court-more"><summary aria-label="Reading options">⋯</summary><div class="court-menu"><button type="button" id="court-font" hidden aria-label="Increase judgment text size" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19 10 4l7 15M6 13h8M17 10h5m-2.5-2.5v5"/></svg><span>Text size</span></button><button id="court-start" type="button" hidden>Jump to ruling</button><button id="court-print" type="button">Print / Save as PDF</button></div></details></div><progress id="court-progress" aria-label="Reading progress" max="1" value="0" hidden></progress><div id="court-search-panel" hidden><label for="court-query">Search judgment</label><input id="court-query" type="search" placeholder="Enter a word or phrase"><div class="court-tool-row"><button id="court-match-prev" type="button">Previous</button><span id="court-match-count" role="status"></span><button id="court-match-next" type="button">Next</button></div></div></div><article class="paper court-text" aria-label="Original judgment text">Loading the archived decision…</article></div>
+<div class="court-reading-heading"><h2 id="judgment-text">Full judgment</h2></div>__READING_REGION__
 <p class="court-source"><a id="original">Archive source</a> · Indian court records via Dattam Labs, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Verify the text against the official copy.</p>
 <nav aria-label="Explore the legal archive"><h2>Explore Indian law</h2><ul><li><a href="/laws/courts/">Browse court judgments</a></li><li><a href="/laws/constitution/">Read the Indian Constitution</a></li><li><a href="/laws/central/acts/">Browse Central Acts</a></li><li><a href="/recent/">Latest legislative updates</a></li><li><a href="/proposals/">Explore citizen proposals</a></li></ul></nav></div>"""
     for panel,icon in [('case-history','Clock'),('order-laws','Laws'),('related-orders','Layers')]:
         content=content.replace(f'<details hidden id="{panel}"></details>',
             f'<details hidden class="proposal-disclosure" id="{panel}"><summary>{civic.icon(icon)}</summary></details>')
+    content=content.replace('__READING_REGION__',READING_REGION)
     shell=shell[:opening.end()]+content+shell[closing:]
     script=r"""<script>
 (async()=>{
@@ -617,169 +632,12 @@ def court_maps():
  if(!edge||!document.querySelector('#meta span')){
  const metadata=document.querySelector('#meta');metadata.replaceChildren();for(const [key,val] of [['Decision date',/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):date],['Case number',field('case_no')===displayTitle?'':field('case_no')],['Record ID',(cnr||label)===citation?'':(cnr||label)]]){if(!val)continue;const row=document.createElement('span');const name=document.createElement('strong');name.textContent=key+': ';row.append(name,document.createTextNode(val));metadata.append(row)}
  }
- // Presentation only: retain every nonblank source line and its order.
- const fragment=document.createDocumentFragment();
- let paragraph=[],frontMatter=true;
- let sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet);
- const flush=()=>{if(!paragraph.length)return;const p=document.createElement('p');p.textContent=paragraph.map(line=>line.trim()).join(' ');if(frontMatter&&p.textContent.length<=400){p.className='court-case-detail';if(/^(?:(?:IN )?THE .*HIGH COURT|CASE NO\.?|COMPANY PETITION NO\.?|APPEAL FROM ORDER|CIVIL APPLICATION|FIRST APPEAL STAMP|NAGPUR BENCH|CORAM\s*:|HONOURABLE|HON['’]?BLE)/i.test(p.textContent))p.classList.add('court-case-heading');if(/^(?:(?:ORDINARY |EXTRAORDINARY )?(?:ORIGINAL |APPELLATE )?(?:CIVIL |CRIMINAL )?JURISDICTION|DATE\s*:|DATE OF DECISION\s*:|FOR APPROVAL AND SIGNATURE)/i.test(p.textContent))p.classList.add('court-case-subheading')}sheet.append(p);paragraph=[]};
- const sourceLines=original.split('\n').flatMap(line=>courtName==='High Court of Delhi'?line.replace(/([.,]\s+|\band\s+)(?=W\.P[.][^\s]{1,5}\s*(?:\d|$))/gi,'$1\n').split('\n'):[line]);
- const expectedPages=Number(field('pages'));
- // Only accept complete sequential marker families, including implicit first pages.
- // A page number embedded in a repeated case header is a start marker.
- const headerPages=sourceLines.map((line,i)=>({i,m:line.trim().match(/^(.{1,160}?)\s+Page\s+(\d+)\s+of\s+(\d+)$/i)})).filter(x=>x.m&&Number(x.m[3])===expectedPages);
- const headerSequence=expectedPages>1&&headerPages.length===expectedPages&&headerPages.every((x,j)=>Number(x.m[2])===j+1&&x.m[1]===headerPages[0].m[1]);
- // Footer sequences are distinct from start markers: a repeated header after each footer is strong evidence.
- const numberedFooters=sourceLines.map((line,i)=>({i,m:line.trim().match(/Page\s*(\d+)\s+of\s+(\d+)$/i)})).filter(x=>x.m&&Number(x.m[2])===expectedPages);
- const gujaratFooters=/Gujarat/i.test(courtName)&&expectedPages>1&&numberedFooters.length===expectedPages&&numberedFooters.every((x,j)=>Number(x.m[1])===j+1);
- // Repeated case headers at extracted block starts provide page evidence even without numbers.
- const blockHeaders=new Map();
- for(const [i,line] of sourceLines.entries()){
- const t=line.trim();
- if(i>0&&sourceLines[i-1].trim()!==''||! /^(?:R\/[A-Z.]+\/\d+\/\d+|[A-Z][A-Z. ()/-]{2,40}\s*(?:No\.?\s*)?\d+\/\d+).*$/i.test(t)||t.length>160)continue;
- if(!blockHeaders.has(t))blockHeaders.set(t,[]);
- blockHeaders.get(t).push(i);
- }
- const repeatedBlocks=expectedPages>1&&!headerSequence&&!gujaratFooters?Array.from(blockHeaders.values()).find(v=>v.length===expectedPages):null;
- const markerFamilies=[
- /^\.{2,}\s*(\d+)\s*\.{2,}$/,
- /^(\d+)\s*\/\s*\d+$/,
- /^(\d+)\s*[-–]$/,
- /^Page\s+(\d+)\s+of\s+\d+$/i,
- /^\S.*\s+\((\d+)\s+of\s+\d+\)\s+\[.+\]$/i,
- /^(.+?)\s+\[(\d+)\]$/,
- /^(.+?)\s+(\d+)$/
- ];
- let validatedMarkers=new Map();
- for(let family=0;family<markerFamilies.length;family++){
- if(family===3&&(courtName==='Madras High Court'||gujaratFooters))continue;
- const groups=new Map();
- for(const [i,line] of sourceLines.entries()){
- const m=line.trim().match(markerFamilies[family]);if(!m)continue;
- if(family>=5&&(!/[A-Za-z]/.test(m[1])||m[1].length>150))continue;
- const key=family>=5?m[1].replace(/\s+/g,' ').trim():'';
- const n=Number(family>=5?m[2]:m[1]);
- if(!groups.has(key))groups.set(key,[]);groups.get(key).push({i,n});
- }
- for(const entries of groups.values()){
- if(expectedPages>1&&(entries.length===expectedPages||entries.length===expectedPages-1)&&entries.every((x,j)=>x.n===j+expectedPages-entries.length+1)){
- validatedMarkers=new Map(entries.map(x=>[x.i,x.n]));break;
- }
- }
- if(validatedMarkers.size)break;
- }
- const bareNumbers=sourceLines.map((line,i)=>({line:line.trim(),i})).filter(x=>/^\d{1,4}$/.test(x.line));
- const barePages=expectedPages>1&&bareNumbers.length===expectedPages&&bareNumbers.every((x,i)=>Number(x.line)===i+1);
- const continuationNumbers=bareNumbers.filter(x=>x.i>0&&sourceLines[x.i-1].trim()==='');
- const continuationPages=expectedPages>1&&continuationNumbers.length===expectedPages-1&&continuationNumbers.every((x,i)=>Number(x.line)===i+2);
- const explicitMarkers=sourceLines.map((line,i)=>({i,m:line.trim().match(/^(?:page\s*(?:no\.?\s*#?\s*)?(\d+)(?:\s*(?:of|\/)\s*\d+)?|[-–]\s*(\d+)\s*[-–])$/i)})).filter(x=>x.m);
- const explicitPages=expectedPages>1&&explicitMarkers.length===expectedPages&&explicitMarkers.every((x,i)=>Number(x.m[1]||x.m[2])===i+1);
- const spacedMarkers=sourceLines.map((line,i)=>({i,m:line.trim().match(/^P\s+a\s+g\s+e\s+(\d+)\s*\|\s*(\d+)$/i)})).filter(x=>x.m);
- const spacedPages=expectedPages>1&&spacedMarkers.length===expectedPages&&spacedMarkers.every((x,i)=>Number(x.m[1])===i+1&&Number(x.m[2])===expectedPages);
- const footerNumbers=sourceLines.map(line=>line.trim().match(/^Page\s*(\d+)\s+of\s+(\d+)$/i)).filter(Boolean);
- const footerPages=courtName==='Madras High Court'&&expectedPages>1&&footerNumbers.length===expectedPages&&footerNumbers.every((m,i)=>Number(m[1])===i+1&&Number(m[2])===expectedPages);
- let pendingSheet=false;
- const runningHeaders=sourceLines.map(line=>line.trim().match(/^([A-Za-z][A-Za-z .'-]{0,35})\s+(\d{1,4})\s+(\d+-[A-Z][A-Z0-9-]+-\d{4})$/i)).filter(Boolean);
- const repeatedHeader=m=>runningHeaders.some(n=>n[1]===m[1]&&n[3]===m[3]&&n[2]!==m[2]);
- for(const [lineIndex,line] of sourceLines.entries()){
- const trimmed=line.trim();
- if(!trimmed){flush();continue}
- if(gujaratFooters&&numberedFooters.some(x=>x.i===lineIndex)){
- flush();const p=document.createElement('p');p.className='court-running-header';p.textContent=trimmed;sheet.append(p);pendingSheet=true;continue
- }
- if(pendingSheet&&gujaratFooters){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet);pendingSheet=false}
- if(headerSequence&&headerPages.some(x=>x.i===lineIndex)){
- flush();const n=Number(headerPages.find(x=>x.i===lineIndex).m[2]);
- if(n>1){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
- const p=document.createElement('p');p.className='court-running-header';p.textContent=trimmed;sheet.append(p);continue
- }
- if(repeatedBlocks&&repeatedBlocks.includes(lineIndex)){
- flush();if(lineIndex!==repeatedBlocks[0]){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
- const p=document.createElement('p');p.className='court-running-header';p.textContent=trimmed;sheet.append(p);continue
- }
- if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&validatedMarkers.has(lineIndex)){
- flush();const n=validatedMarkers.get(lineIndex);
- if(n>1&&sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
- const p=document.createElement('p');p.className='court-running-header';p.textContent=trimmed;sheet.append(p);continue
- }
- if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&spacedPages&&spacedMarkers.some(x=>x.i===lineIndex)){flush();const m=spacedMarkers.find(x=>x.i===lineIndex).m;if(Number(m[1])>1){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent='Page '+m[1]+'/'+m[2];sheet.append(marker);continue}
- if(frontMatter&&/^(?:HIGH COURT OF|AT (?:SRINAGAR|IMPHAL|SHILLONG|BILASPUR)|A\s+G\s+A\s+R\s+T\s+A\s+L\s+A|COURT NO\.|Record of Proceedings|WPS No\.|WP\s*\(C\)\s*No\.|BAIL APPLN\.|AB No\.|CRL\.L\.P\s*No\.|Crl\.M\.C\. No\.|BA\. No\.|Through\s*:-|Serial No\.|Supplementary List|Date of hearing & order|Item No\.|NAFR$|REPORTABLE$)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
- if(frontMatter&&/^(?:[-–]\s*)?(?:V\s*E\s*R\s*S\s*U\s*S|V\/S|VS)(?:\s*[-–])?$/i.test(trimmed)||frontMatter&&/^B\s+E\s+F\s+O\s+R\s+E$/i.test(trimmed)){flush();const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue}
- if(/^(?:Order on Board|JUDGMENT\s*\(ORAL\)|ORDER\s*:\s*\(per the Hon[’']ble Chief Justice\))\s*[:.]?$/i.test(trimmed)){flush();frontMatter=false;const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue}
- if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&!validatedMarkers.size&&footerPages&&/^Page\s*\d+\s+of\s+\d+$/i.test(trimmed)){flush();const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed;sheet.append(marker);pendingSheet=true;continue}
- if(pendingSheet&&/^https?:\/\/\S+$/i.test(trimmed)){const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
- if(pendingSheet){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet);pendingSheet=false}
- if(frontMatter&&/^(?:Mat\.?\s*Appeal|Civil Writ Jurisdiction Case|CRL OP No\.?|S\.B\. Criminal Miscellaneous|CNR(?: No\.)?\s*[:.]?|AT JODHPUR|\[ CIRCUIT BENCH|CORAM\s*$|DATED\s*:|Date of decision)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
- if(/^(?:\*{3,}|[-=_\s]{5,})$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
- if(/^(?:I attest to the accuracy and|integrity of this document|Sd\/-)\s*$/i.test(trimmed)){flush();const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
-
- if(frontMatter&&courtName==='High Court of Delhi'&&/^(?:[$%]\s*[-\d]|Present:|(?:\+\s*)?W\.P\.|Afr\.\s)/i.test(trimmed)){flush();paragraph.push(line);if(/^[%$]/.test(trimmed))flush();continue}
- if(/^\*\s*$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
-
- if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&!validatedMarkers.size&&(barePages||continuationPages&&Number(trimmed)>=2&&continuationNumbers.some(x=>x.i===lineIndex))&&/^\d{1,4}$/.test(trimmed)){
- flush();if(Number(trimmed)>1&&sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
- const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent='Page '+trimmed+'/'+expectedPages;sheet.append(marker);continue
- }
- if(/^(?:O\s+R\s+D\s+E\s+R|C\s*A\s*V\s+ORDER|PER COURT)\s*[:.\-]*$/i.test(trimmed)){flush();frontMatter=false;const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue}
- if(/^(?:Signed By:|Signing Date:|Signature Not Verified|This is a digitally signed order\.|The authenticity of the order can be re-verified|The Order is downloaded from)/i.test(trimmed)){flush();const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
- if(frontMatter&&/^(?:\*?\s*(?:IN THE |THE )?HIGH COURT OF|DATED THIS|ORDER RESERVED ON|ORDER DELIVERED ON|WRIT PETITION|CRIMINAL APPLICATION|R\/CRIMINAL MISC\.APPLICATION|BENCH AT|BETWEEN\s*:|AND\s*$|Through:|For (?:Petitioner|Respondent|Applicant)|APP for|CORAM\s*:)/i.test(trimmed))flush();
- if(frontMatter&&/^(?:HIGH COURT OF JUDICATURE AT|IN THE HIGH COURT FOR|AT (?:HYDERABAD|JABALPUR)|APPLICATION U\/S|Court No\.|CRIMINAL PETITION No\.|MCRC No\.|Cont\. Case \(Civil\)|W\.P\.\(C\)\. No\.|Counsel for|For Opp\. Parties|For the O\.P\.|Order No\.\s*\d+\s+Dated:|COURT[’']S OR JUDGE[’']S ORDERS)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
- if(/^(?:Digitally signed by|Uploaded on\s+\d|Whether speaking\/reasoned:|Whether reportable:)/i.test(trimmed)){flush();const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
- const markdownHeading=trimmed.match(/^#{1,6}\s+(.+)$/);
- if(markdownHeading){flush();const h=document.createElement('h3');h.className='court-document-heading';h.textContent=markdownHeading[1];sheet.append(h);continue}
- if(frontMatter&&/^(?:NAGPUR BENCH|[A-Z]+ BENCH AT|CIVIL APPLICATION|FIRST APPEAL STAMP|Office Notes,|(?:Ms|Mr|Shri|Smt)\.?\s|DATE\s*:)/i.test(trimmed)){flush();paragraph.push(line);if(!/^Office Notes,/i.test(trimmed))flush();continue}
- if(frontMatter&&/^(?:Vs\.?|V\.)$/i.test(trimmed)){flush();const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue}
- if(frontMatter&&/^(?:Executive Engineer,)/i.test(trimmed))flush();
- if(frontMatter&&/^(?:Two weeks time|Heard learned|Heard the learned|The Court made the following Order|The present application has been|Learned counsel appearing|Learned counsel for the|During hearing)/i.test(trimmed)){flush();frontMatter=false}
- if(/^[-=_\s]{5,}$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
- if(/^(?:APPEAL FROM ORDER|FOR APPROVAL AND SIGNATURE|HON['’]?BLE|APPEARANCE\s*:|CORAM\s*:|DATE OF DECISION\s*:)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
- const running=trimmed.match(/^([A-Za-z][A-Za-z .'-]{0,35})\s+(\d{1,4})\s+(\d+-[A-Z][A-Z0-9-]+-\d{4})$/i);
- if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&!validatedMarkers.size&&running&&repeatedHeader(running)){
- flush();if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
- const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent='Page '+running[2];marker.title=trimmed;sheet.append(marker);const header=document.createElement('p');header.className='court-running-header';header.textContent=trimmed;sheet.append(header);continue
- }
- if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&!validatedMarkers.size&&!footerPages&&/^(?:page\s*(?:no\.?\s*#?\s*)?\d+(?:\s*(?:of|\/)\s*\d+)?|[-–]\s*\d+\s*[-–])$/i.test(trimmed)){
- flush();const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed.replace(/^page\s*(?:no\.?\s*#?\s*)?/i,'Page ');if(!explicitPages||Number(explicitMarkers.find(x=>x.i===lineIndex)?.m.slice(1).find(Boolean))===1){sheet.append(marker);continue}if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}sheet.append(marker);continue
- }
- if(/^(?:JUDGMENT|JUDGEMENT|ORDER|COMMON ORDER|ORAL ORDER|ORAL JUDGMENT|ORAL JUDGEMENT|COMMON JUDGMENT|JUDGMENT\s*(?:&|AND)\s*ORDER|REASONS|FINAL ORDER|OPERATIVE ORDER|BACKGROUND|FACTS|CONCLUSION|VERSUS|VESUS|VS\.?|BEFORE|P\.C\.)\s*[:.]?$/i.test(trimmed)){
- flush();if(!/^(?:VERSUS|VESUS|VS\.?|BEFORE)/i.test(trimmed))frontMatter=false;const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue
- }
- if(/^(?:(?:\d{1,3}(?:\.\d{1,3})*|[ivxlcdm]{1,7})[.)]|\[\d{1,4}\])\s+\S/i.test(trimmed)){flush();if(!frontMatter||!/^\d+\.\s+Whether\b/i.test(trimmed))frontMatter=false}
- if(frontMatter&&/^(?:IN THE HIGH COURT|ORDINARY ORIGINAL CIVIL JURISDICTION|COMPANY PETITION NO\.?|CORAM\s*:|MR\.|MS\.|M\/S\.)/i.test(trimmed))flush();
- if(frontMatter&&/(?:…|\.{3})\s*(?:Petitioners?|Respondents?)$/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
- if(frontMatter&&paragraph.length&&/^(?:CASE NO\.?|ADVOCATE FOR|HONOURABLE|DATE\s*:)/i.test(paragraph[0].trim()))flush();
- if(frontMatter&&/^(?:\d{1,3}\s*:|THE .*HIGH COURT|THE STATE OF|CASE NO\.?|ADVOCATE FOR|HONOURABLE|DATE\s*:)/i.test(trimmed))flush();
- paragraph.push(line);
- }
- flush();body.replaceChildren(fragment);
+__PARSE_SHEETS__
  // The generic share handler drops query parameters. Keep the order ID.
  const shareOrder=document.querySelector('#court-share');
  shareOrder.classList.add('share');
  shareOrder.disabled=false;
- const font=document.querySelector('#court-font');font.hidden=false;
- const setFont=large=>{body.classList.toggle('large-text',large);font.setAttribute('aria-pressed',String(large));font.setAttribute('aria-label',large?'Restore judgment text size':'Increase judgment text size');font.querySelector('span').textContent=large?'Reset size':'Text size'};
- try{setFont(localStorage.getItem('oli-court-large')==='1')}catch(e){}
- font.onclick=()=>{const large=!body.classList.contains('large-text');setFont(large);try{localStorage.setItem('oli-court-large',large?'1':'0')}catch(e){}};
- const $=id=>document.getElementById(id);
- $('court-tools').hidden=false;
- const sheets=Array.from(body.querySelectorAll('.court-sheet')),select=$('court-page-select');
- let page=0;
- const updatePage=i=>{page=i;select.value=String(i);$('court-prev').disabled=i===0;$('court-next').disabled=i===sheets.length-1;$('court-progress').value=(i+1)/sheets.length};
- const goPage=i=>{if(i<0||i>=sheets.length)return;updatePage(i);sheets[i].scrollIntoView({block:'start'})};
- if(sheets.length>1){$('court-pages').hidden=false;$('court-progress').hidden=false;sheets.forEach((sheet,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent='Page '+(i+1)+' of '+sheets.length;select.append(option)});updatePage(0);select.onchange=()=>goPage(Number(select.value));$('court-prev').onclick=()=>goPage(page-1);$('court-next').onclick=()=>goPage(page+1);let pending=false;window.addEventListener('scroll',()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;let i=0;for(let n=0;n<sheets.length;n++){if(sheets[n].getBoundingClientRect().top<=innerHeight*.35)i=n;else break}updatePage(i)})},{passive:true})}
- const ruling=Array.from(body.querySelectorAll('h3:not(.court-document-heading)')).find(h=>/^(?:JUDG[EM]+NT|ORDER|COMMON ORDER|ORAL ORDER|ORAL JUDGMENT|ORAL JUDGEMENT|O\s+R\s+D\s+E\s+R|C\s*A\s*V\s+ORDER|PER COURT|JUDGMENT\s*(?:&|AND)\s*ORDER)\s*[:.\-]*$/i.test(h.textContent));
- if(ruling){$('court-start').hidden=false;$('court-start').onclick=()=>ruling.scrollIntoView({block:'start'})}
- const region=document.querySelector('.court-reading-region'),full=$('court-fullscreen');let savedY=0;
- const toggleFocus=()=>{const entering=!region.classList.contains('court-focus');if(entering)savedY=window.scrollY;region.classList.toggle('court-focus',entering);document.body.classList.toggle('court-focus-lock',entering);full.setAttribute('aria-pressed',String(entering));full.setAttribute('aria-label',entering?'Exit full screen reading':'Full screen reading');full.querySelector('path').setAttribute('d',entering?'M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5':'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5');if(entering){body.scrollTop=0;if(page>0&&sheets[page])body.scrollTop=sheets[page].offsetTop-body.offsetTop}else window.scrollTo(0,savedY)};
- full.onclick=()=>{if(region.classList.contains('court-focus')){if(document.fullscreenElement===region&&document.exitFullscreen){document.exitFullscreen().catch(()=>{});}toggleFocus();return}toggleFocus();if(region.requestFullscreen){try{region.requestFullscreen().catch(()=>{})}catch(e){}}};
- document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&region.classList.contains('court-focus'))toggleFocus()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&region.classList.contains('court-focus')&&!document.fullscreenElement)toggleFocus()});
- body.addEventListener('scroll',()=>{if(!region.classList.contains('court-focus')||sheets.length<2)return;let i=0;for(let n=0;n<sheets.length;n++){if(sheets[n].getBoundingClientRect().top<=innerHeight*.35)i=n;else break}updatePage(i)},{passive:true});
- $('court-print').onclick=()=>{document.querySelector('.court-more').open=false;window.print()};document.querySelector('.court-menu').addEventListener('click',e=>{if(e.target.closest('button'))document.querySelector('.court-more').open=false});document.addEventListener('click',e=>{const menu=document.querySelector('.court-more');if(!menu.contains(e.target))menu.open=false});
- const panel=$('court-search-panel'),query=$('court-query'),count=$('court-match-count');let matches=[],active=-1;
- const showMatch=i=>{if(!matches.length)return;matches[active]?.classList.remove('current-match');active=(i+matches.length)%matches.length;matches[active].classList.add('current-match');matches[active].scrollIntoView({block:'center'});count.textContent=(active+1)+' of '+matches.length};
- const clearMatches=()=>{for(const mark of matches){const parent=mark.parentNode;mark.replaceWith(document.createTextNode(mark.textContent));parent.normalize()}matches=[];active=-1};
- const find=()=>{clearMatches();const q=query.value.trim();if(!q){count.textContent='';return}const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){const value=node.nodeValue,lower=value.toLowerCase(),needle=q.toLowerCase();let pos=0,i=lower.indexOf(needle);if(i<0)continue;const f=document.createDocumentFragment();while(i>=0){f.append(document.createTextNode(value.slice(pos,i)));const mark=document.createElement('mark');mark.textContent=value.slice(i,i+q.length);f.append(mark);matches.push(mark);pos=i+q.length;i=lower.indexOf(needle,pos)}f.append(document.createTextNode(value.slice(pos)));node.replaceWith(f)}count.textContent=matches.length?matches.length+' matches':'No matches';if(matches.length)showMatch(0)};
- $('court-find').onclick=()=>{panel.hidden=!panel.hidden;$('court-find').setAttribute('aria-expanded',String(!panel.hidden));if(panel.hidden){clearMatches();query.value='';count.textContent=''}else query.focus()};
- query.addEventListener('input',find);$('court-match-prev').onclick=()=>showMatch(active-1);$('court-match-next').onclick=()=>showMatch(active+1);
+__READING_CONTROLS__
  shareOrder.onclick=async()=>{const feedback=document.querySelector('#court-feedback');try{if(navigator.share){await navigator.share({title:document.title,url:canonical.href});return}await navigator.clipboard.writeText(canonical.href);feedback.textContent='Link copied.'}catch(e){if(e.name==='AbortError')return;feedback.textContent='Copy the page address from your browser to share.'}feedback.hidden=false};
  // Only show a detailed explanation for the exact archive revision reviewed.
  async function explanation(){
@@ -880,7 +738,8 @@ def court_maps():
         dest=OUT/"assets/judgment-explanations"/(ident+".json")
         dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_text(json.dumps(item,ensure_ascii=False),encoding="utf-8")
-    script=script.replace("<script>","<script>\n"+(ROOT/"scripts/court-links.js").read_text()+"\n",1)
+    script=script.replace('__PARSE_SHEETS__\n',SHEET_PARSER).replace('__READING_CONTROLS__\n',READING_CONTROLS)
+    script=script.replace("<script>" ,"<script>\n"+(ROOT/"scripts/court-links.js").read_text()+"\n",1)
     script=script.replace("__REVIEWED_ORDERS__",json.dumps(sorted(records)))
     (order/"index.html").write_text(shell.replace("</body>",script+"</body>",1),encoding="utf-8")
     # Shared template for Cloudflare. Version the reader and individual explanations independently.
@@ -1137,6 +996,7 @@ def build():
     act_enrichment.update(json.loads((ROOT/"content/explanations/bills.json").read_text(encoding="utf-8")))
     expected_enrichment={"/"+key.removesuffix(".md")+"/":item for key,item in enrichment.items()}
     expected_enrichment.update(act_enrichment)
+    viewer_script=document_assets()
     groups={"pages":[],"laws":[],"proposals":[]}
     for url,(key,label,desc,body,group,index) in PAGES.items():
         if key not in ('', 'laws', 'proposals') and (key in CATEGORY_SUMMARIES or key in PLAIN_SUMMARIES):
@@ -1180,8 +1040,16 @@ def build():
         if key.startswith(("bills/","laws/","proposals/community-")):
             body=civic.toolbar(*(("Updates","/recent/") if key.startswith("bills/") else ("Laws","/laws/") if key.startswith("laws/") else ("Proposals","/proposals/")))+body
         if key.startswith("laws/") and "<article class='paper'>" in body:
-            body=body.replace("<article class='paper'>","<details><summary>Read full archive entry</summary><article class='paper'>",1).replace("</article>","</article></details>",1)
+            if key.startswith("laws/courts/recent/"):
+                body=body.replace("<div style='white-space:pre-wrap;overflow-wrap:anywhere'>",'<div data-document-source>',1)
+            body=re.sub(r"<article class='paper'>(.*?)</article>",lambda m: '<h2>Full text</h2>'+document_region('<section class="court-sheet">'+m[1]+'</section>'),body,count=1,flags=re.S)
             body+='<h2>Check the current law</h2>'+link("India Code","https://www.indiacode.nic.in/")+" · "+link("Raise a related issue","/issues/")
+        if key.startswith("bills/"):
+            body=re.sub(r'<details open><summary>Read searchable document text</summary><pre>(.*?)</pre></details>',lambda m:document_region(''.join('<section class="court-sheet"><pre>'+part+'</pre></section>' for part in m[1].split('\f') if part.strip())),body,count=1,flags=re.S)
+        if key=="@reader" or (key.startswith(("laws/","bills/")) and 'class="court-reader law-reader"' in body):
+            page=page.replace("</body>",viewer_script+"</body>",1)
+        if key=="@reader":
+            page=page.replace("</body>",'<template id="law-template">'+document_region('')+'</template></body>',1)
         if key=="laws":body=body.replace("</h1>","</h1>"+SEARCH,1)
         if key=="@reader":
             page=page.replace("</head>", """<script>

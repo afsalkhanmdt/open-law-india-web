@@ -64,6 +64,36 @@ const server=http.createServer((req,res)=>{
  await page.unroute('**/assets/case-history/297.json')
  await page.unroute('**/assets/court-links.json')
  }
+ if(width===390){
+  await page.goto(origin+'/laws/constitution/art-014/')
+  await page.locator('.law-reader #court-find').click({timeout:5000})
+  await page.fill('#court-query','law')
+  assert.ok(await page.locator('.court-sheet mark').count())
+  await page.click('#court-find')
+  await page.click('#court-fullscreen')
+  assert.equal(await page.locator('.court-focus').count(),1)
+  await page.click('#court-fullscreen')
+  await page.goto(origin+'/proposals/')
+  assert.equal(await page.locator('.law-reader').count(),0)
+  const worker=(await import('../edge/worker.mjs')).default
+  const config=JSON.parse(fs.readFileSync('dist/assets/court-directory/config.json'))
+  const originalFetch=global.fetch,originalCaches=global.caches
+  global.caches={default:{match:async()=>undefined,put:async()=>{}}}
+  global.fetch=async url=>String(url).includes('config.json')?Response.json(config):new Response('# Test document\n\n|Type|Number|\n|---|---|\n|Rule|1|\fSecond sheet')
+  const target='/reader/?path=laws%2Fstates%2Fkerala%2Fexample.md'
+  const result=await worker.fetch(new Request('https://openlawindia.org'+target),{},{waitUntil:()=>{}})
+  global.fetch=originalFetch;global.caches=originalCaches
+  assert.equal(result.headers.get('X-Document-Cache'),'MISS')
+  const html=await result.text()
+  await page.route('**/reader/**',r=>r.fulfill({contentType:'text/html',body:html}))
+  await page.goto(origin+target)
+  await page.locator('.law-reader #court-find').waitFor({timeout:5000})
+  assert.equal(await page.locator('.court-sheet').count(),2)
+  assert.equal(await page.locator('.court-sheet table').count(),1)
+  await page.click('#court-next')
+  assert.equal(await page.locator('#court-page-select').inputValue(),'1')
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))
+ }
  await page.close()
  }
  }finally{await browser.close();server.close()}

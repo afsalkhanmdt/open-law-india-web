@@ -47,3 +47,33 @@ assert.equal(await (await run(state,'&live=1')).text(),'original reader');
 assert.equal(await (await run(state+'/..')).text(),'original reader');
 assert((await (await run('laws/central/acts/example','&page=11')).text()).includes('section-1000.md'));
 console.log('Law listings and links passed');
+// Simulate the published reader shell and revision-pinned Markdown.
+const fixtureFetch=globalThis.fetch;
+const cfg=JSON.parse(fs.readFileSync('dist/directory-test/assets/court-directory/config.json'));
+const reader=fs.readFileSync('scripts/reading-region.html','utf8').replace('Loading the archived decision…','');
+cfg.reader=cfg.reader.replace('</body>',()=>'<template id="law-template"><div class="court-reader law-reader">'+reader+'</div></template></body>');
+cfg.documentRevision='a'.repeat(40);
+let downloads=0;
+globalThis.fetch=async url=>{
+ if(typeof url==='string'&&url.includes('/config.json'))return Response.json(cfg);
+ if(typeof url==='string'&&url.includes('raw.githubusercontent.com')){
+  downloads++;
+  assert(url.includes(cfg.documentRevision+'/states/kerala/'));
+  return url.endsWith('missing.md')?new Response('',{status:404}):new Response('# Act & rules\n\n<script>alert(1)</script> $&');
+ }
+ return fixtureFetch(url);
+};
+const revised=(await import('../edge/worker.mjs?documents')).default;
+const doc=(p,method='GET')=>revised.fetch(new Request('https://openlawindia.org/reader/?path='+encodeURIComponent(p),{method}),{},ctx);
+const file=state+'/Act & Rules.md';
+const result=await doc(file),source=await result.text();
+assert.equal(result.headers.get('X-Document-Cache'),'MISS');
+assert(source.includes('data-document-source')&&source.includes('&lt;script&gt;alert(1)&lt;/script&gt; $&'));
+assert(source.includes('rel="canonical" href="https://openlawindia.org/reader/?path='+encodeURIComponent(file)+'"'));
+assert.equal((await doc(file)).headers.get('X-Document-Cache'),'HIT');
+assert.equal((await doc(file,'HEAD')).body,null);
+assert.equal(await (await doc('proposals/test.md')).text(),'original reader');
+assert.equal(await (await doc(state+'/../x.md')).text(),'original reader');
+assert.equal(downloads,1);
+assert.equal(await (await doc(state+'/missing.md')).text(),'original reader');
+console.log('Document SSR, cache and exclusions passed');
