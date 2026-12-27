@@ -91,9 +91,23 @@ jobs:
         run: |
           for file in dist/assets/*.js; do node --check "$file"; done
           node tests/compare.cjs
+      - name: Restore npm download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-playwright-${{ runner.os }}-${{ runner.arch }}-v1
+      - name: Install browser test package
+        id: playwright
+        run: |
+          npm install --no-save --package-lock=false --prefer-offline playwright
+          echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore Chromium binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
       - name: Browser layout and search checks
         run: |
-          npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
           node tests/ui.cjs
       - uses: actions/upload-pages-artifact@v4
