@@ -14,6 +14,7 @@ import zipfile
 REPO = "afsalkhanmdt/open-law-india-judgments"
 BASE = "laws/courts/recent"
 E = html.escape
+DIRECTORIES = {}
 
 
 def snapshot(cache):
@@ -86,6 +87,16 @@ def publish(archive, add, head, link, region):
             url = "/" + slug + "/"
             add(slug, url, title, desc, body, "laws", bool(text))
             records.append((stamp, court, title, url))
+            # Only use verified path metadata; do not infer a decision date from upload time.
+            if court == "supreme":
+                folder = "courts/supreme-court"
+            else:
+                match_bench = re.search(r"/court=([^/]+)/bench=([^/]+)/", key)
+                court_names = {"10_8":"patna","11_24":"sikkim","14_25":"manipur","16_20":"tripura","17_21":"meghalaya","18_6":"gauhati","19_16":"calcutta","1_12":"jammu-and-kashmir","20_7":"jharkhand","21_11":"orissa","22_18":"chhattisgarh","23_23":"madhya-pradesh","24_17":"gujarat","27_1":"bombay","28_2":"andhra-pradesh","29_3":"karnataka","2_5":"himachal-pradesh","32_4":"kerala","33_10":"madras","36_29":"telangana","3_22":"punjab-and-haryana","5_15":"uttarakhand","7_26":"delhi","8_9":"rajasthan","9_13":"allahabad"}
+                bench_names = {"patnahcucisdb94":"principal","gujarathc":"principal","karhcdharwad":"dharwad","karhckalaburagi":"kalaburagi","karnataka_bng_old":"principal","newas":"appellate-side","newos":"original-side","highcourtofkerala":"principal"}
+                code, bench = match_bench.groups() if match_bench else ("unknown","unknown")
+                folder = "courts/high-courts/" + court_names.get(code,code) + "/" + bench_names.get(bench,bench)
+            DIRECTORIES.setdefault(folder, []).append((stamp.isoformat(), title, url))
     if not records:
         raise ValueError("No valid judgment documents")
     records.sort(reverse=True)
@@ -145,5 +156,26 @@ def publish(archive, add, head, link, region):
                 add(page_slug, "/" + page_slug + "/", label + " · " + month + " · Page " + str(page), "Collected judgments by upload month.", body, "laws")
         root += "</div>"
     add(archive_base, "/" + archive_base + "/", "Collected court judgments", "Browse collected judgments by upload month.", root, "laws")
+    # Generate bounded per-bench indexes, linked from the original directory renderer.
+    for folder, items in DIRECTORIES.items():
+        items.sort(reverse=True)
+        base = BASE + "/by-court/" + folder.removeprefix("courts/")
+        months = {}
+        for stamp, title, url in items:
+            months.setdefault(stamp[:7], []).append((title,url))
+        body = head("Collected judgments", "Browse by dataset upload month.")
+        for month, rows in sorted(months.items(), reverse=True):
+            slug = base + "/" + month
+            body += link(month + " · " + str(len(rows)), "/" + slug + "/", "item")
+            for p in range(0,len(rows),50):
+                page = p//50+1
+                dest = slug + ("/page/"+str(page) if page>1 else "")
+                content = head("Collected judgments · "+month, "Dataset upload month.")
+                content += link("All months","/"+base+"/")
+                content += "".join(link(title,url,"item") for title,url in rows[p:p+50])
+                if page>1: content += link("Previous","/"+slug+("/page/"+str(page-1) if page>2 else "")+"/","btn")
+                if p+50<len(rows): content += link("Next","/"+slug+"/page/"+str(page+1)+"/","btn")
+                add(dest,"/"+dest+"/","Collected judgments · "+month,"Browse collected court judgments.",content,"laws")
+        add(base,"/"+base+"/","Collected judgments","Browse collected court judgments by month.",body,"laws")
     print("Published judgment documents:", len(records))
     return link(title, route(1), "item")
