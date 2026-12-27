@@ -1001,6 +1001,11 @@ def build():
         else:
             body=head(name,"Browse the archive by document or directory.")+notice()+listing(rows)+link("Source directory",source(path,True))
         if path=="courts":
+            if __package__:
+                from . import recent_judgments
+            else:
+                import recent_judgments
+            body+=recent_judgments.publish(recent_judgments.snapshot(CACHE),add,head,link)
             body+='<h2>Browse selected court archives</h2><p>Explore archived decisions by court and bench.</p>'+"".join(link(label,href("laws/courts/"+folder),"item") for label,folder in [("Supreme Court of India","supreme-court"),("Bombay High Court — Appellate Side","high-courts/bombay/appellate-side"),("Bombay High Court — Original Side","high-courts/bombay/original-side"),("Gujarat High Court — Principal Bench","high-courts/gujarat/principal"),("High Court of Karnataka — Dharwad Bench","high-courts/karnataka/dharwad")])
         if path=="courts":
             reviewed=json.loads((ROOT/"content/explanations/judgments.json").read_text(encoding="utf-8"))
