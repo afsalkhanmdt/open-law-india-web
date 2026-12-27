@@ -76,6 +76,8 @@ async function render(id,raw,config,preview){
   return [chunks.join('')+html,rev||!(age>90*day*1000)?day:30*day];
 }
 const directoryRoute='/reader/', directoryAssets=site+'/assets/court-directory/';
+const lawPattern=/^laws\/(?:states|union-territories|tribunals|regulators|central|constitution)(?:\/[^/\\\x00-\x1f]+)*$/;
+const sourcePath=p=>p.slice(5).split('/').map(encodeURIComponent).join('/');
 const dirPattern=/^laws\/courts\/(?:supreme-court(?:\/\d{4}(?:\/\d{2})?)?|high-courts(?:\/[\w-]+(?:\/[\w-]+(?:\/\d{4}(?:\/\d{2}(?:\/\d{2}(?:\/[\w-]+)*)?)?)?)?)?)$/;
 const dirUrl=(p,n=1)=>directoryRoute+'?path='+encodeURIComponent(p)+(n>1?'&page='+n:'');
 const dirLabel=s=>({'supreme-court':'Supreme Court of India','high-courts':'High Courts'})[s]||s.replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
@@ -89,9 +91,18 @@ async function directoryShell(){
  dirConfig=c;dirUntil=Date.now()+checkMs;return c;
 }
 async function directoryEntries(p,c){
+ if(lawPattern.test(p)){
+  if(!/^[a-f0-9]{20}$/.test(c.laws))throw Error('law index unavailable');
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p)));
+  const shard=((hash[0]<<4)|(hash[1]>>4)).toString(16).padStart(3,'0');
+  return readShard(directoryAssets+c.laws+'/'+shard+'.json.gz',p);
+ }
  const parts=p.split('/').slice(2), depth=parts[0]==='supreme-court'?3:5;
  const prefix=parts.slice(0,depth).join('/'), suffix=parts.slice(depth).join('/');
- const r=await get(directoryAssets+c.version+'/'+prefix+'/index.json.gz');
+ return readShard(directoryAssets+c.version+'/'+prefix+'/index.json.gz',suffix);
+}
+async function readShard(url,suffix){
+ const r=await get(url);
  if(!r.ok)throw Error('directory absent');
  const bytes=await r.arrayBuffer();
  if(bytes.byteLength>8*1024*1024)throw Error('large directory');
@@ -103,21 +114,29 @@ async function directoryEntries(p,c){
  return rows;
 }
 function directoryHTML(p,page,rows,c,preview){
- const parts=p.split('/').slice(2),size=100,total=Math.ceil(rows.length/size);
+ const law=lawPattern.test(p),base=law?'laws':'laws/courts';
+ const parts=p.split('/').slice(law?1:2),size=100,total=Math.ceil(rows.length/size);
  if(page>total)throw Error('page absent');
  const label=parts.map(dirLabel).join(' · '),title=label+(page>1?' · Page '+page:'')+' | Open Law India';
- const url=site+dirUrl(p,page),desc='Browse archived court orders and folders for '+label+'. '+rows.length+' entries in the '+c.snapshot+' archive index.';
- const crumb='<a href="/laws/courts/">Court judgments</a>'+parts.map((part,i)=>' / '+(i===parts.length-1?esc(dirLabel(part)):'<a href="'+esc(dirUrl('laws/courts/'+parts.slice(0,i+1).join('/')))+'">'+esc(dirLabel(part))+'</a>')).join('');
+ const url=site+dirUrl(p,page),desc=law?'Browse '+label+' in the Indian legal archive. '+rows.length+' entries.':'Browse archived court orders and folders for '+label+'. '+rows.length+' entries in the '+c.snapshot+' archive index.';
+ const crumb=(law?'<a href="/laws/">Laws</a>':'<a href="/laws/courts/">Court judgments</a>')+parts.map((part,i)=>' / '+(i===parts.length-1?esc(dirLabel(part)):'<a href="'+esc(dirUrl(base+'/'+parts.slice(0,i+1).join('/')))+'">'+esc(dirLabel(part))+'</a>')).join('');
  const nav=total>1?'<nav class="court-directory-pagination" aria-label="Directory pages">'+(page>1?'<a class="btn" href="'+esc(dirUrl(p,page-1))+'">← Previous</a> ':'')+'<span class="muted">Page '+page+' of '+total+'</span> '+(page<total?'<a class="btn" href="'+esc(dirUrl(p,page+1))+'">Next →</a>':'')+'</nav>':'';
  const start=(page-1)*size,items=rows.slice(start,start+size).map(value=>{
+  if(law){
+   const folder=value.endsWith('/'),name=folder?value.slice(0,-1):value;
+   if(!name||name.includes('/')||name==='.'||name==='..')throw Error('bad law entry');
+   const child=p+'/'+name;
+   const link=folder||name.endsWith('.md')?dirUrl(child):'https://github.com/afsalkhanmdt/open-law-india/blob/main/'+sourcePath(child);
+   return '<a class="item" href="'+esc(link)+'"><span>'+esc(dirLabel(name.replace(/\.md$/i,'')))+'</span><small>'+(folder?'Folder':'Document')+' →</small></a>';
+  }
   if(typeof value!=='string'||!/^[-\w.]+(?:\/)?$/.test(value)||['.','..','./','../'].includes(value))throw Error('bad entry');
   const folder=value.endsWith('/'),name=folder?value.slice(0,-1):value.slice(0,-3);
   if(!folder&&!value.endsWith('.md'))throw Error('bad order');
   const link=folder?dirUrl(p+'/'+name):path+'?id='+p.slice(12)+'/'+name;
   return '<a class="item" href="'+esc(link)+'"><span>'+esc(folder?dirLabel(name):name)+'</span><small>'+(folder?'Folder':'Document')+' →</small></a>';
  }).join('');
- const body='<nav class="crumbs" aria-label="Breadcrumb">'+crumb+'</nav><h1>'+esc(dirLabel(parts.at(-1)))+'</h1><p class="lead">'+esc(label)+'</p><p class="muted">Archived directory · '+esc(c.snapshot)+' · '+rows.length.toLocaleString('en-IN')+' entries. <a href="'+esc(dirUrl(p)+'&live=1')+'">Browse latest archive</a></p>'+
-  '<input type="search" class="filter" id="directory-filter" aria-label="Filter titles on this page" placeholder="Filter titles on this page"><p class="muted" id="directory-count">'+(start+1)+'–'+Math.min(start+size,rows.length)+' of '+rows.length+' entries</p><div class="listing" id="directory-list">'+items+'</div>'+nav+'<p><a href="https://github.com/afsalkhanmdt/open-law-india/tree/main/'+p.slice(5)+'">Original archive</a></p>'+
+ const body='<nav class="crumbs" aria-label="Breadcrumb">'+crumb+'</nav><h1>'+esc(dirLabel(parts.at(-1)))+'</h1><p class="lead">'+esc(label)+'</p><p class="muted">'+(law?'':'Archived directory · '+esc(c.snapshot)+' · '+rows.length.toLocaleString('en-IN')+' entries. ')+'<a href="'+esc(dirUrl(p)+'&live=1')+'">Browse latest archive</a></p>'+
+  '<input type="search" class="filter" id="directory-filter" aria-label="Filter titles on this page" placeholder="Filter titles on this page"><p class="muted" id="directory-count">'+(start+1)+'–'+Math.min(start+size,rows.length)+' of '+rows.length+' entries</p><div class="listing" id="directory-list">'+items+'</div>'+nav+'<p><a href="https://github.com/afsalkhanmdt/open-law-india/tree/main/'+esc(sourcePath(p))+'">Original archive</a></p>'+
   '<script>(function(){const input=document.getElementById("directory-filter"),rows=[...document.querySelectorAll("#directory-list .item")],count=document.getElementById("directory-count"),initial=count.textContent;input.addEventListener("input",()=>{const q=input.value.toLowerCase().trim();let n=0;for(const row of rows){row.hidden=!row.textContent.toLowerCase().includes(q);row.style.display=row.hidden?"none":"";if(!row.hidden)n++}count.textContent=q?n+" entries on this page":initial})})()</script>';
  const schema={'@context':'https://schema.org','@type':'CollectionPage',name:label,url,description:desc};
  const head='<title>'+esc(title)+'</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+esc(url)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+esc(url)+'"><script type="application/ld+json">'+safe(schema)+'</script>';
@@ -128,9 +147,9 @@ function directoryHTML(p,page,rows,c,preview){
 async function directory(request,u,ctx,preview){
  const p=u.searchParams.get('path')||'',pageParam=u.searchParams.get('page')||'1',page=Number(pageParam);
  const fallback=()=>preview?new Response('Directory fallback',{status:503,headers:{'X-Robots-Tag':'noindex','X-Directory-Cache':'FALLBACK'}}):fetch(request);
- if(!['GET','HEAD'].includes(request.method)||p.length>300||p.split('/').some(s=>s==='.'||s==='..')||!dirPattern.test(p)||u.searchParams.getAll('path').length!==1||u.searchParams.has('live')||!/^\d{1,5}$/.test(pageParam)||page<1||u.searchParams.getAll('page').length>1)return fallback();
+ if(!['GET','HEAD'].includes(request.method)||p.length>300||p.split('/').some(s=>s==='.'||s==='..')||(!dirPattern.test(p)&&(!lawPattern.test(p)||p.endsWith('.md')))||u.searchParams.getAll('path').length!==1||u.searchParams.has('live')||!/^\d{1,5}$/.test(pageParam)||page<1||u.searchParams.getAll('page').length>1)return fallback();
  try{
-  const c=await directoryShell(),key=new Request(u.origin+dirUrl(p,page)+'&edge='+renderer+'-'+c.version+'-'+c.templateVersion);
+  const c=await directoryShell(),key=new Request(u.origin+dirUrl(p,page)+'&edge='+renderer+'-'+(lawPattern.test(p)?c.laws:c.version)+'-'+c.templateVersion);
   const cache=caches.default,hit=await cache.match(key);
   const respond=(r,state)=>{
    const headers=new Headers(r.headers);headers.set('Cache-Control','private, no-store');headers.set('X-Directory-Cache',state);headers.set('X-Directory-Renderer',renderer);
@@ -149,6 +168,7 @@ async function directory(request,u,ctx,preview){
 export default {
  async fetch(request,env,ctx){
   const u=new URL(request.url),preview=u.origin!==site;
+  if(u.pathname.startsWith(directoryRoute)&&u.pathname!==directoryRoute)return fetch(request);
   if(u.pathname===directoryRoute||u.pathname==='/reader')return directory(request,u,ctx,preview);
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405});
   const id=u.searchParams.get('id')||'';

@@ -34,3 +34,16 @@ assert((await (await run('laws/courts/supreme-court/1950/03')).text()).includes(
 assert((await (await run(root+'/08/nested')).text()).includes('nested/test-1'));
 await Promise.all(jobs);
 console.log('Directory SSR, pagination, cache and fallback checks passed');
+const state='laws/states/kerala';
+r=await run(state);
+html=await r.text();
+assert.equal(r.headers.get('X-Directory-Cache'),'MISS');
+assert(html.includes('A&amp;B')&&html.includes('kerala%2FA%26B.md'));
+assert(html.includes('/blob/main/states/kerala/act%201.pdf'));
+assert(!html.includes('21 December 2026'));
+assert.equal((await run(state)).headers.get('X-Directory-Cache'),'HIT');
+assert.equal(await (await run(state+'/A&B.md')).text(),'original reader');
+assert.equal(await (await run(state,'&live=1')).text(),'original reader');
+assert.equal(await (await run(state+'/..')).text(),'original reader');
+assert((await (await run('laws/central/acts/example','&page=11')).text()).includes('section-1000.md'));
+console.log('Law listings and links passed');
