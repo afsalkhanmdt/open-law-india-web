@@ -181,7 +181,7 @@ async function lawDocument(request,u,ctx,preview,p){
   const region=c.reader.match(/<template id="law-template">([\s\S]+?)<\/template>/)?.[1];
   if(!region||!c.documentRevision) return fallback();
   const url=site+dirUrl(p),key=new Request(u.origin+dirUrl(p)+'&doc='+renderer+'-'+c.templateVersion+'-'+c.documentRevision);
-  const cache=caches.default,hit=await cache.match(key);
+  const cache=caches.default,hit=policy?undefined:await cache.match(key);
   const respond=(r,state)=>{
    const headers=new Headers(r.headers);
    headers.set('Cache-Control','private, no-store');headers.set('X-Document-Cache',state);
@@ -232,15 +232,16 @@ async function directory(request,u,ctx,preview){
 }
 
 // Only a reviewed, fixed transcription can be served. Never render the archive metadata or cached order.
-async function redactedPage(id){
+// Restricted records use the same fetch and renderer, with a pinned content policy.
+async function restrictedPolicy(id){
+  if(!await withheldOrder(id))return null;
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id.toLowerCase()));
-  if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!=='dae9215d0cc615ec936cc66e2c4f63b51f68c43e96fd64afe5f853f59fdf8b4c')return;
-  // Pin the reviewed bytes. A missing or changed record must stay unavailable.
-  const response=await get('https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/main/courts/'+id.toLowerCase()+'.md');
-  if(response.status!==200)return;
-  const raw=await response.text();
+  const key=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+  return {allowed:key==='dae9215d0cc615ec936cc66e2c4f63b51f68c43e96fd64afe5f853f59fdf8b4c',checksum:'4176b5c72c5d342e4219be6fe78ee8fc10fecc043e30a072ea5f1b3d08736da5'};
+}
+async function verifiedRestrictedContent(raw,policy){
   const checksum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
-  if(Array.from(new Uint8Array(checksum),x=>x.toString(16).padStart(2,'0')).join('')!=='4176b5c72c5d342e4219be6fe78ee8fc10fecc043e30a072ea5f1b3d08736da5')return;
+  if(Array.from(new Uint8Array(checksum),x=>x.toString(16).padStart(2,'0')).join('')!==policy.checksum)throw Error('restricted content mismatch');
   const text=raw.slice(raw.indexOf('IN THE HIGH COURT'))
     .replace(/CRIMINAL PETITION No\.[^\n]+/,'CRIMINAL PETITION · XX')
     .replace(/CR\.NO\.[^\n]+/,'XX')
@@ -253,9 +254,7 @@ async function redactedPage(id){
     .replace(/^\s*\d{1,2}\s*$/gm,'\n').trim();
   // Use the shared reader with synthetic, privacy-safe metadata and reviewed text only.
   const sanitized='---\ncase_name: XX v. State of Karnataka\ncourt: High Court of Karnataka\ndecided: 2021-10-05\ncase_no: XX\n---\n'+text;
-  const [rendered]=await render('redacted',sanitized,await shell(),false,true);
-  const html=rendered.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
-  return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, noarchive, nosnippet','Referrer-Policy':'no-referrer','Content-Security-Policy':"script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'}});
+  return sanitized;
 }
 export default {
  async fetch(request,env,ctx){
@@ -278,13 +277,9 @@ export default {
   };
   if(u.pathname!==path||id.length>300||u.searchParams.getAll('id').length!==1||!valid.test(id)||id.includes('..')||id.endsWith('/.'))
     return respond(new Response('Choose a valid court order.',{status:404}),'INVALID');
-  if(await withheldOrder(id)){
-    try{
-      const page=await redactedPage(id);
-      if(page)return respond(page,'REDACTED');
-    }catch{ /* Stay unavailable when the site template cannot be verified. */ }
-    return respond(new Response('Order unavailable.',{status:410,headers:{'X-Robots-Tag':'noindex, noarchive'}}),'UNAVAILABLE');
-  }
+  const policy=await restrictedPolicy(id);
+  const unavailable=()=>respond(new Response('Order unavailable.',{status:410,headers:{'X-Robots-Tag':'noindex, noarchive, nosnippet'}}),'UNAVAILABLE');
+  if(policy&&!policy.allowed)return unavailable();
   try{
     const config=await shell();
     const key=new Request(u.origin+path+'?id='+id+'&edge='+renderer+'-'+config.version+'-'+(config.versions[id]||'0'));
@@ -307,13 +302,19 @@ export default {
     }
     if(r.status!==404&&r.status!==200)throw Error('source');
     if(Number(r.headers.get('Content-Length'))>524288)throw Error('large');
-    const raw=await r.text();
+    let raw=await r.text();
     if(raw.length>524288)throw Error('large');
     if(await withheldCaption(id,raw))return respond(new Response('Order unavailable.',{status:410,headers:{'X-Robots-Tag':'noindex, noarchive'}}),'UNAVAILABLE');
-    const [html,ttl]=r.status===404?['<meta name="robots" content="noindex"><h1>Order unavailable</h1><a href="'+site+'/laws/courts/">Court archive</a>',300]:await render(id,raw,config,preview);
+    if(policy){
+      if(r.status!==200)return unavailable();
+      raw=await verifiedRestrictedContent(raw,policy);
+    }
+    const [html,ttl]=r.status===404?['<meta name="robots" content="noindex"><h1>Order unavailable</h1><a href="'+site+'/laws/courts/">Court archive</a>',300]:await render(policy?'restricted':id,raw,config,policy?false:preview,Boolean(policy));
+    if(policy)return respond(new Response(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),{headers:{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, noarchive, nosnippet','Referrer-Policy':'no-referrer','Content-Security-Policy':"script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'}}),'RESTRICTED');
     const result=new Response(String(html),{status:r.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age='+ttl,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
     return save(result,'MISS',r.headers.get('ETag'));
   }catch(e){
+    if(policy)return unavailable();
     if(preview)return respond(new Response('Reader fallback: '+e.message,{status:503}),'FALLBACK');
     return respond(await fetch(request),'FALLBACK');
   }
