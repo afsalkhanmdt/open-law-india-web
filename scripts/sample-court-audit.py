@@ -17,7 +17,7 @@ def get(url, headers=HEADERS):
                 raise
             time.sleep(min(60, 2**attempt * 2))
 
-revision=os.environ.get("AUDIT_ARCHIVE_REVISION","c19829129ac994700f60edec68dece0123724822")
+revision=os.environ.get("AUDIT_ARCHIVE_REVISION","a68ad2bb64f68b77df2c92c95fba0e29d3ef12c2")
 cache=Path("audit-sample.json")
 if cache.exists():
     data=json.loads(cache.read_text())
