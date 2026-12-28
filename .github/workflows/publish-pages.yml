@@ -87,6 +87,7 @@ jobs:
           ARCHIVE_REVISION: ${{ steps.archive.outputs.revision }}
           JUDGMENT_REVISION: ${{ steps.archive.outputs.judgments }}
         run: |
+          python3 -m unittest discover -s tests -p 'test_index*.py'
           python3 scripts/build.py
           python3 scripts/indexing.py build
           for repo in bills proposals; do
