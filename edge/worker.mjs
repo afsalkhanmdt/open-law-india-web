@@ -52,20 +52,20 @@ async function explanation(id,raw,revision){
   const sha=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
   if(item.summary&&item.evidence&&item.source_sha===sha)return item;
 }
-async function render(id,raw,config,preview){
+async function render(id,raw,config,preview,redacted=false){
   const text=raw.replaceAll('\r',''),parts=text.match(/^---\n([\s\S]*?)\n---\n/);
   const body=text.slice(parts?.[0].length||0);
   if(!body.trim()||/^\s*(?:<!doctype|<html)/i.test(text))throw Error('invalid text');
   const field=k=>(parts?.[1].match(new RegExp('^'+k+': *(.*)$','m'))?.[1]||'').trim().replace(/^"|"$/g,'');
   const date=field('decided'),ref=field('case_no')||field('neutral_citation')||field('cnr')||id.split('/').pop();
   const court=field('court')||(id.startsWith('supreme')?'Supreme Court of India':'High Court');
-  const rev=config.versions[id],item=await explanation(id,raw,rev);
+  const rev=redacted?undefined:config.versions[id],item=redacted?undefined:await explanation(id,raw,rev);
   const title=item?.title||field('case_name')||ref;
   const name=[...new Set([title,court,ref,date].filter(Boolean))].join(' · ');
   const url=site+path+'?id='+id,source='https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/'+id+'.md';
   const description=(item?.summary||'Read the complete archived order for '+name+'.').slice(0,260);
   const schema={'@context':'https://schema.org','@type':'CreativeWork',name,url,description,identifier:field('cnr')||ref,isBasedOn:source};
-  const head='<title>'+esc(name)+' | Open Law India</title><link rel="canonical" href="'+url+'">'+
+  const head=redacted?'<title>Redacted court order | Open Law India</title><meta name="robots" content="noindex, noarchive, nosnippet">':'<title>'+esc(name)+' | Open Law India</title><link rel="canonical" href="'+url+'">'+
     '<meta name="description" content="'+esc(description)+'"><meta property="og:title" content="'+esc(name)+'">'+
     '<meta property="og:description" content="'+esc(description)+'"><meta property="og:url" content="'+url+'">'+
     '<script type="application/ld+json">'+safe(schema)+'</script>';
@@ -88,9 +88,9 @@ async function render(id,raw,config,preview){
     ['Archived court decision</p>',esc(court)+'</p>'],
     ['<h1>Court order</h1>','<h1>'+esc(title)+'</h1>'],
     ['<p id="meta" class="court-meta"></p>','<p id="meta" class="court-meta">'+metadata+'</p>'],
-    ['<div id="court-explanation"></div>','<div id="court-explanation">'+summary+'</div>'],
+    ['<div id="court-explanation"></div>','<div id="court-explanation">'+(redacted?'<p class="muted">Personal details have been replaced with XX for privacy.</p>':summary)+'</div>'],
     ['Loading the archived decision…','<div data-order-body data-prefix="'+esc(parts?.[0]||'')+'" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(body)+'</div>'],
-    ['<a id="original">','<a id="original" href="'+source+'">'],
+    ['<a id="original">',redacted?'<a id="original" hidden aria-hidden="true">':'<a id="original" href="'+source+'">'],
   ]);
   const chunks=[];
   for(const [needle,value] of replacements){
@@ -251,19 +251,10 @@ async function redactedPage(id){
     .replace('He is a student aged XX years.','XX')
     .replace('petitioner being a student and','petitioner being XX and')
     .replace(/^\s*\d{1,2}\s*$/gm,'\n').trim();
-  const reader=(await shell()).reader;
-  const start=reader.indexOf('<div class="court-reader">'),end=reader.indexOf('</main>',start);
-  if(start<0||end<0)throw Error('reader structure');
-  const body='<div class="court-reader"><div class="tools"><a href="/laws/courts/">← Court judgments</a></div>'+
-    '<p class="court-label">High Court of Karnataka</p><h1>XX v. State of Karnataka</h1>'+
-    '<p class="court-meta">5 October 2021</p><p class="muted">Personal details have been replaced with XX for privacy.</p>'+
-    '<div class="court-reading-heading"><h2 id="judgment-text">Redacted order</h2></div>'+
-    '<div class="court-text redacted-document" aria-label="Redacted court document"><article class="redacted-paper">'+esc(text)+'</article></div>'+
-    '<p class="court-source">Indian court records via Dattam Labs · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Redacted by Open Law India</p></div>';
-  const html=(reader.slice(0,start)+body+'</div></div>'+reader.slice(end))
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
-    .replace('<head>','<head><meta name="robots" content="noindex, noarchive, nosnippet"><style>.redacted-document{background:#e5e7eb;padding:clamp(8px,3vw,32px);border-radius:8px;overflow:auto}.redacted-paper{box-sizing:border-box;max-width:794px;min-height:1123px;margin:0 auto;padding:clamp(20px,6vw,76px);background:#fff;color:#171717;box-shadow:0 2px 12px #0002;font:16px/1.7 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}@media(max-width:600px){.redacted-paper{min-height:0;font-size:14px;padding:20px 16px}}@media print{.redacted-document{padding:0;background:#fff;overflow:visible}.redacted-paper{max-width:none;min-height:0;padding:0;box-shadow:none;font-size:12pt}.court-reader .tools,.court-source{display:none}}</style>')
-    .replace('<title>Court order |','<title>Redacted court order |');
+  // Use the shared reader with synthetic, privacy-safe metadata and reviewed text only.
+  const sanitized='---\ncase_name: XX v. State of Karnataka\ncourt: High Court of Karnataka\ndecided: 2021-10-05\ncase_no: XX\n---\n'+text;
+  const [rendered]=await render('redacted',sanitized,await shell(),false,true);
+  const html=rendered.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
   return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, noarchive, nosnippet','Referrer-Policy':'no-referrer','Content-Security-Policy':"script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'}});
 }
 export default {
