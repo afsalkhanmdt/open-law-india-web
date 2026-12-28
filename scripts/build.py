@@ -612,6 +612,10 @@ def court_maps():
  if(!r.ok)throw Error();
  rawOrder=await r.text();
  }
+ if(await withheldCaption(id,rawOrder)){
+   document.querySelector('#original').removeAttribute('href');
+   return fail('Order unavailable.',true);
+ }
  const text=rawOrder.replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
  const meta=parts?parts[1]:'', value=k=>(meta.match(new RegExp('^'+k+': (.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
  const field=k=>{const v=value(k)?.trim();return v && /[a-z0-9]/i.test(v) && !/^(null|unknown|n\/a|none)$/i.test(v)?v:''};
