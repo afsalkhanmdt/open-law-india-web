@@ -156,14 +156,14 @@ def feed(events,pages):
 
 def recent_court_links():
     if __package__:
-        from .recent_judgments import LATEST
+        from .recent_judgments import LATEST, judgment_item
     else:
-        from recent_judgments import LATEST
+        from recent_judgments import LATEST, judgment_item
     if not LATEST:
         return ""
-    links = "".join(f'<a class="item" href="{esc(url)}">{esc(label)}</a>' for label,url in LATEST)
+    links = "".join(judgment_item(details, url) for details,url in LATEST)
     return ('<h2>Recent court judgments</h2><div class="listing">'+links+
-            '</div><a class="btn outline" href="/laws/courts/recent/">All recent judgments</a>')
+            '</div><a class="btn outline recent-judgments-link" href="/laws/courts/recent/">All recent judgments '+icon("Arrow")+'</a>')
 
 def home(records,latest):
     return f"""<section class="hero"><h1>Law belongs to the people.</h1>

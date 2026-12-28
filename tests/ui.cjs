@@ -30,6 +30,17 @@ const server=http.createServer((req,res)=>{
  assert.ok(await page.locator('#search-filters').evaluate(e=>e.open))
  await page.locator('#close-search-filters').click()
  }
+ if(route==='/' && await page.locator('.recent-judgments-link').count()){
+ const rows=page.locator('.judgment-row')
+ assert.ok(await rows.count()>0 && await rows.count()<=3)
+ for(const row of await rows.all()){
+  assert.equal(await row.locator('.judgment-name').count(),1)
+  assert.equal(await row.locator('.judgment-reference').count(),1)
+  assert.ok((await row.locator('.judgment-dates').innerText()).includes('Uploaded:'))
+  assert.ok(await row.evaluate(e=>e.scrollWidth<=e.clientWidth+2))
+ }
+ assert.equal(await page.locator('.recent-judgments-link svg').count(),1)
+ }
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)
  assert.ok(!overflow,'Horizontal overflow: '+route+' '+width+' '+theme)
  }

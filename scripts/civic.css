@@ -485,6 +485,15 @@ label:has(>input[type=checkbox])>input{margin:3px 0 0}
 .listing a.item:has(small)::after{display:none}
 .listing a.item:has(small){grid-template-columns:1fr}
 .listing a.item:hover,.listing a.item:focus-visible{color:var(--green)}
+/* Keep the court, reference and dates visually distinct in every judgment feed. */
+.listing a.judgment-row:has(small){grid-template-columns:minmax(0,1fr) 12px;row-gap:3px}
+.listing a.judgment-row:has(small)::after{display:block}
+.judgment-row .judgment-name,.judgment-row .judgment-meta{min-width:0;overflow-wrap:anywhere}
+.judgment-row .judgment-meta{display:grid;gap:4px}
+.judgment-row .judgment-reference{display:block;overflow-wrap:anywhere}
+.judgment-row .judgment-dates{display:flex;flex-wrap:wrap;gap:2px 12px}
+.judgment-row .judgment-dates span{white-space:nowrap}
+#app>.recent-judgments-link{margin-top:16px}
 input.filter[type=search]{background-color:var(--white);border-radius:12px;min-height:48px}
 .filter+.muted{font-size:.84rem;margin:8px 2px 12px}
 .proposal-actions,.registers{display:flex;flex-wrap:wrap;gap:10px}

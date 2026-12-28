@@ -20,6 +20,33 @@ MERGED_PATHS = []
 LATEST = []
 
 
+def judgment_details(court, folder, key, decision, uploaded):
+    """Display verified archive metadata, not the raw PDF filename."""
+    if court == "supreme":
+        name = "Supreme Court of India"
+    else:
+        code = folder.split("/")[2]
+        name = code.replace("-", " ").title() + " High Court" if re.fullmatch(r"[a-z]+(?:-[a-z]+)*", code) and code != "unknown" else "High Court"
+    stem = Path(key).stem
+    match = re.fullmatch(r"([A-Z]{4}\d{12})_(\d+)_(\d{4}-\d{2}-\d{2})", stem, re.I) if court == "high" else None
+    reference = ("CNR " + match[1].upper() + " · Document " + match[2]) if match else stem.replace("_", " ")
+    def date_label(day):
+        return f"{day.day} {day:%b %Y}"
+    dates = []
+    if decision:
+        dates.append(("Order date" if court == "high" else "Decision date", date_label(decision)))
+    dates.append(("Uploaded", date_label(uploaded)))
+    return name, reference, dates
+
+
+def judgment_item(details, url):
+    name, reference, dates = details
+    date_html = "".join(f'<span>{E(label)}: {E(value)}</span>' for label, value in dates)
+    return (f'<a class="item judgment-row" href="{E(url)}"><span class="judgment-name">{E(name)}</span>'
+            f'<span class="judgment-meta"><small class="judgment-reference">{E(reference)}</small>'
+            f'<small class="judgment-dates">{date_html}</small></span></a>')
+
+
 def snapshot(cache):
     cache.mkdir(exist_ok=True, parents=True)
     old = cache / "judgments.zip"
@@ -57,6 +84,7 @@ def publish(archive, add, head, link, region):
         return ""
     records, notices, hashes = [], [], set()
     readable = set()
+    details = {}
     with zipfile.ZipFile(archive) as z:
         for name in sorted(z.namelist()):
             path = name.partition("/")[2]
@@ -120,13 +148,14 @@ def publish(archive, add, head, link, region):
                 if date_match:
                     try: decision = dt.datetime.strptime(date_match.group(1), "%d %B %Y").date()
                     except ValueError: pass
+            details[url] = judgment_details(court, folder, key, decision, stamp.date())
             if decision and decision.year == int(year):
                 suffix = decision.strftime("%Y/%m" if court == "supreme" else "%Y/%m/%d")
                 MERGED_PATHS.append(folder.removeprefix("courts/") + "/" + suffix + "/new-" + ident)
     if not records:
         raise ValueError("No valid judgment documents")
     records.sort(reverse=True)
-    LATEST[:] = [(label, url) for _, _, label, url in records if url in readable][:3]
+    LATEST[:] = [(details[url], url) for _, _, _, url in records if url in readable][:3]
     title = "Recent court judgments"
     desc = "Browse Supreme Court and High Court documents by dataset upload date."
     pages = 1
@@ -139,7 +168,7 @@ def publish(archive, add, head, link, region):
         body += '<p class="muted">'+str(start+1)+'–'+str(min(start+30,len(records)))+' of '+str(len(records))+' entries</p>'
         body += '<input type="search" class="filter" id="directory-filter" aria-label="Filter titles on this page" placeholder="Filter titles on this page"><p class="muted" id="directory-count" role="status"></p><div class="listing" id="directory-list">'
         for stamp, court, label, url in records[start:start+30]:
-            body += '<a class="item" href="'+url+'"><span>'+E(label)+'</span><small>'+stamp.strftime("%d %b %Y")+' →</small></a>'
+            body += judgment_item(details[url], url)
         body += """</div><script>(()=>{const q=document.getElementById('directory-filter'),items=document.querySelectorAll('#directory-list .item');q.addEventListener('input',()=>{let n=0;for(const item of items){const show=item.textContent.toLowerCase().includes(q.value.trim().toLowerCase());item.style.display=show?'':'none';if(show)n++}document.getElementById('directory-count').textContent=q.value?n+' matching entries':''})})();</script>"""
         if pages>1:
             body += '<nav class="court-directory-pagination" aria-label="Directory pages">'
@@ -174,7 +203,7 @@ def publish(archive, add, head, link, region):
                 body += link("All collected judgments", "/" + archive_base + "/")
                 body += '<div class="listing">'
                 for stamp, _, title, url in rows[(page-1)*50:page*50]:
-                    body += link(title, url, "item")
+                    body += judgment_item(details[url], url)
                 body += "</div>"
                 if page > 1:
                     body += link("Previous", "/" + slug + ("/page/" + str(page-1) if page > 2 else "") + "/", "btn")
@@ -199,7 +228,7 @@ def publish(archive, add, head, link, region):
                 dest = slug + ("/page/"+str(page) if page>1 else "")
                 content = head("Collected judgments · "+month, "Dataset upload month.")
                 content += link("All months","/"+base+"/")
-                content += "".join(link(title,url,"item") for title,url in rows[p:p+50])
+                content += "".join(judgment_item(details[url], url) for title,url in rows[p:p+50])
                 if page>1: content += link("Previous","/"+slug+("/page/"+str(page-1) if page>2 else "")+"/","btn")
                 if p+50<len(rows): content += link("Next","/"+slug+"/page/"+str(page+1)+"/","btn")
                 add(dest,"/"+dest+"/","Collected judgments · "+month,"Browse collected court judgments.",content,"laws")
