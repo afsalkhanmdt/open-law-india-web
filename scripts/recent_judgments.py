@@ -3,6 +3,7 @@ import datetime as dt
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -16,13 +17,17 @@ BASE = "laws/courts/recent"
 E = html.escape
 DIRECTORIES = {}
 MERGED_PATHS = []
+LATEST = []
 
 
 def snapshot(cache):
     cache.mkdir(exist_ok=True, parents=True)
     old = cache / "judgments.zip"
     tmp = cache / "judgments.part"
-    url = "https://codeload.github.com/" + REPO + "/zip/refs/heads/main"
+    ref = os.environ.get("JUDGMENT_REVISION", "refs/heads/main")
+    if ref != "refs/heads/main" and not re.fullmatch("[0-9a-f]{40}", ref):
+        raise ValueError("Unexpected judgment revision")
+    url = "https://codeload.github.com/" + REPO + "/zip/" + ref
     try:
         with urllib.request.urlopen(url, timeout=90) as response, tmp.open("wb") as out:
             shutil.copyfileobj(response, out)
@@ -30,8 +35,9 @@ def snapshot(cache):
             if z.testzip() or not any("/documents/" in n and n.endswith(".json") for n in z.namelist()):
                 raise ValueError("Incomplete judgments archive")
         tmp.replace(old)
+        (cache/"judgments-revision.txt").write_text(ref)
     except urllib.error.HTTPError as exc:
-        if exc.code == 404 and not old.exists():
+        if exc.code == 404 and not old.exists() and not os.environ.get("JUDGMENT_REVISION"):
             print("::warning::Judgments repository is not publicly available yet")
             return None
         if not old.exists() or exc.code in (403, 404):
@@ -50,6 +56,7 @@ def publish(archive, add, head, link, region):
     if not archive:
         return ""
     records, notices, hashes = [], [], set()
+    readable = set()
     with zipfile.ZipFile(archive) as z:
         for name in sorted(z.namelist()):
             path = name.partition("/")[2]
@@ -87,6 +94,8 @@ def publish(archive, add, head, link, region):
             body += '<p class="court-source">'+link("Open source PDF",expected)+' · '+link("Archive source","https://github.com/"+REPO+"/blob/main/"+path)+'. Verify the extracted text against the original PDF.</p></div>'
             url = "/" + slug + "/"
             add(slug, url, title, desc, body, "laws", bool(text))
+            if text:
+                readable.add(url)
             records.append((stamp, court, title, url))
             # Only use verified path metadata; do not infer a decision date from upload time.
             if court == "supreme":
@@ -117,6 +126,7 @@ def publish(archive, add, head, link, region):
     if not records:
         raise ValueError("No valid judgment documents")
     records.sort(reverse=True)
+    LATEST[:] = [(label, url) for _, _, label, url in records if url in readable][:3]
     title = "Recent court judgments"
     desc = "Browse Supreme Court and High Court documents by dataset upload date."
     pages = 1

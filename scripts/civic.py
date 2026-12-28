@@ -154,6 +154,17 @@ def feed(events,pages):
         <h3><a href="{esc(url)}"><span>{esc(title)}</span><span class="feed-chevron" aria-hidden="true">›</span></a></h3><p>{esc(short)}</p></article>"""
     return '<div class="timeline">'+items+'</div>'
 
+def recent_court_links():
+    if __package__:
+        from .recent_judgments import LATEST
+    else:
+        from recent_judgments import LATEST
+    if not LATEST:
+        return ""
+    links = "".join(f'<a class="item" href="{esc(url)}">{esc(label)}</a>' for label,url in LATEST)
+    return ('<h2>Recent court judgments</h2><div class="listing">'+links+
+            '</div><a class="btn outline" href="/laws/courts/recent/">All recent judgments</a>')
+
 def home(records,latest):
     return f"""<section class="hero"><h1>Law belongs to the people.</h1>
     <p>Understand India's laws. Discuss changes. Help shape better laws.</p>{SEARCH}
@@ -161,7 +172,7 @@ def home(records,latest):
     <a class="btn outline" href="/issues/">Raise a public issue</a></div></section>
     <h2>Explore by topic</h2>{topics()}
     <h2>Proposals open for discussion</h2>{cards(records[:3])}
-    <h2>Latest legislative updates</h2>{latest}<a class="btn outline" href="/recent/">All updates {icon('Arrow')}</a>"""
+    <h2>Latest legislative updates</h2>{latest}<a class="btn outline" href="/recent/">All updates {icon('Arrow')}</a>{recent_court_links()}"""
 
 def updates(timeline):
     return f"""<h1>Legislative updates</h1><p class="feed-intro">Track recent bills and citizen proposals.</p><p class="feed-note">Selected records, newest first. Coverage is incomplete.</p>

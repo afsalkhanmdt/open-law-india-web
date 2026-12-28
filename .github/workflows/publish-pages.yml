@@ -5,6 +5,7 @@ on:
   schedule:
     - cron: '13 1 * * *'
     - cron: '43 4 * * *'
+    - cron: '47 3,9,15,21 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,10 +24,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           needed=true
-          if [ "$SLOT" = '43 4 * * *' ]; then
+          if [ -n "$SLOT" ] && [ "$SLOT" != '13 1 * * *' ]; then
             if curl -fsSL --retry 2 --max-time 15 https://openlawindia.org/data-revisions.txt -o live.txt; then
               needed=false
-              for repo in bills proposals; do
+              for repo in bills proposals judgments; do
                 sha=$(gh api "repos/afsalkhanmdt/open-law-india-$repo/commits/main" --jq .sha) || needed=true
                 grep -Fxq "$repo $sha" live.txt || needed=true
               done
@@ -64,6 +65,8 @@ jobs:
         run: |
           sha=$(gh api repos/afsalkhanmdt/open-law-india/commits/main --jq .sha)
           echo "revision=$sha" >> "$GITHUB_OUTPUT"
+          judgments=$(gh api repos/afsalkhanmdt/open-law-india-judgments/commits/main --jq .sha)
+          echo "judgments=$judgments" >> "$GITHUB_OUTPUT"
       - name: Restore source and PDF cache
         uses: actions/cache@v4
         with:
@@ -82,11 +85,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ARCHIVE_REVISION: ${{ steps.archive.outputs.revision }}
+          JUDGMENT_REVISION: ${{ steps.archive.outputs.judgments }}
         run: |
           python3 scripts/build.py
+          python3 scripts/indexing.py build
           for repo in bills proposals; do
             echo "$repo $(git -C data/$repo rev-parse HEAD)"
           done > dist/data-revisions.txt
+          actual=$(cat .source-cache/judgments-revision.txt || echo unknown)
+          echo "judgments $actual" >> dist/data-revisions.txt
+          if [ "$actual" != "$JUDGMENT_REVISION" ]; then echo "::warning::Previous judgment snapshot in use"; fi
       - name: Check generated JavaScript
         run: |
           for file in dist/assets/*.js; do node --check "$file"; done
@@ -133,6 +141,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Check published sitemaps and new canonical pages
+        timeout-minutes: 12
+        run: python3 scripts/indexing.py verify
       - name: Record first successful deployment of each month
         run: |
           date -u +%Y-%m > .last-deployment-month
