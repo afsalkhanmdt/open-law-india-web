@@ -1430,5 +1430,170 @@
     "source_sha": "fdc9fcf16894412eed2062c7f4d908d9b76997c4",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2026/09/25/gjhc240723542026-1.md",
     "reviewed": "2026-12-26"
+  },
+  "high-courts/bombay/appellate-side/2023/08/29/hcbm010041582023-1": {
+    "title": "Bail pending trial in a circumstantial-evidence case",
+    "background": "An accused sought bail after more than a year in custody in a prosecution based on circumstantial evidence.",
+    "issue": "Whether continued custody was necessary pending trial.",
+    "summary": "The court granted bail on a personal bond with local sureties and conditions on attendance, evidence and travel.",
+    "reasoning": "The investigation was complete, charges had not yet been framed, no recovery was attributed to the applicant, and the record did not indicate a flight risk or criminal antecedents. The order did not determine guilt.",
+    "evidence": "Paragraphs 3–7 and operative order, pages 2–4.",
+    "source_sha": "66055e696ace3c8d80485693ca9343b032f6f2df",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2023/08/29/hcbm010041582023-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/delhi/principal/2026/04/28/dlhc015440932018-1": {
+    "title": "Consent decree following mediation",
+    "background": "The parties jointly applied to dispose of a civil suit in terms of a mediated settlement.",
+    "issue": "Whether the settlement satisfied Order XXIII Rule 3 of the Code of Civil Procedure.",
+    "summary": "The court decreed the suit in accordance with the settlement, directed preparation of the decree sheet and ordered a certificate for refund of the plaintiff's full court fees.",
+    "reasoning": "The court recorded the parties' voluntary agreement, examined the terms and found the settlement lawful and procedurally compliant.",
+    "evidence": "Paragraphs 3–10, pages 2–3.",
+    "source_sha": "6250b74e1f631b13782ac233c9638fba5caee265",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/delhi/principal/2026/04/28/dlhc015440932018-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/gujarat/principal/2018/03/19/gjhc240180662018-1": {
+    "title": "Direction to complete a pending investigation",
+    "background": "The original complainant filed a writ petition seeking completion of an investigation and filing of a charge sheet.",
+    "issue": "Whether the court should direct the investigating authority to complete the investigation.",
+    "summary": "The court disposed of the petition with a direction to complete investigation at the earliest in accordance with law; it did not direct a particular investigative outcome.",
+    "reasoning": "After hearing counsel and considering the case material, the court found that the investigation should be completed promptly.",
+    "evidence": "Concluding oral order, page 2.",
+    "source_sha": "bbff945fd369dad690fb4f388c1b42279e2be1bb",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/03/19/gjhc240180662018-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/delhi/principal/2026/01/27/dlhc010920722025-1": {
+    "title": "Appointment of an engineer as sole arbitrator",
+    "background": "A contractor invoked an arbitration clause in a 2020 agreement and applied under Section 11(6) of the Arbitration and Conciliation Act.",
+    "issue": "Whether a sole arbitrator should be appointed where the existence of the arbitration clause was undisputed.",
+    "summary": "The court referred the disputes to the Delhi International Arbitration Centre and directed it to appoint an engineer from its panel. The merits were left to the arbitrator.",
+    "reasoning": "At the appointment stage the court considered the prima facie existence of the arbitration agreement; both parties agreed an engineer was appropriate for the technical dispute.",
+    "evidence": "Paragraphs 1–11.",
+    "source_sha": "5da35ea106c2d8936025181b2bd91a748c297c1d",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/delhi/principal/2026/01/27/dlhc010920722025-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/andhra-pradesh/principal/2025/03/26/aphc011002272017-1": {
+    "title": "Relevance of witnesses and documents in sale-deed litigation",
+    "background": "In two suits challenging registered sale deeds, the plaintiff sought to summon a police officer and a representation sent to the police.",
+    "issue": "Whether refusal to summon the proposed witness and document justified interference under Article 227.",
+    "summary": "The court dismissed both revision petitions, confirmed the trial court orders and made no order as to costs.",
+    "reasoning": "The proposed evidence related to a different dispute and was not material to the issues framed about validity of the sale deeds.",
+    "evidence": "Common order, paragraphs 5–7.",
+    "source_sha": "8335d230f4ab1d14e84643ef0887a963dcd42b63",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2025/03/26/aphc011002272017-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/allahabad/lucknow/2022/06/15/uphc020325072022-1": {
+    "title": "Limits of writ jurisdiction when challenging an FIR",
+    "background": "Two petitioners challenged an FIR and disputed the circumstances of its filing and their alleged presence.",
+    "issue": "Whether factual disputes about the FIR justified quashing it under Article 226.",
+    "summary": "The court dismissed the petition; the FIR was not quashed.",
+    "reasoning": "The court held that the disputed facts were matters for investigation and that the allegations in the FIR disclosed a cognizable offence on their face.",
+    "evidence": "Concluding three paragraphs, order dated 15 June 2022.",
+    "source_sha": "aad1d9f0466c89e472b0bfaa98e93d827274bbc1",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2022/06/15/uphc020325072022-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/allahabad/lucknow/2023/03/21/uphc020195792023-1": {
+    "title": "Bail under the Uttar Pradesh Gangsters Act",
+    "background": "An applicant sought bail under Section 439 CrPC in a prosecution under the Uttar Pradesh Gangsters Act.",
+    "issue": "Whether bail was appropriate when bail had already been granted in the cases listed in the gang chart.",
+    "summary": "The court granted bail on a personal bond and two sureties, subject to conditions concerning attendance, adjournments and other obligations.",
+    "reasoning": "The court took account of the grant of bail in all cases shown in the gang chart and expressly did not decide the merits.",
+    "evidence": "Discussion following the State's opposition and conditions (i)–(vi).",
+    "source_sha": "f076fdb022a0fabc5ed2c01e1047dc417807676e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2023/03/21/uphc020195792023-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/bombay/appellate-side/2019/08/09/hcbm010300612008-1": {
+    "title": "Pathology reports and professional qualifications",
+    "background": "A public interest petition challenged Maharashtra government orders prohibiting paramedics from issuing pathology reports.",
+    "issue": "Whether the challenge remained open after earlier judicial decisions on qualifications for countersigning laboratory reports.",
+    "summary": "The court disposed of the public interest litigation and the connected civil applications.",
+    "reasoning": "The court relied on Gujarat High Court and Supreme Court decisions accepting the Medical Council of India's position that laboratory reports could be countersigned only by a medical practitioner with a postgraduate qualification in pathology. It considered that nothing remained for adjudication.",
+    "evidence": "Paragraphs 1–4, pages 2–3.",
+    "source_sha": "1e19b3624811560cd74dbd461f343741c6b8ca5f",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2019/08/09/hcbm010300612008-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/bombay/appellate-side/2013/04/30/hcbm010037292013-1": {
+    "title": "Hearing before municipal penalty on telecom towers",
+    "background": "Telecommunications companies challenged the penalty component of municipal demand notices under Section 267-A of the Maharashtra Municipal Corporations Act.",
+    "issue": "Whether penalty demands could stand when the companies had not been given a hearing.",
+    "summary": "The court quashed only the penalty component, permitted fresh proceedings after a hearing, and protected against coercive action for two weeks after service of any fresh demand.",
+    "reasoning": "The court relied on the admitted lack of an opportunity to be heard and left the substantive objections to liability open.",
+    "evidence": "Paragraphs 2–4 and operative directions (I)–(V).",
+    "source_sha": "6da27bca36e88529871c45cbe961cfa0da45add8",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2013/04/30/hcbm010037292013-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/bombay/nagpur/2025/08/13/hcbm040143702024-1": {
+    "title": "Amending pleadings that may withdraw admissions",
+    "background": "Defendants in a partition suit obtained permission to amend a written statement by inserting a negative expression and additional pleadings.",
+    "issue": "Whether the trial court adequately considered the effect of the amendments on earlier admissions.",
+    "summary": "The High Court partly allowed the petition, set aside the amendment order and remitted the application to the trial court for fresh consideration.",
+    "reasoning": "The trial court had not sufficiently considered that inserting the word could withdraw an admission about partition. The High Court relied on Supreme Court authority distinguishing withdrawal of categorical admissions from clarification.",
+    "evidence": "Paragraphs 10–11 and operative directions (i)–(vi).",
+    "source_sha": "afcfd44d6f61a9142ad316f14dfea5b826851e42",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/nagpur/2025/08/13/hcbm040143702024-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/himachal-pradesh/principal/2025/09/26/hphc010600452025-1": {
+    "title": "Time-bound decision on administrative representations",
+    "background": "Petitioners sought a direction to decide their representations in light of an earlier High Court judgment.",
+    "issue": "Whether the authorities should be directed to respond within a set period.",
+    "summary": "The court disposed of the writ petition and directed a detailed, reasoned decision within six weeks in terms of the cited earlier judgment.",
+    "reasoning": "The court accepted the limited procedural request without deciding the merits of the representations.",
+    "evidence": "Paragraphs 2–4, page 2.",
+    "source_sha": "de7b2aca8e319aaf488612ff3a1d811d95999900",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/himachal-pradesh/principal/2025/09/26/hphc010600452025-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/bombay/appellate-side/2017/08/11/hcbm010341102017-1": {
+    "title": "Medical disqualification and recruitment criteria",
+    "background": "A CISF sub-inspector candidate challenged medical disqualification based on tattoos, noting the recruitment notice did not contain the later tattoo condition.",
+    "issue": "Whether the candidate could be excluded on that ground under the applicable recruitment notice.",
+    "summary": "The court set aside the unfit determination, allowed participation in the selection process and left the final selection decision to the authorities.",
+    "reasoning": "The relevant 2016 notice did not specify the tattoo restriction found in the later recruitment notice; the candidate also offered to continue treatment. The ruling did not guarantee appointment.",
+    "evidence": "Paragraphs 6–9 and operative directions (A)–(D).",
+    "source_sha": "0e85aca3403dfc6671aed3b16b9784aaca267301",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2017/08/11/hcbm010341102017-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/andhra-pradesh/principal/2022/09/20/aphc010331382022-1": {
+    "title": "Disputed title to village land in writ proceedings",
+    "background": "An appellant alleged encroachment on government or village land, while respondents asserted private ownership under a registered sale deed.",
+    "issue": "Whether a writ court should determine the disputed title and order action against the alleged encroachment.",
+    "summary": "The court dismissed the writ appeal, leaving the parties free to pursue remedies in civil court.",
+    "reasoning": "The public-versus-private ownership dispute required oral and documentary evidence, which the court held should ordinarily be examined by a civil court rather than under Article 226.",
+    "evidence": "Paragraphs 2–5.",
+    "source_sha": "c1a31bcd2c482b0035b2c65915d254ac0064047e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2022/09/20/aphc010331382022-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/bombay/appellate-side/2010/02/11/hcbm010386952008-1": {
+    "title": "Limited revisionary review of eviction findings",
+    "background": "A tenant challenged concurrent eviction findings concerning rent arrears, alterations and nuisance.",
+    "issue": "Whether the High Court should disturb the lower courts' findings in revision or accept the procedural objections.",
+    "summary": "The court dismissed the revision application and continued the existing stay for eight weeks subject to the usual undertaking.",
+    "reasoning": "The earlier procedural orders had not been challenged, and the lower courts' concurrent factual findings did not warrant interference in the limited revisionary jurisdiction.",
+    "evidence": "Paragraphs 2–6.",
+    "source_sha": "1d1cf51eadb7613354708632d6af113c459ad117",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2010/02/11/hcbm010386952008-1.md",
+    "reviewed": "2026-12-28"
+  },
+  "high-courts/bombay/nagpur/2016/02/10/hcbm040150552015-1": {
+    "title": "Experience requirement for health-worker recruitment",
+    "background": "Applicants challenged a selection list for male health workers, claiming superior merit.",
+    "issue": "Whether merit alone entitled them to selection despite lacking the advertised seasonal spray-worker experience.",
+    "summary": "The court dismissed the writ petition without costs.",
+    "reasoning": "The recruitment advertisement required 90 days of seasonal spray-worker experience. The applicants lacked the necessary experience certificates, and the court followed an earlier decision on the same issue.",
+    "evidence": "Pages 2–3, concluding discussion.",
+    "source_sha": "8818e80e7e1291b11275fa75886a0fcc0242fb7b",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/nagpur/2016/02/10/hcbm040150552015-1.md",
+    "reviewed": "2026-12-28"
   }
 }
