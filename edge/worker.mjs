@@ -1,28 +1,3 @@
-// BEGIN court privacy
-// SHA-256 of normalized case keys. Keep correspondence and identity data out of Git.
-async function withheldOrder(id){
-  const key=id.split('/').pop().toLowerCase().replace(/-\d+$/,'');
-  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
-  const hash=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
-  return [
-    '749a4f9e38092ef1d5bfdd66bbd777201b943d16752c2b656a8f2453ac15f991',
-    '839def8091c137b7d8c067f9af7afcb98ac8a2dc7b1117f39cf3a3d2edc41f3c',
-    '77f3a5a5a4a995bcf8a8375cdaf6d53e08b62b0bb52401790825e648976106ba',
-  ].includes(hash);
-}
-async function withheldCaption(id,raw){
-  if(!id.startsWith('supreme-court/'))return false;
-  const caption=raw.slice(0,3000).toLowerCase().replace(/[().\s:_-]/g,'');
-  const re=/(?:slp|specialleavepetition)(?:criminal|crl)(?:nos?)?0*(\d{1,7})(?:\/|of)(\d{4})(?!\d)/g;
-  for(const [,num,year] of caption.matchAll(re)){
-    const key='slp-crl-'+num+'-'+year;
-    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
-    if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')===
-      'b36cd839859cf9b50d8a9267687e25f7791a535f4aba62791f7bbf43cace2d86')return true;
-  }
-  return false;
-}
-// END court privacy
 const site='https://openlawindia.org', path='/laws/courts/order/', day=86400;
 const valid=/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -252,8 +227,6 @@ export default {
   };
   if(u.pathname!==path||id.length>300||u.searchParams.getAll('id').length!==1||!valid.test(id)||id.includes('..')||id.endsWith('/.'))
     return respond(new Response('Choose a valid court order.',{status:404}),'INVALID');
-  const unavailable=()=>respond(new Response('Order unavailable.',{status:410,headers:{'X-Robots-Tag':'noindex, noarchive, nosnippet'}}),'UNAVAILABLE');
-  if(await withheldOrder(id))return unavailable();
   try{
     const config=await shell();
     const key=new Request(u.origin+path+'?id='+id+'&edge='+renderer+'-'+config.version+'-'+(config.versions[id]||'0'));
@@ -278,7 +251,6 @@ export default {
     if(Number(r.headers.get('Content-Length'))>524288)throw Error('large');
     const raw=await r.text();
     if(raw.length>524288)throw Error('large');
-    if(await withheldCaption(id,raw))return respond(new Response('Order unavailable.',{status:410,headers:{'X-Robots-Tag':'noindex, noarchive'}}),'UNAVAILABLE');
     const [html,ttl]=r.status===404?['<meta name="robots" content="noindex"><h1>Order unavailable</h1><a href="'+site+'/laws/courts/">Court archive</a>',300]:await render(id,raw,config,preview);
     const result=new Response(String(html),{status:r.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age='+ttl,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
     return save(result,'MISS',r.headers.get('ETag'));
