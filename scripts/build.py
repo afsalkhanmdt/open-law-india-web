@@ -593,6 +593,8 @@ def court_maps():
  const id=new URLSearchParams(location.search).get('id')||'', body=document.querySelector('.court-text');
  function fail(msg,invalid=false){if(invalid){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}body.textContent=msg}
  if(!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.',true);
+ __PRIVACY_CHECK__
+ if(await withheldOrder(id))return fail('Order unavailable.',true);
  const path='courts/'+id+'.md', repo='afsalkhanmdt/open-law-india';
  const edge=body.querySelector('[data-order-body]');
  const canonical=document.querySelector('link[rel=canonical]')||document.createElement('link');canonical.rel='canonical';canonical.href='https://openlawindia.org/laws/courts/order/?id='+id;document.head.append(canonical);
@@ -765,6 +767,9 @@ __READING_CONTROLS__
  }catch{fail('This decision could not be loaded. Open the archive source below.')}
 })();
 </script>"""
+    worker=(ROOT/'edge/worker.mjs').read_text(encoding='utf-8')
+    privacy=worker.split('// BEGIN court privacy')[1].split('// END court privacy')[0]
+    script=script.replace('__PRIVACY_CHECK__',privacy)
     # Publish only reviewed records, partitioned by document ID; no archive-wide download.
     records=json.loads((ROOT/"content/explanations/judgments.json").read_text(encoding="utf-8"))
     for ident,item in records.items():

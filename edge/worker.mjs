@@ -1,3 +1,14 @@
+// BEGIN court privacy
+// SHA-256 of normalized case keys. Keep correspondence and identity data out of Git.
+async function withheldOrder(id){
+  const key=id.split('/').pop().toLowerCase().replace(/-\d+$/,'');
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+  const hash=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+  return [
+    '8e885b7f7f52c9127ae6469b3c19e4661451f7d280590eb9afa0375c0567dc6a',
+  ].includes(hash);
+}
+// END court privacy
 const site='https://openlawindia.org', path='/laws/courts/order/', day=86400;
 const valid=/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -226,6 +237,7 @@ export default {
   };
   if(u.pathname!==path||id.length>300||u.searchParams.getAll('id').length!==1||!valid.test(id)||id.includes('..')||id.endsWith('/.'))
     return respond(new Response('Choose a valid court order.',{status:404}),'INVALID');
+  if(await withheldOrder(id))return respond(new Response('Order unavailable.',{status:410,headers:{'X-Robots-Tag':'noindex, noarchive'}}),'UNAVAILABLE');
   try{
     const config=await shell();
     const key=new Request(u.origin+path+'?id='+id+'&edge='+renderer+'-'+config.version+'-'+(config.versions[id]||'0'));
