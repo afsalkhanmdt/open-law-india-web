@@ -66,6 +66,10 @@ async function render(id,raw,config,preview){
     ['Loading the archived decision…','<div data-order-body data-prefix="'+esc(parts?.[0]||'')+'" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(body)+'</div>'],
     ['<a id="original">','<a id="original" href="'+source+'">'],
   ]);
+  // Provide a path back into this court's archive even before JavaScript runs.
+  const folder='laws/courts/'+id.slice(0,id.lastIndexOf('/'));
+  const archiveLink='<a href="'+esc(dirUrl(folder))+'">Other orders from this '+(id.startsWith('supreme-court/')?'month':'directory')+'</a>';
+  html=html.replace('<nav aria-label="Explore the legal archive">',nav=>'<p>'+archiveLink+'</p>'+nav);
   const chunks=[];
   for(const [needle,value] of replacements){
     const i=html.indexOf(needle);
@@ -126,7 +130,7 @@ function directoryHTML(p,page,rows,c,preview){
    const folder=value.endsWith('/'),name=folder?value.slice(0,-1):value;
    if(!name||name.includes('/')||name==='.'||name==='..')throw Error('bad law entry');
    const child=p+'/'+name;
-   const link=folder||name.endsWith('.md')?dirUrl(child):'https://github.com/afsalkhanmdt/open-law-india/blob/main/'+sourcePath(child);
+   const link=folder||name.endsWith('.md')?(c.staticDocuments?.[child]||dirUrl(child)):'https://github.com/afsalkhanmdt/open-law-india/blob/main/'+sourcePath(child);
    return '<a class="item" href="'+esc(link)+'"><span>'+esc(dirLabel(name.replace(/\.md$/i,'')))+'</span><small>'+(folder?'Folder':'Document')+' →</small></a>';
   }
   if(typeof value==='string'&&/^new-[a-f0-9]{24}\.md$/.test(value)){
@@ -154,7 +158,7 @@ async function lawDocument(request,u,ctx,preview,p){
   const c=await directoryShell();
   const region=c.reader.match(/<template id="law-template">([\s\S]+?)<\/template>/)?.[1];
   if(!region||!c.documentRevision) return fallback();
-  const url=site+dirUrl(p),key=new Request(u.origin+dirUrl(p)+'&doc='+renderer+'-'+c.templateVersion+'-'+c.documentRevision);
+  const url=site+(c.staticDocuments?.[p]||dirUrl(p)),key=new Request(u.origin+dirUrl(p)+'&doc='+renderer+'-'+c.templateVersion+'-'+c.documentRevision);
   const cache=caches.default,hit=await cache.match(key);
   const respond=(r,state)=>{
    const headers=new Headers(r.headers);
@@ -209,6 +213,7 @@ async function directory(request,u,ctx,preview){
 export default {
  async fetch(request,env,ctx){
   const u=new URL(request.url),preview=u.origin!==site;
+  if(u.origin==='http://openlawindia.org')return Response.redirect(site+u.pathname+u.search,301);
   const doc=u.searchParams.get('path')||'';
   if(u.pathname===directoryRoute&&['GET','HEAD'].includes(request.method)&&doc.length<=600&&lawPattern.test(doc)&&/\.md$/i.test(doc)&&!doc.split('/').some(x=>x==='.'||x==='..')&&u.searchParams.getAll('path').length===1&&!u.searchParams.has('live'))return lawDocument(request,u,ctx,preview,doc);
   if(u.pathname.startsWith(directoryRoute)&&u.pathname!==directoryRoute)return fetch(request);
@@ -223,6 +228,9 @@ export default {
     headers.delete('X-Source-Tag');
     headers.delete('X-Checked-At');
     if(preview||r.status===404)headers.set('X-Robots-Tag','noindex');
+    // A pass-through HTML shell has no order-specific head until JS executes.
+    if(!preview && r.status===200 && state==='FALLBACK' && /^text\/html\b/i.test(headers.get('Content-Type')||''))
+      headers.set('Link','<'+site+path+'?id='+id+'>; rel="canonical"');
     return new Response(request.method==='HEAD'?null:r.body,{status:r.status,headers});
   };
   if(u.pathname!==path||id.length>300||u.searchParams.getAll('id').length!==1||!valid.test(id)||id.includes('..')||id.endsWith('/.'))

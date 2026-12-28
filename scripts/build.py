@@ -554,6 +554,59 @@ def document_assets():
     (OUT/'assets/document-reader.js').write_text(code)
     return '<script defer src="/assets/document-reader.js?v='+version+'"></script>'
 
+def explanation_catalog(records):
+    # A real directory for the public JSON files, also linked from the court archive.
+    path="/assets/judgment-explanations/"
+    label="Court order explanations and data"
+    desc="Browse explained court orders and download the corresponding JSON records, including review dates and source references."
+    rows=[]
+    for ident,item in reversed(list(records.items())):
+        if not re.fullmatch(r"[\w/-]+",ident):
+            raise ValueError("Invalid court order ID")
+        rows.append('<li>'+link(item["title"],"/laws/courts/order/?id="+ident)+
+                    ' · '+link("JSON",path+ident+".json")+
+                    ' · Reviewed '+E(str(item["reviewed"]))+'</li>')
+    body=head(label,desc)+link("Court judgments","/laws/courts/")+'<p>These AI-written explanations refer to the archived version reviewed. Check the original order for the full text.</p><ul>'+"".join(rows)+'</ul>'
+    add("judgment-explanations",path,label,desc,body)
+    return link("Browse explanations and download JSON",path,"item")
+
+def archive_discovery():
+    """List real navigation hubs only, without resubmitting millions of order URLs."""
+    import gzip
+    root=OUT/"assets/court-directory"
+    config=json.loads((root/"config.json").read_text())
+    # Consolidate only exact Markdown aliases. Act directories list sections and
+    # must stay distinct from the rendered Act overview.
+    aliases={}
+    for url,(key,_,_,_,_,index) in PAGES.items():
+        if not index:
+            continue
+        if key.startswith("laws/constitution/") and key.endswith(".md"):
+            aliases[key]=url
+        elif key.startswith("laws/central/acts/"):
+            aliases[key+"/README.md"]=url
+    config["staticDocuments"]=aliases
+    config["templateVersion"]=hashlib.sha256((config["templateVersion"]+json.dumps(aliases,sort_keys=True)).encode()).hexdigest()[:16]
+    (root/"config.json").write_text(json.dumps(config))
+    courts=root/config["version"]
+    hubs=set()
+    for pattern in ("*/index.json.gz","high-courts/*/index.json.gz","high-courts/*/*/index.json.gz"):
+        for file in courts.glob(pattern):
+            if json.loads(gzip.decompress(file.read_bytes())).get(""):
+                hubs.add("laws/courts/"+file.parent.relative_to(courts).as_posix())
+    # Only include directories which have both a published Act and a section listing.
+    acts={k for k in ROUTES if k.startswith("laws/central/acts/")}
+    for key in {hashlib.sha256(k.encode()).hexdigest()[:3] for k in acts}:
+        file=root/config["laws"]/(key+".json.gz")
+        if file.exists():
+            for k,rows in json.loads(gzip.decompress(file.read_bytes())).items():
+                if k in acts and any(row!="README.md" for row in rows):
+                    hubs.add(k)
+    if not hubs or len(hubs)>50000:
+        raise ValueError("Unexpected archive directory count")
+    write_xml("sitemap-directories.xml",["/reader/?path="+up.quote(k,safe="") for k in hubs])
+    print("Verified archive directories:",len(hubs))
+
 def court_maps():
     """Publish the reader and reuse the existing court sitemap files."""
     order=OUT/"laws/courts/order"
@@ -680,7 +733,7 @@ __READING_CONTROLS__
    const embedded=document.getElementById('edge-summary');
    if(embedded)return JSON.parse(embedded.textContent);
    if(!reviewed.includes(id))return;
-   const response=await fetch('/assets/judgment-explanations/'+id+'.json');
+   const response=await fetch(['','assets','judgment-explanations',id+'.json'].join('/'));
    if(!response.ok)return;
    const item=await response.json();
    if(!item.summary||!item.evidence||!item.source_sha)return;
@@ -918,7 +971,7 @@ def build():
                 if not re.fullmatch(r"[\w/-]+",ident):
                     continue
                 body+=link(item["title"],"/laws/courts/order/?id="+ident,"item")
-            body+='</details><h2>Judgment discovery pilot</h2>'+link("Gujarat High Court — 20 June 2000","/laws/courts/discovery/gujarat/2000/06/20/","item")
+            body+='</details>'+explanation_catalog(reviewed)+'<h2>Judgment discovery pilot</h2>'+link("Gujarat High Court — 20 June 2000","/laws/courts/discovery/gujarat/2000/06/20/","item")
         add(k,ROUTES[k],name,f"Browse {name.lower()} in the Indian law archive.",body,"laws")
     pilot_url="/laws/courts/discovery/gujarat/2000/06/20/"
     pilot_ids=["gjhc240003501994-1","gjhc240004761993-1","gjhc240016221982-1","gjhc240020731999-1","gjhc240024221982-1","gjhc240045871981-1","gjhc240047281997-1","gjhc240048201989-1","gjhc240049251989-1","gjhc240049481991-1","gjhc240049571997-1","gjhc240054621989-1","gjhc240055521989-1","gjhc240056751987-1","gjhc240058091989-1","gjhc240059891992-1","gjhc240061121997-1","gjhc240061182000-1","gjhc240061821991-1","gjhc240064421997-1","gjhc240075051991-1","gjhc240075061991-1","gjhc240075071991-1","gjhc240075221990-1","gjhc240075861990-1","gjhc240084671988-1","gjhc240088681987-1","gjhc240090312000-1","gjhc240091881988-1","gjhc240092591987-1","gjhc240093961988-1","gjhc240095711988-1","gjhc240095931988-1","gjhc240095941988-1","gjhc240095951988-1","gjhc240095961988-1","gjhc240095971988-1","gjhc240095981988-1","gjhc240095991988-1","gjhc240096331988-1","gjhc240096341988-1","gjhc240096351988-1","gjhc240096361988-1","gjhc240096371988-1","gjhc240096391988-1","gjhc240096401988-1","gjhc240096411988-1","gjhc240096421988-1","gjhc240096761988-1","gjhc240096771988-1","gjhc240096781988-1","gjhc240096791988-1","gjhc240096801988-1","gjhc240096811988-1","gjhc240096821988-1","gjhc240096831988-1","gjhc240096841988-1","gjhc240096851988-1","gjhc240097682000-1","gjhc240097751988-1","gjhc240097761988-1","gjhc240097771988-1","gjhc240097781988-1","gjhc240097791988-1","gjhc240097801988-1","gjhc240097811988-1","gjhc240099111988-1","gjhc240099121988-1","gjhc240099131988-1","gjhc240099141988-1","gjhc240099651988-1","gjhc240100211988-1","gjhc240104091988-1","gjhc240104101988-1","gjhc240104321989-1","gjhc240105191988-1","gjhc240105201988-1","gjhc240105211988-1","gjhc240110421994-1","gjhc240112481988-1","gjhc240119211988-1","gjhc240128952000-1","gjhc240134761993-1","gjhc240139101999-1","gjhc240143741990-1","gjhc240143811997-1","gjhc240145481999-1","gjhc240171321999-1","gjhc240177381999-1","gjhc240204071996-1","gjhc240220732000-1","gjhc240225951996-1","gjhc240242512000-1"]
@@ -1127,12 +1180,24 @@ def build():
             page=page.replace("</body>",'<template id="law-template">'+document_region('')+'</template></body>',1)
         if key=="laws":body=body.replace("</h1>","</h1>"+SEARCH,1)
         if key=="@reader":
-            page=page.replace("</head>", """<script>
+            page=page.replace("</head>", r"""<script>
 (function(){
  const path=new URLSearchParams(location.search).get('path')||'';
- const valid=/^laws\\/(?:constitution|central|states|union-territories|regulators|courts|tribunals)\\/[A-Za-z0-9_./% -]+\\.md$/i.test(path)&&!path.split('/').some(p=>p==='.'||p==='..');
+ const params=new URLSearchParams(location.search), page=params.get('page')||'1';
+ const parts=path.split('/'), file=path.endsWith('.md');
+ const valid=parts[0]==='laws'&&['constitution','central','states','union-territories','regulators','courts','tribunals'].includes(parts[1])
+   &&path.length<=(file?600:300)&&parts.every(p=>p&&p!=='.'&&p!=='..'&&!/[\\\x00-\x1f]/.test(p))
+   &&params.getAll('path').length===1&&params.getAll('page').length<=1&&/^[0-9]{1,5}$/.test(page)&&Number(page)>0;
  if(!valid){const m=document.createElement('meta');m.name='robots';m.content='noindex,follow';document.head.append(m);return}
- const c=document.createElement('link');c.rel='canonical';c.href=location.origin+'/reader/?path='+encodeURIComponent(path);document.head.append(c);
+ // Cloudflare may pass through to this reader. Directories are real pages too.
+ const c=document.createElement('link');c.rel='canonical';
+ c.href='https://openlawindia.org/reader/?path='+encodeURIComponent(path)+(!file&&Number(page)>1?'&page='+Number(page):'');
+ document.head.append(c);
+ if(file)document.addEventListener('DOMContentLoaded',()=>{
+   if(typeof SEO_ROUTES==='undefined')return;
+   const key=path.startsWith('laws/central/acts/')?path.replace(/\/README\.md$/,''):path;
+   if(SEO_ROUTES[key])c.href='https://openlawindia.org'+SEO_ROUTES[key];
+ });
 })();
 </script></head>""",1)
         if key!="@reader":
@@ -1215,8 +1280,10 @@ def build():
     # Preserve the frozen court archive and its separately submitted sitemap index.
     # Keep the primary sitemap focused on fully rendered canonical pages.
     court_maps()
+    archive_discovery()
+    maps.append("/sitemap-directories.xml")
     write_xml("sitemap.xml", maps, True)
-    (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+SITE+"/sitemap.xml\n",encoding="utf-8")
+    (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+SITE+"/sitemap.xml\nSitemap: "+SITE+"/sitemap-courts.xml\n",encoding="utf-8")
     (OUT/".nojekyll").touch()
     (OUT/"CNAME").write_text("openlawindia.org\n",encoding="utf-8")
     for url in re.findall(r'<a href="([^"]+)"',PAGES["/recent/"][3]):

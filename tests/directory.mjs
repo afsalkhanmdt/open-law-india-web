@@ -53,11 +53,13 @@ const cfg=JSON.parse(fs.readFileSync('dist/directory-test/assets/court-directory
 const reader=fs.readFileSync('scripts/reading-region.html','utf8').replace('Loading the archived decision…','');
 cfg.reader=cfg.reader.replace('</body>',()=>'<template id="law-template"><div class="court-reader law-reader">'+reader+'</div></template></body>');
 cfg.documentRevision='a'.repeat(40);
+cfg.staticDocuments={'laws/central/acts/example/README.md':'/laws/central/acts/example/'};
 let downloads=0;
 globalThis.fetch=async url=>{
  if(typeof url==='string'&&url.includes('/config.json'))return Response.json(cfg);
  if(typeof url==='string'&&url.includes('raw.githubusercontent.com')){
   downloads++;
+  if(url.endsWith('/central/acts/example/README.md'))return new Response('# Example Act');
   assert(url.includes(cfg.documentRevision+'/states/kerala/'));
   return url.endsWith('missing.md')?new Response('',{status:404}):new Response('# Act & rules\n\n<script>alert(1)</script> $&');
  }
@@ -76,4 +78,6 @@ assert.equal(await (await doc('proposals/test.md')).text(),'original reader');
 assert.equal(await (await doc(state+'/../x.md')).text(),'original reader');
 assert.equal(downloads,1);
 assert.equal(await (await doc(state+'/missing.md')).text(),'original reader');
+const overview=await doc('laws/central/acts/example/README.md');
+assert((await overview.text()).includes('rel="canonical" href="https://openlawindia.org/laws/central/acts/example/"'));
 console.log('Document SSR, cache and exclusions passed');

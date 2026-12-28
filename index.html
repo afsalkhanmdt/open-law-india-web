@@ -35,7 +35,9 @@ const source=(path,ref='main',repo=REPO)=>'https://github.com/'+repo+'/blob/'+re
 const dirURL=path=>BASE+'/contents/'+enc(path)+'?ref=main';
 const raw=(repo,ref,path)=>'https://raw.githubusercontent.com/'+repo+'/'+ref+'/'+enc(path);
 function pretty(s){return s.replace(/\.md$/i,'').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
-async function load(url,json=true){const key=(json?'j:':'t:')+url;let hit=cache.get(key);if(hit&&Date.now()-hit.time<60000)return hit.value;const r=await fetch(url,{headers:json?{Accept:'application/vnd.github+json'}:{}});if(!r.ok)throw Error(r.status===403||r.status===429?'GitHub request limit reached; please try again later.':'Source unavailable (HTTP '+r.status+').');let value=json?await r.json():await r.text();cache.set(key,{value,time:Date.now()});return value}
+async function load(url,json=true){const key=(json?'j:':'t:')+url;let hit=cache.get(key);if(hit&&Date.now()-hit.time<60000)return hit.value;const r=await fetch(url,{headers:json?{Accept:'application/vnd.github+json'}:{}});if(r.status===404&&location.pathname==='/reader/'&&(url.startsWith(BASE+'/contents/')||url.startsWith('https://raw.githubusercontent.com/'+REPO+'/main/'))){
+  const m=document.createElement('meta');m.name='robots';m.content='noindex,follow';document.head.append(m);
+}if(!r.ok)throw Error(r.status===403||r.status===429?'GitHub request limit reached; please try again later.':'Source unavailable (HTTP '+r.status+').');let value=json?await r.json():await r.text();cache.set(key,{value,time:Date.now()});return value}
 function fail(error,url){return el('div',{class:'error'},el('strong',{},'Unable to load the source.'),el('p',{},error.message),a('Open source on GitHub',url))}
 function card(title,desc,href){return el('a',{class:'card',href},el('h3',{},title),el('p',{},desc),el('span',{class:'go'},'Browse →'))}
 function crumb(path){let b=el('div',{class:'crumbs'},a('Law archive',route('laws')));let p=[];for(const part of path.split('/').filter(Boolean)){p.push(part);b.append(' / ',a(pretty(part),route('laws',p.join('/'))))}return b}
