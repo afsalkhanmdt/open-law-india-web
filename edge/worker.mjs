@@ -258,11 +258,11 @@ async function redactedPage(id){
     '<p class="court-label">High Court of Karnataka</p><h1>XX v. State of Karnataka</h1>'+
     '<p class="court-meta">5 October 2021</p><p class="muted">Personal details have been replaced with XX for privacy.</p>'+
     '<div class="court-reading-heading"><h2 id="judgment-text">Redacted order</h2></div>'+
-    '<div class="court-text" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(text)+'</div>'+
+    '<div class="court-text redacted-document" aria-label="Redacted court document"><article class="redacted-paper">'+esc(text)+'</article></div>'+
     '<p class="court-source">Indian court records via Dattam Labs · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Redacted by Open Law India</p></div>';
   const html=(reader.slice(0,start)+body+'</div></div>'+reader.slice(end))
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
-    .replace('<head>','<head><meta name="robots" content="noindex, noarchive, nosnippet">')
+    .replace('<head>','<head><meta name="robots" content="noindex, noarchive, nosnippet"><style>.redacted-document{background:#e5e7eb;padding:clamp(8px,3vw,32px);border-radius:8px;overflow:auto}.redacted-paper{box-sizing:border-box;max-width:794px;min-height:1123px;margin:0 auto;padding:clamp(20px,6vw,76px);background:#fff;color:#171717;box-shadow:0 2px 12px #0002;font:16px/1.7 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}@media(max-width:600px){.redacted-paper{min-height:0;font-size:14px;padding:20px 16px}}@media print{.redacted-document{padding:0;background:#fff;overflow:visible}.redacted-paper{max-width:none;min-height:0;padding:0;box-shadow:none;font-size:12pt}.court-reader .tools,.court-source{display:none}}</style>')
     .replace('<title>Court order |','<title>Redacted court order |');
   return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, noarchive, nosnippet','Referrer-Policy':'no-referrer','Content-Security-Policy':"script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'}});
 }
