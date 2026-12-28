@@ -6,6 +6,9 @@ async function withheldOrder(id){
   const hash=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
   return [
     '8e885b7f7f52c9127ae6469b3c19e4661451f7d280590eb9afa0375c0567dc6a',
+    '749a4f9e38092ef1d5bfdd66bbd777201b943d16752c2b656a8f2453ac15f991',
+    '839def8091c137b7d8c067f9af7afcb98ac8a2dc7b1117f39cf3a3d2edc41f3c',
+    '77f3a5a5a4a995bcf8a8375cdaf6d53e08b62b0bb52401790825e648976106ba',
   ].includes(hash);
 }
 // END court privacy
