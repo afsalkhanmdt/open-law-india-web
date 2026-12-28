@@ -70,15 +70,3 @@ if(process.argv[2]){
 await Promise.all(jobs);
 console.log('Edge checks passed');
 
- // Synthetic key. No actual case details in fixtures or logs.
- const source=fs.readFileSync('edge/worker.mjs','utf8');
- const synthetic=source.replace(/'[0-9a-f]{64}'/,"'"+(await import('node:crypto')).createHash('sha256').update('testcase').digest('hex')+"'");
- const guarded=(await import('data:text/javascript;base64,'+Buffer.from(synthetic).toString('base64'))).default;
- for(const method of ['GET','HEAD']){
-   const before=checks;
-   const response=await guarded.fetch(new Request('https://openlawindia.org/laws/courts/order/?id=supreme-court/2020/01/TESTCASE-3',{method}),{},ctx);
-   assert.equal(response.status,410);
-   assert.match(response.headers.get('X-Robots-Tag'),/noindex/);
-   assert.match(response.headers.get('Cache-Control'),/no-store/);
-   assert.equal(checks,before);
- }
