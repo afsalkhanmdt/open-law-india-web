@@ -231,6 +231,41 @@ async function directory(request,u,ctx,preview){
  }catch(e){return fallback()}
 }
 
+// Only a reviewed, fixed transcription can be served. Never render the archive metadata or cached order.
+async function redactedPage(id){
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id.toLowerCase()));
+  if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!=='dae9215d0cc615ec936cc66e2c4f63b51f68c43e96fd64afe5f853f59fdf8b4c')return;
+  // Pin the reviewed bytes. A missing or changed record must stay unavailable.
+  const response=await get('https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/main/courts/'+id.toLowerCase()+'.md');
+  if(response.status!==200)return;
+  const raw=await response.text();
+  const checksum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+  if(Array.from(new Uint8Array(checksum),x=>x.toString(16).padStart(2,'0')).join('')!=='4176b5c72c5d342e4219be6fe78ee8fc10fecc043e30a072ea5f1b3d08736da5')return;
+  const text=raw.slice(raw.indexOf('IN THE HIGH COURT'))
+    .replace(/CRIMINAL PETITION No\.[^\n]+/,'CRIMINAL PETITION · XX')
+    .replace(/CR\.NO\.[^\n]+/,'XX')
+    .replace(/Crime\nNo\.[^,]+/,'Crime XX')
+    .replace(/to enable him to write\nhis VI semester examination/,'XX')
+    .replace(/Since he is a student\nand his 6th semester exam was scheduled/,'XX')
+    .replace('writing examination','XX')
+    .replace('He is a student aged XX years.','XX')
+    .replace('petitioner being a student and','petitioner being XX and')
+    .replace(/^\s*\d{1,2}\s*$/gm,'\n').trim();
+  const reader=(await shell()).reader;
+  const start=reader.indexOf('<div class="court-reader">'),end=reader.indexOf('</main>',start);
+  if(start<0||end<0)throw Error('reader structure');
+  const body='<div class="court-reader"><div class="tools"><a href="/laws/courts/">← Court judgments</a></div>'+
+    '<p class="court-label">High Court of Karnataka</p><h1>XX v. State of Karnataka</h1>'+
+    '<p class="court-meta">5 October 2021</p><p class="muted">Personal details have been replaced with XX for privacy.</p>'+
+    '<div class="court-reading-heading"><h2 id="judgment-text">Redacted order</h2></div>'+
+    '<div class="court-text" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(text)+'</div>'+
+    '<p class="court-source">Indian court records via Dattam Labs · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Redacted by Open Law India</p></div>';
+  const html=(reader.slice(0,start)+body+'</div></div>'+reader.slice(end))
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+    .replace('<head>','<head><meta name="robots" content="noindex, noarchive, nosnippet">')
+    .replace('<title>Court order |','<title>Redacted court order |');
+  return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, noarchive, nosnippet','Referrer-Policy':'no-referrer','Content-Security-Policy':"script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'}});
+}
 export default {
  async fetch(request,env,ctx){
   const u=new URL(request.url),preview=u.origin!==site;
@@ -252,7 +287,13 @@ export default {
   };
   if(u.pathname!==path||id.length>300||u.searchParams.getAll('id').length!==1||!valid.test(id)||id.includes('..')||id.endsWith('/.'))
     return respond(new Response('Choose a valid court order.',{status:404}),'INVALID');
-  if(await withheldOrder(id))return respond(new Response('Order unavailable.',{status:410,headers:{'X-Robots-Tag':'noindex, noarchive'}}),'UNAVAILABLE');
+  if(await withheldOrder(id)){
+    try{
+      const page=await redactedPage(id);
+      if(page)return respond(page,'REDACTED');
+    }catch{ /* Stay unavailable when the site template cannot be verified. */ }
+    return respond(new Response('Order unavailable.',{status:410,headers:{'X-Robots-Tag':'noindex, noarchive'}}),'UNAVAILABLE');
+  }
   try{
     const config=await shell();
     const key=new Request(u.origin+path+'?id='+id+'&edge='+renderer+'-'+config.version+'-'+(config.versions[id]||'0'));
