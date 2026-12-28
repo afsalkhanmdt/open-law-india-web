@@ -593,8 +593,6 @@ def court_maps():
  const id=new URLSearchParams(location.search).get('id')||'', body=document.querySelector('.court-text');
  function fail(msg,invalid=false){if(invalid){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}body.textContent=msg}
  if(!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.',true);
- __PRIVACY_CHECK__
- if(await withheldOrder(id))return fail('Order unavailable.',true);
  const path='courts/'+id+'.md', repo='afsalkhanmdt/open-law-india';
  const edge=body.querySelector('[data-order-body]');
  const canonical=document.querySelector('link[rel=canonical]')||document.createElement('link');canonical.rel='canonical';canonical.href='https://openlawindia.org/laws/courts/order/?id='+id;document.head.append(canonical);
@@ -611,10 +609,6 @@ def court_maps():
  if(r.status===404)return fail('This order was not found. Check the archive source below.',true);
  if(!r.ok)throw Error();
  rawOrder=await r.text();
- }
- if(await withheldCaption(id,rawOrder)){
-   document.querySelector('#original').removeAttribute('href');
-   return fail('Order unavailable.',true);
  }
  const text=rawOrder.replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
  const meta=parts?parts[1]:'', value=k=>(meta.match(new RegExp('^'+k+': (.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
@@ -771,9 +765,6 @@ __READING_CONTROLS__
  }catch{fail('This decision could not be loaded. Open the archive source below.')}
 })();
 </script>"""
-    worker=(ROOT/'edge/worker.mjs').read_text(encoding='utf-8')
-    privacy=worker.split('// BEGIN court privacy')[1].split('// END court privacy')[0]
-    script=script.replace('__PRIVACY_CHECK__',privacy)
     # Publish only reviewed records, partitioned by document ID; no archive-wide download.
     records=json.loads((ROOT/"content/explanations/judgments.json").read_text(encoding="utf-8"))
     for ident,item in records.items():
@@ -800,29 +791,6 @@ __READING_CONTROLS__
     names=["sitemap-courts-supreme-court-0001.xml.gz"]+[
         f"sitemap-courts-high-courts-{n:04}.xml.gz" for n in range(1,314)]
     index="sitemap-courts.xml"
-    # Filter the published maps before generating directory and timeline assets.
-    import gzip
-    private_keys=set(re.findall(r"'([0-9a-f]{64})'",privacy.split('async function withheldCaption')[0]))
-    if not private_keys:raise ValueError("Missing court privacy rules")
-    def filter_map(data):
-        xml=gzip.decompress(data)
-        removed=set()
-        for match in re.finditer(rb'/([^/<>?\s]+)</loc>',xml):
-            leaf=match[1]
-            key=leaf.decode().lower()
-            if '%' in key:key=up.unquote(key).lower()
-            key=re.sub(r'-\d+$','',key)
-            if hashlib.sha256(key.encode()).hexdigest() in private_keys:
-                removed.add(leaf)
-                prefix=xml[max(0,match.start()-120):match.start()].split(b'?id=')[-1]
-                if re.fullmatch(rb'high-courts/[\w-]+/[\w-]+/\d{4}/\d\d/\d\d',prefix):
-                    print("Excluded court date",prefix.decode(),leaf.rsplit(b'-',1)[-1][:5] if leaf.rsplit(b'-',1)[-1].isdigit() else b'',flush=True)
-        if not removed:return data
-        def keep(m):
-            return b'' if any(b'/'+leaf+b'</loc>' in m[0] for leaf in removed) else m[0]
-        clean=re.sub(rb'<url\b[^>]*>.*?</url>',keep,xml,flags=re.S)
-        if any(b'/'+leaf+b'</loc>' in clean for leaf in removed):raise ValueError("Unfiltered court entry")
-        return gzip.compress(clean,compresslevel=6,mtime=0)
     def restore(name):
         path=cache/name
         for attempt in range(3):
@@ -839,7 +807,7 @@ __READING_CONTROLS__
                 elif len(data)<100 or not data.startswith(b"\x1f\x8b") or len(data)>=4*1024*1024:
                     raise ValueError("Invalid court sitemap "+name)
                 if not path.exists():path.write_bytes(data)
-                (OUT/name).write_bytes(data if name==index else filter_map(data))
+                (OUT/name).write_bytes(data)
                 return
             except Exception:
                 path.unlink(missing_ok=True)
