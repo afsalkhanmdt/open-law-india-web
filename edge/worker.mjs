@@ -181,7 +181,7 @@ async function lawDocument(request,u,ctx,preview,p){
   const region=c.reader.match(/<template id="law-template">([\s\S]+?)<\/template>/)?.[1];
   if(!region||!c.documentRevision) return fallback();
   const url=site+dirUrl(p),key=new Request(u.origin+dirUrl(p)+'&doc='+renderer+'-'+c.templateVersion+'-'+c.documentRevision);
-  const cache=caches.default,hit=policy?undefined:await cache.match(key);
+  const cache=caches.default,hit=await cache.match(key);
   const respond=(r,state)=>{
    const headers=new Headers(r.headers);
    headers.set('Cache-Control','private, no-store');headers.set('X-Document-Cache',state);
