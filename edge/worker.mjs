@@ -242,19 +242,7 @@ async function restrictedPolicy(id){
 async function verifiedRestrictedContent(raw,policy){
   const checksum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
   if(Array.from(new Uint8Array(checksum),x=>x.toString(16).padStart(2,'0')).join('')!==policy.checksum)throw Error('restricted content mismatch');
-  const text=raw.slice(raw.indexOf('IN THE HIGH COURT'))
-    .replace(/CRIMINAL PETITION No\.[^\n]+/,'CRIMINAL PETITION · XX')
-    .replace(/CR\.NO\.[^\n]+/,'XX')
-    .replace(/Crime\nNo\.[^,]+/,'Crime XX')
-    .replace(/to enable him to write\nhis VI semester examination/,'XX')
-    .replace(/Since he is a student\nand his 6th semester exam was scheduled/,'XX')
-    .replace('writing examination','XX')
-    .replace('He is a student aged XX years.','XX')
-    .replace('petitioner being a student and','petitioner being XX and')
-    .replace(/^\s*\d{1,2}\s*$/gm,'\n').trim();
-  // Use the shared reader with synthetic, privacy-safe metadata and reviewed text only.
-  const sanitized='---\ncase_name: XX v. State of Karnataka\ncourt: High Court of Karnataka\ndecided: 2021-10-05\ncase_no: XX\n---\n'+text;
-  return sanitized;
+  return raw;
 }
 export default {
  async fetch(request,env,ctx){
