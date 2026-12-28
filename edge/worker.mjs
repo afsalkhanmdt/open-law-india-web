@@ -298,7 +298,19 @@ export default {
       raw=await verifiedRestrictedContent(raw,policy);
     }
     const [html,ttl]=r.status===404?['<meta name="robots" content="noindex"><h1>Order unavailable</h1><a href="'+site+'/laws/courts/">Court archive</a>',300]:await render(policy?'restricted':id,raw,config,policy?false:preview,Boolean(policy));
-    if(policy)return respond(new Response(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),{headers:{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, noarchive, nosnippet','Referrer-Policy':'no-referrer','Content-Security-Policy':"script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'}}),'RESTRICTED');
+    if(policy){
+      // Reuse the published reader's presentation-only parser and controls.
+      // Do not execute source retrieval, enrichment, analytics or link generation.
+      const parserStart=html.indexOf('// Presentation only: retain every nonblank source line');
+      const parserEnd=html.indexOf('// The generic share handler',parserStart);
+      const controlsStart=html.indexOf("const font=document.querySelector('#court-font')",parserEnd);
+      const controlsEnd=html.indexOf('shareOrder.onclick=',controlsStart);
+      if(parserStart<0||parserEnd<0||controlsStart<0||controlsEnd<0)return unavailable();
+      const code="(()=>{const body=document.querySelector('.court-text'),edge=body.querySelector('[data-order-body]'),original=edge.textContent,courtName=document.querySelector('#court-label').textContent;const field=k=>{const line=edge.dataset.prefix.split('\\n').find(v=>v.startsWith(k+': '));return line?line.slice(k.length+2).trim():'';};"+html.slice(parserStart,parserEnd)+html.slice(controlsStart,controlsEnd)+"})();";
+      const nonce=crypto.randomUUID();
+      const safeHtml=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace('</body>',()=>'<script nonce="'+nonce+'">'+code+'</script></body>');
+      return respond(new Response(safeHtml,{headers:{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, noarchive, nosnippet','Referrer-Policy':'no-referrer','Content-Security-Policy':"script-src 'nonce-"+nonce+"'; connect-src 'none'; object-src 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'}}),'RESTRICTED');
+    }
     const result=new Response(String(html),{status:r.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age='+ttl,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
     return save(result,'MISS',r.headers.get('ETag'));
   }catch(e){
