@@ -1595,5 +1595,16 @@
     "source_sha": "8818e80e7e1291b11275fa75886a0fcc0242fb7b",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/nagpur/2016/02/10/hcbm040150552015-1.md",
     "reviewed": "2026-12-28"
+  },
+  "high-courts/gauhati/principal/2025/08/18/gahc010171962025-1": {
+    "title": "Librarian recruitment candidate joined as a proper party",
+    "background": "A participant in Assam University's librarian selection sought to join a writ petition challenging the recruitment notification.",
+    "issue": "Whether a candidate who had participated in the selection should be joined even if she was not a necessary party.",
+    "summary": "The Gauhati High Court allowed the application and directed that the candidate be joined as respondent 7 in WP(C) 1381/2025, with an amended cause title submitted to the Registry.",
+    "reasoning": "The court distinguished necessary parties from proper parties and considered the candidate's presence relevant to a complete decision. It did not decide the recruitment challenge or anyone's eligibility.",
+    "evidence": "Paragraphs 2–5 and 9–14, pages 4 and 7–8.",
+    "source_sha": "a6dc198316234ee1d65dbd30807f4a059d9cc795",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gauhati/principal/2025/08/18/gahc010171962025-1.md",
+    "reviewed": "2026-12-29"
   }
 }
