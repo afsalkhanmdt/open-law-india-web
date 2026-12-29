@@ -4,6 +4,7 @@ const read=p=>fs.readFileSync(p,'utf8');
 const region=read('scripts/reading-region.html'),css=read('scripts/civic.css');
 const parser=read('scripts/parse-sheets.js'),controls=read('scripts/reading-controls.js');
 const adapter=read('scripts/document-reader.js').replace('__PARSE_SHEETS__',parser).replace('__READING_CONTROLS__',controls);
+const helpers=read('index.html').split('\n').filter(line=>/^(?:const (?:safeURL|a)=|function (?:el|linkText|markdown)\()/.test(line)).join('\n');
 const compact=s=>s.replace(/\s/g,'');
 const fixtures=[
  {source:'1/2 REFERENCE.doc\nORDER\nFirst paragraph\n[REDACTED]\n-----\n2/2 REFERENCE.doc\nSecond paragraph',recent:false},
@@ -30,6 +31,25 @@ const fixtures=[
    await page.click('#court-find');await page.click('#court-fullscreen');assert.equal(await page.locator('.court-focus').count(),1);
    await page.click('#court-fullscreen');assert.equal(await page.locator('.court-focus').count(),0);
   }
+  // Unmarked source extracts have known page counts, but no known boundaries.
+  const estimated='ORDER\n'+Array.from({length:55},(_,i)=>'Clause '+(i+1)+': The original text remains in order.\n').join('');
+  await page.setContent('<html><head><style>'+css+'</style></head><body><main id="app"><div class="court-reader">'+region+'</div></main></body></html>');
+  await page.evaluate(({source,parser,controls})=>new Function('body','original','field','courtName',parser+'\n'+controls)(document.querySelector('.court-text'),source,k=>k==='pages'?'3':'','Test Court'),{source:estimated,parser,controls});
+  assert.equal(await page.locator('.court-estimated-sheet').count(),3);
+  assert.equal(compact(await page.locator('.court-text').textContent()),compact(estimated));
+  assert.match(await page.locator('.court-pagination-note').textContent(),/Estimated page breaks/);
+  async function law(raw){
+   await page.setContent('<html><head><style>'+css+'</style></head><body><main id="app"><div class="court-reader law-reader">'+region+'</div></main></body></html>');
+   await page.evaluate(raw=>{const e=document.createElement('div');e.dataset.documentSource='';e.textContent=raw;document.querySelector('.court-text').replaceChildren(e)},raw);
+   await page.evaluate(code=>new Function(code)(),helpers+'\n'+adapter);
+  }
+  await law('# Statute\n\n5. First provision\n9. Next provision\n\n| Section | Date |\n| --- | --- |\n| 12 | 2026 |');
+  assert.deepEqual(await page.locator('ol>li').evaluateAll(nodes=>nodes.map(n=>n.value)),[5,9]);
+  assert.equal(await page.locator('.court-sheet table').count(),1);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  const ocr='TITLE\n1. Text with line break\ncontinued on the next line.';
+  await law('---\nsource: scan\n---\n'+ocr);
+  assert.equal(await page.locator('.court-sheet pre').textContent(),ocr);
   await page.close();
  }
  console.log('Shared reader browser checks passed at four widths in both themes');

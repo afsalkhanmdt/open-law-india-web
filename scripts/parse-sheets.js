@@ -139,22 +139,98 @@
  flush();body.replaceChildren(fragment);
 
  };
- // Explicit page breaks are authoritative; never discard an entire document if
- // a heuristic cannot safely format one page. Fall back to that page's exact text.
- const partsByPage=original.split('\f').filter(part=>part.trim());
- const explicitBreaks=partsByPage.length>1;
- const rendered=document.createDocumentFragment();
+ // Source text is the authority. Explicit form-feeds take precedence over
+ // all inferred boundaries; sequential numbered headers/footers are next.
  const normalizeSource=value=>value.replace(/\s/g,'');
- for(const source of partsByPage){
+ const totalPages=Number(field('pages'));
+ const validCount=Number.isInteger(totalPages)&&totalPages>1&&totalPages<=500;
+ const rawParts=original.split('\f').filter(part=>part.trim());
+ const sourceLines=original.match(/[^\n]*\n|[^\n]+$/g)||[];
+ const lineOffsets=[0];
+ for(const line of sourceLines)lineOffsets.push(lineOffsets.at(-1)+line.length);
+ const partition=indices=>indices.map((start,i)=>original.slice(lineOffsets[start],lineOffsets[indices[i+1]??sourceLines.length]));
+ // Recognize only sequential full marker sets, with a bounded positional check
+ // to avoid taking unrelated clause numbers for page boundaries.
+ function numberedParts(){
+  if(!validCount||sourceLines.length<totalPages)return null;
+  const mean=sourceLines.length/totalPages;
+  const families=[
+   /^\s*page\s*(?:no\.?\s*)?[-–:#]?\s*(\d+)\s*(?:of|\/)\s*(\d+)\s*$/i,
+   /^\s*(\d+)\s*\/\s*(\d+)\s+.{1,160}$/,
+   /^\s*(\d+)\s*\/\s*(\d+)\s*$/,
+   /^\s*[-–.]?\s*(\d+)\s*[-–.]?\s*$/
+  ];
+  for(const pattern of families){
+   const candidates=sourceLines.map((line,index)=>({index,m:line.trim().match(pattern)}))
+    .filter(x=>x.m&&Number(x.m[1])>=1&&Number(x.m[1])<=totalPages&&(!x.m[2]||Number(x.m[2])===totalPages));
+   if(candidates.length<totalPages)continue;
+   // Pick the best complete sequential set for start and end marker layouts.
+   for(const footer of [false,true]){
+    let last=-1,score=0;const chosen=[];
+    for(let n=1;n<=totalPages;n++){
+     const ideal=(footer?n:n-1)*mean;
+     const viable=candidates.filter(x=>Number(x.m[1])===n&&x.index>last)
+      .sort((a,b)=>Math.abs(a.index-ideal)-Math.abs(b.index-ideal));
+     const hit=viable[0];if(!hit||Math.abs(hit.index-ideal)>mean*.75){chosen.length=0;break}
+     chosen.push(hit.index);last=hit.index;score+=Math.abs(hit.index-ideal)/mean;
+    }
+    if(chosen.length!==totalPages||score/totalPages>.46)continue;
+    const starts=footer?[0,...chosen.slice(0,-1).map(i=>i+1)]:[0,...chosen.slice(1)];
+    const parts=partition(starts);
+    if(parts.length===totalPages&&parts.every(p=>normalizeSource(p).length>=12))return parts;
+   }
+  }
+  return null;
+ }
+ // When page-break evidence was lost in the archive extraction, use a balanced
+ // reconstruction from the independently supplied page count. Prefer paragraph
+ // and clause boundaries; never split words, invent text or create empty pages.
+ function estimateParts(){
+  if(!validCount||sourceLines.length<totalPages||normalizeSource(original).length<totalPages*30)return null;
+  const starts=[0],weights=[0];
+  for(const line of sourceLines)weights.push(weights.at(-1)+normalizeSource(line).length);
+  const target=weights.at(-1)/totalPages;
+  for(let n=1;n<totalPages;n++){
+   const previous=starts.at(-1);let best=-1,bestScore=Infinity;
+   for(let i=previous+1;i<=sourceLines.length-(totalPages-n);i++){
+    const size=weights[i]-weights[previous],remaining=weights.at(-1)-weights[i];
+    if(size<12||remaining<(totalPages-n)*12)continue;
+    const current=sourceLines[i]?.trim()||'',prior=sourceLines[i-1]?.trim()||'';
+    const distance=Math.abs(weights[i]-n*target)/target;
+    const preference=(!prior||!current||/^(?:#{1,6}\s|\d+[.)]\s|\([a-z0-9]+\)\s)/i.test(current))?0:0.12;
+    const score=distance+preference;if(score<bestScore){bestScore=score;best=i}
+   }
+   if(best<0)return null;starts.push(best);
+  }
+  const parts=partition(starts);
+  if(parts.length!==totalPages||parts.some(p=>normalizeSource(p).length<12))return null;
+  return parts;
+ }
+ const rendered=document.createDocumentFragment();
+ function renderPart(source,forced=false,mode='source'){
   const box=document.createElement('div');
-  try{parseSingleSheetSource(box,source,explicitBreaks?key=>key==='pages'?'1':field(key):field)}catch{}
-  if(!box.querySelector('.court-sheet')||normalizeSource(box.textContent)!==normalizeSource(source)){
+  try{parseSingleSheetSource(box,source,forced?key=>key==='pages'?'1':field(key):field)}catch{}
+  const parsed=Array.from(box.children);
+  const safe=parsed.length&&normalizeSource(box.textContent)===normalizeSource(source)&&parsed.every(s=>s.textContent.trim());
+  if(!safe||forced){
    const sheet=document.createElement('section');sheet.className='court-sheet';
-   const pre=document.createElement('pre');pre.textContent=source;sheet.append(pre);rendered.append(sheet);
-  }else if(explicitBreaks){
-   const sheet=document.createElement('section');sheet.className='court-sheet';
-   for(const parsed of box.children)sheet.append(...parsed.childNodes);
+   if(safe){for(const item of parsed)sheet.append(...item.childNodes)}
+   else {const pre=document.createElement('pre');pre.textContent=source;sheet.append(pre)}
+   if(mode==='estimated')sheet.classList.add('court-estimated-sheet');
    rendered.append(sheet);
   }else rendered.append(...box.childNodes);
+ }
+ if(rawParts.length>1){
+  for(const part of rawParts)renderPart(part,true);
+ }else if(rawParts.length){
+  const numbered=numberedParts();
+  if(numbered){for(const part of numbered)renderPart(part,true)}
+  else{
+   renderPart(original);
+   if(validCount&&rendered.childNodes.length!==totalPages){
+    const estimates=estimateParts();
+    if(estimates){rendered.replaceChildren();for(const part of estimates)renderPart(part,true,'estimated')}
+   }
+  }
  }
  if(rendered.childNodes.length)body.replaceChildren(rendered);

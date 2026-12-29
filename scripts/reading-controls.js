@@ -5,6 +5,12 @@
  const $=id=>document.getElementById(id);
  $('court-tools').hidden=false;
  const sheets=Array.from(body.querySelectorAll('.court-sheet')),select=$('court-page-select');
+ const estimated=sheets.some(sheet=>sheet.classList.contains('court-estimated-sheet'));
+ const readingPages=sheets.some(sheet=>sheet.classList.contains('court-reading-sheet'));
+ if(estimated||readingPages){
+  const note=document.createElement('p');note.className='court-pagination-note';note.textContent=estimated?'Estimated page breaks — original PDF layout unavailable.':'Reading pages — not original PDF page numbers.';$('court-tools').append(note);
+  select.setAttribute('aria-label',estimated?'Jump to estimated reading page':'Jump to reading page');
+ }
  let page=0;
  const updatePage=i=>{page=i;select.value=String(i);$('court-prev').disabled=i===0;$('court-next').disabled=i===sheets.length-1;$('court-progress').value=(i+1)/sheets.length};
  const goPage=i=>{if(i<0||i>=sheets.length)return;updatePage(i);sheets[i].scrollIntoView({block:'start'})};

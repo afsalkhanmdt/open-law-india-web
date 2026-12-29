@@ -22,7 +22,10 @@
   }
   // Keep tables, lists, emphasis and references in structured Markdown.
   const structured=/^(?:\s*[-*+] |\s*\d+[.)] |\s*\||~~~|```|> )|\[.+?\]\(|\*\*|\| *:?-{2}/m.test(original);
-  if(!structured && !original.includes('\f') && (Number(field('pages'))>1||/^\s*Page +\d+ +of +\d+/im.test(original))){
+  // Metadata-bearing OCR extracts may contain numbered clauses and incidental
+  // punctuation. Keep their line breaks unless the source has actual Markdown structure.
+  const extracted=!!front&&!/^#{1,6} |^\s*\|.*\|\s*$|^```|^~~~|\[.+?\]\(https?:/m.test(original);
+  if((extracted||!structured) && !original.includes('\f') && (Number(field('pages'))>1||/^\s*Page +\d+ +of +\d+/im.test(original))){
    const box=document.createElement('div');
    parseText(box,original,field('court'),field);
    if(box.textContent.replace(/\s/g,'')===original.replace(/\s/g,''))result.append(...box.childNodes);
@@ -31,7 +34,7 @@
    for(const part of original.split('\f')){
     if(!part.trim())continue;
     const section=document.createElement('section');section.className='court-sheet';
-    if(structured||/^#{1,6} /m.test(part))section.append(...markdown(part).childNodes);
+    if(!extracted&&(structured||/^#{1,6} /m.test(part)))section.append(...markdown(part).childNodes);
     else {const pre=document.createElement('pre');pre.textContent=part;section.append(pre)}
     if(!section.textContent.trim())section.textContent=part;
     result.append(section);
@@ -61,15 +64,24 @@
    const first=body.querySelector('.court-sheet');let sheet=first,n=0;
    const blocks=[...first.children];
    if(blocks.length===1&&blocks[0].tagName==='PRE'&&blocks[0].textContent.length>4000){
-    const lines=blocks[0].textContent.match(/[\s\S]{1,3500}(?:\s|$)|\S+/gu)||[];
-    if(lines.join('')===blocks[0].textContent){
+    const text=blocks[0].textContent,lines=[];let pos=0;
+    while(pos<text.length){
+     let end=Math.min(text.length,pos+3500);
+     if(end<text.length){
+      const newline=text.lastIndexOf('\n',end),space=text.lastIndexOf(' ',end);
+      if(newline>pos+1800)end=newline+1;else if(space>pos)end=space+1;
+      else {const next=text.slice(end).search(/\s/);end=next<0?text.length:end+next+1}
+     }
+     lines.push(text.slice(pos,end));pos=end;
+    }
+    if(lines.join('')===text){
      first.replaceChildren();
      for(const line of lines){const pre=document.createElement('pre');pre.textContent=line;first.append(pre)}
     }
    }
    for(const block of [...first.children]){
     const len=block.textContent.length;
-    if(n>0 && n+len>3600){const next=document.createElement('section');next.className='court-sheet';sheet.after(next);sheet=next;n=0}
+    if(n>0 && n+len>3600){const next=document.createElement('section');next.className='court-sheet court-reading-sheet';first.classList.add('court-reading-sheet');sheet.after(next);sheet=next;n=0}
     if(sheet!==first)sheet.append(block);n+=len;
    }
   }

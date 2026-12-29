@@ -1,0 +1,1205 @@
+{
+  "revision": "a68ad2bb64f68b77df2c92c95fba0e29d3ef12c2",
+  "records": [
+    {
+      "path": "central/acts/asian-development-bank-act-1966/sec-001.md",
+      "category": "central/acts"
+    },
+    {
+      "path": "central/acts/banking-regulation-act-1949/sec-036-ac.md",
+      "category": "central/acts"
+    },
+    {
+      "path": "central/acts/coal-mines-special-provisions-act-2015/chapter-01.md",
+      "category": "central/acts"
+    },
+    {
+      "path": "central/acts/competition-act-2002/sec-017.md",
+      "category": "central/acts"
+    },
+    {
+      "path": "central/acts/naga-hills-tuensang-area-act-1957/sec-001.md",
+      "category": "central/acts"
+    },
+    {
+      "path": "central/acts/national-investigation-agency-act-2008/sec-004.md",
+      "category": "central/acts"
+    },
+    {
+      "path": "central/acts/post-graduate-institute-of-medical-education-and-research-chandigarh-act-1966/sec-021.md",
+      "category": "central/acts"
+    },
+    {
+      "path": "central/acts/special-criminal-courts-jurisdiction-act-1950/preamble.md",
+      "category": "central/acts"
+    },
+    {
+      "path": "central/acts/tyre-corporation-of-india-limited-disinvestment-of-ownership-act-2007/sec-004.md",
+      "category": "central/acts"
+    },
+    {
+      "path": "central/acts/uttar-pradesh-reorganisation-act-2000/sec-077.md",
+      "category": "central/acts"
+    },
+    {
+      "path": "central/amending-acts/2006/26-reserve-bank-of-india-amendment-act-2006.md",
+      "category": "central/amending-acts"
+    },
+    {
+      "path": "central/amending-acts/2007/17-banking-regulation-amendment-act-2007.md",
+      "category": "central/amending-acts"
+    },
+    {
+      "path": "central/amending-acts/2009/20-agricultural-and-processed-food-products-export-development-authority-amendment-act-2009.md",
+      "category": "central/amending-acts"
+    },
+    {
+      "path": "central/amending-acts/2020/22-essential-commodities-amendment-act-2020.md",
+      "category": "central/amending-acts"
+    },
+    {
+      "path": "central/amending-acts/2021/18-constitution-scheduled-castes-order-amendment-act-2021.md",
+      "category": "central/amending-acts"
+    },
+    {
+      "path": "central/amending-acts/2022/23-new-delhi-international-arbitration-centre-amendment-act-2022.md",
+      "category": "central/amending-acts"
+    },
+    {
+      "path": "central/amending-acts/2023/14-constitution-scheduled-tribes-order-second-amendment-act-2023.md",
+      "category": "central/amending-acts"
+    },
+    {
+      "path": "central/amending-acts/2024/02-jammu-and-kashmir-local-bodies-laws-amendment-act-2024.md",
+      "category": "central/amending-acts"
+    },
+    {
+      "path": "central/amending-acts/2025/34-central-excise-amendment-act-2025.md",
+      "category": "central/amending-acts"
+    },
+    {
+      "path": "central/amending-acts/2026/12-registration-of-births-and-deaths-amendment-act-2026.md",
+      "category": "central/amending-acts"
+    },
+    {
+      "path": "central/ordinances/1995/09-union-duties-of-excise-distribution-amendment-ordinance-1995.md",
+      "category": "central/ordinances"
+    },
+    {
+      "path": "central/ordinances/1998/10-payment-of-gratuity-amendment-ordinance-1998.md",
+      "category": "central/ordinances"
+    },
+    {
+      "path": "central/ordinances/1999/02-prasar-bharati-broadcasting-corporation-of-india-amendment-ordinance-1999.md",
+      "category": "central/ordinances"
+    },
+    {
+      "path": "central/ordinances/2001/10-institutes-of-technology-amendment-second-ordinance-2001.md",
+      "category": "central/ordinances"
+    },
+    {
+      "path": "central/ordinances/2013/09-securities-laws-amendment-second-ordinance-2013.md",
+      "category": "central/ordinances"
+    },
+    {
+      "path": "central/ordinances/2014/03-telecom-regulatory-authority-of-india-amendment-ordinance-2014.md",
+      "category": "central/ordinances"
+    },
+    {
+      "path": "central/ordinances/2015/05-right-to-fair-compensation-and-transparency-in-land-acquisition-rehabilitation-and-resettlement-amen.md",
+      "category": "central/ordinances"
+    },
+    {
+      "path": "central/ordinances/2021/08-narcotic-drugs-and-psychotropic-substances-amendment-ordinance-2021.md",
+      "category": "central/ordinances"
+    },
+    {
+      "path": "central/ordinances/2025/01-manipur-goods-and-services-tax-amendment-ordinance-2025.md",
+      "category": "central/ordinances"
+    },
+    {
+      "path": "central/ordinances/2026/02-income-tax-amendment-ordinance-2026.md",
+      "category": "central/ordinances"
+    },
+    {
+      "path": "constitution/art-032.md",
+      "category": "constitution"
+    },
+    {
+      "path": "constitution/art-033.md",
+      "category": "constitution"
+    },
+    {
+      "path": "constitution/art-039.md",
+      "category": "constitution"
+    },
+    {
+      "path": "constitution/art-063.md",
+      "category": "constitution"
+    },
+    {
+      "path": "constitution/art-116.md",
+      "category": "constitution"
+    },
+    {
+      "path": "constitution/art-120.md",
+      "category": "constitution"
+    },
+    {
+      "path": "constitution/art-165.md",
+      "category": "constitution"
+    },
+    {
+      "path": "constitution/art-243-zg.md",
+      "category": "constitution"
+    },
+    {
+      "path": "constitution/art-243-zs.md",
+      "category": "constitution"
+    },
+    {
+      "path": "constitution/art-388.md",
+      "category": "constitution"
+    },
+    {
+      "path": "courts/high-courts/allahabad/lucknow/2017/11/16/uphc020209592017-1.md",
+      "category": "courts/high-courts/allahabad"
+    },
+    {
+      "path": "courts/high-courts/allahabad/lucknow/2018/04/10/uphc020049352018-1.md",
+      "category": "courts/high-courts/allahabad"
+    },
+    {
+      "path": "courts/high-courts/allahabad/lucknow/2022/10/11/uphc020452532019-1.md",
+      "category": "courts/high-courts/allahabad"
+    },
+    {
+      "path": "courts/high-courts/allahabad/lucknow/2023/03/15/uphc020293222021-1.md",
+      "category": "courts/high-courts/allahabad"
+    },
+    {
+      "path": "courts/high-courts/allahabad/lucknow/2024/05/17/uphc020335992024-1.md",
+      "category": "courts/high-courts/allahabad"
+    },
+    {
+      "path": "courts/high-courts/allahabad/lucknow/2025/06/24/uphc020457532025-1.md",
+      "category": "courts/high-courts/allahabad"
+    },
+    {
+      "path": "courts/high-courts/allahabad/principal/2011/11/29/uphc010489032011-1.md",
+      "category": "courts/high-courts/allahabad"
+    },
+    {
+      "path": "courts/high-courts/allahabad/principal/2014/09/24/uphc011453492014-1.md",
+      "category": "courts/high-courts/allahabad"
+    },
+    {
+      "path": "courts/high-courts/allahabad/principal/2020/09/21/uphc010612272020-1.md",
+      "category": "courts/high-courts/allahabad"
+    },
+    {
+      "path": "courts/high-courts/allahabad/principal/2021/02/08/splad/uphc011192842020-1.md",
+      "category": "courts/high-courts/allahabad"
+    },
+    {
+      "path": "courts/high-courts/andhra-pradesh/principal/2010/08/11/aphc010314031999-1.md",
+      "category": "courts/high-courts/andhra-pradesh"
+    },
+    {
+      "path": "courts/high-courts/andhra-pradesh/principal/2013/03/04/aphc010562602012-1.md",
+      "category": "courts/high-courts/andhra-pradesh"
+    },
+    {
+      "path": "courts/high-courts/andhra-pradesh/principal/2015/02/10/aphc010066912014-1.md",
+      "category": "courts/high-courts/andhra-pradesh"
+    },
+    {
+      "path": "courts/high-courts/andhra-pradesh/principal/2017/03/14/aphc010402432016-1.md",
+      "category": "courts/high-courts/andhra-pradesh"
+    },
+    {
+      "path": "courts/high-courts/andhra-pradesh/principal/2018/08/29/aphc010618062018-1.md",
+      "category": "courts/high-courts/andhra-pradesh"
+    },
+    {
+      "path": "courts/high-courts/andhra-pradesh/principal/2020/02/26/aphc010219422016-1.md",
+      "category": "courts/high-courts/andhra-pradesh"
+    },
+    {
+      "path": "courts/high-courts/andhra-pradesh/principal/2021/06/17/aphc010180232014-1.md",
+      "category": "courts/high-courts/andhra-pradesh"
+    },
+    {
+      "path": "courts/high-courts/andhra-pradesh/principal/2022/09/19/aphc010452982022-1.md",
+      "category": "courts/high-courts/andhra-pradesh"
+    },
+    {
+      "path": "courts/high-courts/andhra-pradesh/principal/2024/09/20/aphc010132982024-1.md",
+      "category": "courts/high-courts/andhra-pradesh"
+    },
+    {
+      "path": "courts/high-courts/andhra-pradesh/principal/2025/11/25/aphc010431072025-1.md",
+      "category": "courts/high-courts/andhra-pradesh"
+    },
+    {
+      "path": "courts/high-courts/bombay/appellate-side/2017/05/19/hcbm010222182017-1.md",
+      "category": "courts/high-courts/bombay"
+    },
+    {
+      "path": "courts/high-courts/bombay/appellate-side/2026/09/08/hcbm010261372025-1.md",
+      "category": "courts/high-courts/bombay"
+    },
+    {
+      "path": "courts/high-courts/bombay/aurangabad/2009/12/16/hcbm030322292009-1.md",
+      "category": "courts/high-courts/bombay"
+    },
+    {
+      "path": "courts/high-courts/bombay/goa/2007/11/26/hcbm050024062007-1.md",
+      "category": "courts/high-courts/bombay"
+    },
+    {
+      "path": "courts/high-courts/bombay/nagpur/2005/12/12/hcbm040074622004-1.md",
+      "category": "courts/high-courts/bombay"
+    },
+    {
+      "path": "courts/high-courts/bombay/nagpur/2006/08/11/hcbm040160652006-1.md",
+      "category": "courts/high-courts/bombay"
+    },
+    {
+      "path": "courts/high-courts/bombay/nagpur/2008/07/23/hcbm040040062007-1.md",
+      "category": "courts/high-courts/bombay"
+    },
+    {
+      "path": "courts/high-courts/bombay/nagpur/2013/05/17/hcbm040092382013-1.md",
+      "category": "courts/high-courts/bombay"
+    },
+    {
+      "path": "courts/high-courts/bombay/nagpur/2021/04/30/hcbm040081812021-1.md",
+      "category": "courts/high-courts/bombay"
+    },
+    {
+      "path": "courts/high-courts/bombay/original-side/2015/06/22/hcbm020256782014-1.md",
+      "category": "courts/high-courts/bombay"
+    },
+    {
+      "path": "courts/high-courts/calcutta/appellate-side/2011/02/17/wbchca0640282008-1.md",
+      "category": "courts/high-courts/calcutta"
+    },
+    {
+      "path": "courts/high-courts/calcutta/appellate-side/2017/12/09/wbchca0021332018-4.md",
+      "category": "courts/high-courts/calcutta"
+    },
+    {
+      "path": "courts/high-courts/calcutta/appellate-side/2019/03/05/wbchca0104842019-1.md",
+      "category": "courts/high-courts/calcutta"
+    },
+    {
+      "path": "courts/high-courts/calcutta/jalpaiguri/2022/11/07/wbchcj0044332022-1.md",
+      "category": "courts/high-courts/calcutta"
+    },
+    {
+      "path": "courts/high-courts/calcutta/jalpaiguri/2026/06/11/wbchcj0017172026-1.md",
+      "category": "courts/high-courts/calcutta"
+    },
+    {
+      "path": "courts/high-courts/calcutta/original-side/2003/07/31/wbchco0022781995-1.md",
+      "category": "courts/high-courts/calcutta"
+    },
+    {
+      "path": "courts/high-courts/calcutta/original-side/2019/01/31/wbchco0002892019-1.md",
+      "category": "courts/high-courts/calcutta"
+    },
+    {
+      "path": "courts/high-courts/calcutta/original-side/2020/12/08/wbchco0010902020-1.md",
+      "category": "courts/high-courts/calcutta"
+    },
+    {
+      "path": "courts/high-courts/calcutta/port-blair/2021/07/29/wbchcp0001922021-1.md",
+      "category": "courts/high-courts/calcutta"
+    },
+    {
+      "path": "courts/high-courts/calcutta/port-blair/2022/02/14/wbchcp0000232022-1.md",
+      "category": "courts/high-courts/calcutta"
+    },
+    {
+      "path": "courts/high-courts/chhattisgarh/principal/2000/09/11/cghc010046062000-1.md",
+      "category": "courts/high-courts/chhattisgarh"
+    },
+    {
+      "path": "courts/high-courts/chhattisgarh/principal/2003/01/23/cghc010094672001-1.md",
+      "category": "courts/high-courts/chhattisgarh"
+    },
+    {
+      "path": "courts/high-courts/chhattisgarh/principal/2006/10/31/cghc010029922005-1.md",
+      "category": "courts/high-courts/chhattisgarh"
+    },
+    {
+      "path": "courts/high-courts/chhattisgarh/principal/2011/02/15/cghc010064132010-1.md",
+      "category": "courts/high-courts/chhattisgarh"
+    },
+    {
+      "path": "courts/high-courts/chhattisgarh/principal/2014/04/04/cghc010208322013-1.md",
+      "category": "courts/high-courts/chhattisgarh"
+    },
+    {
+      "path": "courts/high-courts/chhattisgarh/principal/2016/04/25/cghc010113772016-1.md",
+      "category": "courts/high-courts/chhattisgarh"
+    },
+    {
+      "path": "courts/high-courts/chhattisgarh/principal/2018/10/03/cghc010018342013-1.md",
+      "category": "courts/high-courts/chhattisgarh"
+    },
+    {
+      "path": "courts/high-courts/chhattisgarh/principal/2020/09/18/cghc010182252020-1.md",
+      "category": "courts/high-courts/chhattisgarh"
+    },
+    {
+      "path": "courts/high-courts/chhattisgarh/principal/2021/02/22/cghc010044922021-1.md",
+      "category": "courts/high-courts/chhattisgarh"
+    },
+    {
+      "path": "courts/high-courts/chhattisgarh/principal/2023/07/11/cghc010218252023-1.md",
+      "category": "courts/high-courts/chhattisgarh"
+    },
+    {
+      "path": "courts/high-courts/delhi/principal/2004/03/23/dlhc010037342003-1.md",
+      "category": "courts/high-courts/delhi"
+    },
+    {
+      "path": "courts/high-courts/delhi/principal/2005/04/04/dlhc010287952003-1.md",
+      "category": "courts/high-courts/delhi"
+    },
+    {
+      "path": "courts/high-courts/delhi/principal/2010/09/29/dlhc010849162009-1.md",
+      "category": "courts/high-courts/delhi"
+    },
+    {
+      "path": "courts/high-courts/delhi/principal/2012/06/08/dlhc010962312012-1.md",
+      "category": "courts/high-courts/delhi"
+    },
+    {
+      "path": "courts/high-courts/delhi/principal/2013/05/16/dlhc011860402011-1.md",
+      "category": "courts/high-courts/delhi"
+    },
+    {
+      "path": "courts/high-courts/delhi/principal/2018/02/15/dlhc010766002017-1.md",
+      "category": "courts/high-courts/delhi"
+    },
+    {
+      "path": "courts/high-courts/delhi/principal/2019/11/20/dlhc011456372016-1.md",
+      "category": "courts/high-courts/delhi"
+    },
+    {
+      "path": "courts/high-courts/delhi/principal/2020/03/20/dlhc010162922020-1.md",
+      "category": "courts/high-courts/delhi"
+    },
+    {
+      "path": "courts/high-courts/delhi/principal/2022/12/28/dlhc010045152022-1.md",
+      "category": "courts/high-courts/delhi"
+    },
+    {
+      "path": "courts/high-courts/delhi/principal/2026/05/02/dlhc010688372005-1.md",
+      "category": "courts/high-courts/delhi"
+    },
+    {
+      "path": "courts/high-courts/gauhati/aizawl/2026/07/24/gahc030003792021-1.md",
+      "category": "courts/high-courts/gauhati"
+    },
+    {
+      "path": "courts/high-courts/gauhati/itanagar/2012/07/16/gahc040007502012-1.md",
+      "category": "courts/high-courts/gauhati"
+    },
+    {
+      "path": "courts/high-courts/gauhati/itanagar/2017/01/19/gahc040007262016-1.md",
+      "category": "courts/high-courts/gauhati"
+    },
+    {
+      "path": "courts/high-courts/gauhati/itanagar/2023/02/22/gahc040002332023-1.md",
+      "category": "courts/high-courts/gauhati"
+    },
+    {
+      "path": "courts/high-courts/gauhati/itanagar/2026/02/27/gahc040002692026-1.md",
+      "category": "courts/high-courts/gauhati"
+    },
+    {
+      "path": "courts/high-courts/gauhati/principal/2006/03/10/gahc010010402006-1.md",
+      "category": "courts/high-courts/gauhati"
+    },
+    {
+      "path": "courts/high-courts/gauhati/principal/2013/06/05/gahc010126392004-1.md",
+      "category": "courts/high-courts/gauhati"
+    },
+    {
+      "path": "courts/high-courts/gauhati/principal/2016/12/06/gahc010080702008-1.md",
+      "category": "courts/high-courts/gauhati"
+    },
+    {
+      "path": "courts/high-courts/gauhati/principal/2018/01/23/gahc010008842018-1.md",
+      "category": "courts/high-courts/gauhati"
+    },
+    {
+      "path": "courts/high-courts/gauhati/principal/2021/06/30/gahc010096112021-1.md",
+      "category": "courts/high-courts/gauhati"
+    },
+    {
+      "path": "courts/high-courts/gujarat/principal/1993/12/30/gjhc240150181991-1.md",
+      "category": "courts/high-courts/gujarat"
+    },
+    {
+      "path": "courts/high-courts/gujarat/principal/1998/06/25/gjhc240033661980-1.md",
+      "category": "courts/high-courts/gujarat"
+    },
+    {
+      "path": "courts/high-courts/gujarat/principal/2000/01/17/gjhc240008551999-1.md",
+      "category": "courts/high-courts/gujarat"
+    },
+    {
+      "path": "courts/high-courts/gujarat/principal/2003/05/19/gjhc240059282003-1.md",
+      "category": "courts/high-courts/gujarat"
+    },
+    {
+      "path": "courts/high-courts/gujarat/principal/2004/05/03/gjhc240075862004-1.md",
+      "category": "courts/high-courts/gujarat"
+    },
+    {
+      "path": "courts/high-courts/gujarat/principal/2015/04/29/gjhc240164061992-1.md",
+      "category": "courts/high-courts/gujarat"
+    },
+    {
+      "path": "courts/high-courts/gujarat/principal/2016/12/05/gjhc240417782007-1.md",
+      "category": "courts/high-courts/gujarat"
+    },
+    {
+      "path": "courts/high-courts/gujarat/principal/2019/11/11/gjhc240707892019-1.md",
+      "category": "courts/high-courts/gujarat"
+    },
+    {
+      "path": "courts/high-courts/gujarat/principal/2022/01/20/gjhc240658332021-3.md",
+      "category": "courts/high-courts/gujarat"
+    },
+    {
+      "path": "courts/high-courts/gujarat/principal/2025/05/05/gjhc240200692025-1.md",
+      "category": "courts/high-courts/gujarat"
+    },
+    {
+      "path": "courts/high-courts/himachal-pradesh/principal/1999/07/08/hphc010016381998-1.md",
+      "category": "courts/high-courts/himachal-pradesh"
+    },
+    {
+      "path": "courts/high-courts/himachal-pradesh/principal/2008/01/07/hphc010011711993-1.md",
+      "category": "courts/high-courts/himachal-pradesh"
+    },
+    {
+      "path": "courts/high-courts/himachal-pradesh/principal/2013/03/18/hphc010139232012-1.md",
+      "category": "courts/high-courts/himachal-pradesh"
+    },
+    {
+      "path": "courts/high-courts/himachal-pradesh/principal/2016/06/21/hphc010070142009-1.md",
+      "category": "courts/high-courts/himachal-pradesh"
+    },
+    {
+      "path": "courts/high-courts/himachal-pradesh/principal/2018/01/11/hphc010051322012-1.md",
+      "category": "courts/high-courts/himachal-pradesh"
+    },
+    {
+      "path": "courts/high-courts/himachal-pradesh/principal/2019/11/06/hphc010197042018-1.md",
+      "category": "courts/high-courts/himachal-pradesh"
+    },
+    {
+      "path": "courts/high-courts/himachal-pradesh/principal/2020/02/27/hphc010480822019-1.md",
+      "category": "courts/high-courts/himachal-pradesh"
+    },
+    {
+      "path": "courts/high-courts/himachal-pradesh/principal/2023/08/22/hphc010272352018-1.md",
+      "category": "courts/high-courts/himachal-pradesh"
+    },
+    {
+      "path": "courts/high-courts/himachal-pradesh/principal/2024/04/01/hphc010214682023-1.md",
+      "category": "courts/high-courts/himachal-pradesh"
+    },
+    {
+      "path": "courts/high-courts/himachal-pradesh/principal/2025/04/30/hphc010066772025-1.md",
+      "category": "courts/high-courts/himachal-pradesh"
+    },
+    {
+      "path": "courts/high-courts/jammu-and-kashmir-and-ladakh/jammu/2009/12/07/jkhc020064102003-1.md",
+      "category": "courts/high-courts/jammu-and-kashmir-and-ladakh"
+    },
+    {
+      "path": "courts/high-courts/jammu-and-kashmir-and-ladakh/jammu/2010/11/25/jkhc020030992010-1.md",
+      "category": "courts/high-courts/jammu-and-kashmir-and-ladakh"
+    },
+    {
+      "path": "courts/high-courts/jammu-and-kashmir-and-ladakh/jammu/2011/04/05/jkhc020012312008-1.md",
+      "category": "courts/high-courts/jammu-and-kashmir-and-ladakh"
+    },
+    {
+      "path": "courts/high-courts/jammu-and-kashmir-and-ladakh/jammu/2015/01/03/jkhc020074542012-1.md",
+      "category": "courts/high-courts/jammu-and-kashmir-and-ladakh"
+    },
+    {
+      "path": "courts/high-courts/jammu-and-kashmir-and-ladakh/jammu/2018/12/10/jkhc020069582018-1.md",
+      "category": "courts/high-courts/jammu-and-kashmir-and-ladakh"
+    },
+    {
+      "path": "courts/high-courts/jammu-and-kashmir-and-ladakh/jammu/2019/08/26/jkhc020001202011-1.md",
+      "category": "courts/high-courts/jammu-and-kashmir-and-ladakh"
+    },
+    {
+      "path": "courts/high-courts/jammu-and-kashmir-and-ladakh/jammu/2021/05/18/jkhc020018122021-1.md",
+      "category": "courts/high-courts/jammu-and-kashmir-and-ladakh"
+    },
+    {
+      "path": "courts/high-courts/jammu-and-kashmir-and-ladakh/jammu/2024/10/10/jkhc020079172012-1.md",
+      "category": "courts/high-courts/jammu-and-kashmir-and-ladakh"
+    },
+    {
+      "path": "courts/high-courts/jammu-and-kashmir-and-ladakh/srinagar/2016/06/27/jkhc010025132015-1.md",
+      "category": "courts/high-courts/jammu-and-kashmir-and-ladakh"
+    },
+    {
+      "path": "courts/high-courts/jammu-and-kashmir-and-ladakh/srinagar/2025/12/10/jkhc010062642025-1.md",
+      "category": "courts/high-courts/jammu-and-kashmir-and-ladakh"
+    },
+    {
+      "path": "courts/high-courts/jharkhand/principal/2009/05/21/jhhc010076142000-1.md",
+      "category": "courts/high-courts/jharkhand"
+    },
+    {
+      "path": "courts/high-courts/jharkhand/principal/2010/12/09/jhhc010081802002-1.md",
+      "category": "courts/high-courts/jharkhand"
+    },
+    {
+      "path": "courts/high-courts/jharkhand/principal/2012/09/14/jhhc010208482012-1.md",
+      "category": "courts/high-courts/jharkhand"
+    },
+    {
+      "path": "courts/high-courts/jharkhand/principal/2016/10/27/jhhc010119942016-1.md",
+      "category": "courts/high-courts/jharkhand"
+    },
+    {
+      "path": "courts/high-courts/jharkhand/principal/2017/04/17/jhhc010366182017-1.md",
+      "category": "courts/high-courts/jharkhand"
+    },
+    {
+      "path": "courts/high-courts/jharkhand/principal/2018/05/11/jhhc010019072018-1.md",
+      "category": "courts/high-courts/jharkhand"
+    },
+    {
+      "path": "courts/high-courts/jharkhand/principal/2020/12/08/jhhc010408342018-1.md",
+      "category": "courts/high-courts/jharkhand"
+    },
+    {
+      "path": "courts/high-courts/jharkhand/principal/2021/09/03/jhhc010214762021-1.md",
+      "category": "courts/high-courts/jharkhand"
+    },
+    {
+      "path": "courts/high-courts/jharkhand/principal/2022/06/29/jhhc010357662019-1.md",
+      "category": "courts/high-courts/jharkhand"
+    },
+    {
+      "path": "courts/high-courts/jharkhand/principal/2023/02/27/jhhc010075122021-1.md",
+      "category": "courts/high-courts/jharkhand"
+    },
+    {
+      "path": "courts/high-courts/karnataka/dharwad/2010/01/11/kahc020182902009-1.md",
+      "category": "courts/high-courts/karnataka"
+    },
+    {
+      "path": "courts/high-courts/karnataka/dharwad/2014/11/21/kahc020027402014-1.md",
+      "category": "courts/high-courts/karnataka"
+    },
+    {
+      "path": "courts/high-courts/karnataka/dharwad/2015/08/31/kahc020078112014-1.md",
+      "category": "courts/high-courts/karnataka"
+    },
+    {
+      "path": "courts/high-courts/karnataka/kalaburagi/2013/08/06/kahc030017192013-1.md",
+      "category": "courts/high-courts/karnataka"
+    },
+    {
+      "path": "courts/high-courts/karnataka/kalaburagi/2016/03/15/kahc030023612016-1.md",
+      "category": "courts/high-courts/karnataka"
+    },
+    {
+      "path": "courts/high-courts/karnataka/kalaburagi/2021/10/25/kahc030301582021-1.md",
+      "category": "courts/high-courts/karnataka"
+    },
+    {
+      "path": "courts/high-courts/karnataka/kalaburagi/2025/08/20/kahc030056252025-1.md",
+      "category": "courts/high-courts/karnataka"
+    },
+    {
+      "path": "courts/high-courts/karnataka/principal/2005/07/13/kahc010458232004-1.md",
+      "category": "courts/high-courts/karnataka"
+    },
+    {
+      "path": "courts/high-courts/karnataka/principal/2008/04/03/kahc010138892007-1.md",
+      "category": "courts/high-courts/karnataka"
+    },
+    {
+      "path": "courts/high-courts/karnataka/principal/2014/04/24/kahc010692512011-1.md",
+      "category": "courts/high-courts/karnataka"
+    },
+    {
+      "path": "courts/high-courts/kerala/principal/1950/02/07/klhc010000061950-1.md",
+      "category": "courts/high-courts/kerala"
+    },
+    {
+      "path": "courts/high-courts/kerala/principal/1958/06/20/klhc010824581955-1.md",
+      "category": "courts/high-courts/kerala"
+    },
+    {
+      "path": "courts/high-courts/kerala/principal/1987/06/03/klhc010827641980-1.md",
+      "category": "courts/high-courts/kerala"
+    },
+    {
+      "path": "courts/high-courts/kerala/principal/1998/02/11/klhc010022831989-1.md",
+      "category": "courts/high-courts/kerala"
+    },
+    {
+      "path": "courts/high-courts/kerala/principal/2000/11/30/klhc010493242000-1.md",
+      "category": "courts/high-courts/kerala"
+    },
+    {
+      "path": "courts/high-courts/kerala/principal/2007/12/05/klhc010075382007-1.md",
+      "category": "courts/high-courts/kerala"
+    },
+    {
+      "path": "courts/high-courts/kerala/principal/2013/07/19/klhc010260812011-1.md",
+      "category": "courts/high-courts/kerala"
+    },
+    {
+      "path": "courts/high-courts/kerala/principal/2015/03/23/klhc010013852015-1.md",
+      "category": "courts/high-courts/kerala"
+    },
+    {
+      "path": "courts/high-courts/kerala/principal/2023/01/18/klhc010652432014-1.md",
+      "category": "courts/high-courts/kerala"
+    },
+    {
+      "path": "courts/high-courts/kerala/principal/2024/09/23/klhc011309682024-1.md",
+      "category": "courts/high-courts/kerala"
+    },
+    {
+      "path": "courts/high-courts/madhya-pradesh/gwalior/2011/09/30/mphc030190862011-1.md",
+      "category": "courts/high-courts/madhya-pradesh"
+    },
+    {
+      "path": "courts/high-courts/madhya-pradesh/gwalior/2016/11/28/mphc030177992015-1.md",
+      "category": "courts/high-courts/madhya-pradesh"
+    },
+    {
+      "path": "courts/high-courts/madhya-pradesh/gwalior/2023/06/16/mphc030070492023-1.md",
+      "category": "courts/high-courts/madhya-pradesh"
+    },
+    {
+      "path": "courts/high-courts/madhya-pradesh/indore/2013/06/13/mphc020164102013-1.md",
+      "category": "courts/high-courts/madhya-pradesh"
+    },
+    {
+      "path": "courts/high-courts/madhya-pradesh/indore/2019/11/08/mphc020226622019-1.md",
+      "category": "courts/high-courts/madhya-pradesh"
+    },
+    {
+      "path": "courts/high-courts/madhya-pradesh/indore/2024/01/16/mphc020013832024-1.md",
+      "category": "courts/high-courts/madhya-pradesh"
+    },
+    {
+      "path": "courts/high-courts/madhya-pradesh/principal/2010/05/10/mphc010074312010-1.md",
+      "category": "courts/high-courts/madhya-pradesh"
+    },
+    {
+      "path": "courts/high-courts/madhya-pradesh/principal/2012/12/10/mphc010515092012-1.md",
+      "category": "courts/high-courts/madhya-pradesh"
+    },
+    {
+      "path": "courts/high-courts/madhya-pradesh/principal/2022/09/23/mphc010502782022-1.md",
+      "category": "courts/high-courts/madhya-pradesh"
+    },
+    {
+      "path": "courts/high-courts/madhya-pradesh/principal/2023/09/29/mphc010515572023-1.md",
+      "category": "courts/high-courts/madhya-pradesh"
+    },
+    {
+      "path": "courts/high-courts/madras/madurai/2006/11/30/hcmd010020072006-1.md",
+      "category": "courts/high-courts/madras"
+    },
+    {
+      "path": "courts/high-courts/madras/madurai/2009/04/22/hcmd010002092008-1.md",
+      "category": "courts/high-courts/madras"
+    },
+    {
+      "path": "courts/high-courts/madras/madurai/2017/05/02/hcmd010301632017-1.md",
+      "category": "courts/high-courts/madras"
+    },
+    {
+      "path": "courts/high-courts/madras/madurai/2018/12/21/hcmd010583392018-1.md",
+      "category": "courts/high-courts/madras"
+    },
+    {
+      "path": "courts/high-courts/madras/madurai/2023/12/11/hcmd011156982023-1.md",
+      "category": "courts/high-courts/madras"
+    },
+    {
+      "path": "courts/high-courts/madras/principal/2006/12/05/hcma011096482002-1.md",
+      "category": "courts/high-courts/madras"
+    },
+    {
+      "path": "courts/high-courts/madras/principal/2014/12/30/hcma010618382014-1.md",
+      "category": "courts/high-courts/madras"
+    },
+    {
+      "path": "courts/high-courts/madras/principal/2018/01/25/hcma010846392018-1.md",
+      "category": "courts/high-courts/madras"
+    },
+    {
+      "path": "courts/high-courts/madras/principal/2022/04/13/hcma010128542019-1.md",
+      "category": "courts/high-courts/madras"
+    },
+    {
+      "path": "courts/high-courts/madras/principal/2026/03/17/hcma010381132026-1.md",
+      "category": "courts/high-courts/madras"
+    },
+    {
+      "path": "courts/high-courts/manipur/principal/2017/09/12/mnhc010008392011-1.md",
+      "category": "courts/high-courts/manipur"
+    },
+    {
+      "path": "courts/high-courts/manipur/principal/2018/04/03/mnhc010005382018-1.md",
+      "category": "courts/high-courts/manipur"
+    },
+    {
+      "path": "courts/high-courts/manipur/principal/2019/11/15/mnhc010012412019-1.md",
+      "category": "courts/high-courts/manipur"
+    },
+    {
+      "path": "courts/high-courts/manipur/principal/2020/07/24/mnhc010011342020-1.md",
+      "category": "courts/high-courts/manipur"
+    },
+    {
+      "path": "courts/high-courts/manipur/principal/2021/02/26/mnhc010008342020-1.md",
+      "category": "courts/high-courts/manipur"
+    },
+    {
+      "path": "courts/high-courts/manipur/principal/2022/11/23/mnhc010000072020-1.md",
+      "category": "courts/high-courts/manipur"
+    },
+    {
+      "path": "courts/high-courts/manipur/principal/2023/09/04/mnhc010018682023-1.md",
+      "category": "courts/high-courts/manipur"
+    },
+    {
+      "path": "courts/high-courts/manipur/principal/2024/05/29/mnhc010010652019-1.md",
+      "category": "courts/high-courts/manipur"
+    },
+    {
+      "path": "courts/high-courts/manipur/principal/2025/08/08/mnhc010007272024-1.md",
+      "category": "courts/high-courts/manipur"
+    },
+    {
+      "path": "courts/high-courts/manipur/principal/2026/10/28/mnhc010027982026-1.md",
+      "category": "courts/high-courts/manipur"
+    },
+    {
+      "path": "courts/high-courts/meghalaya/principal/2010/11/26/mlhc010000021999-1.md",
+      "category": "courts/high-courts/meghalaya"
+    },
+    {
+      "path": "courts/high-courts/meghalaya/principal/2013/05/16/mlhc010004402013-1.md",
+      "category": "courts/high-courts/meghalaya"
+    },
+    {
+      "path": "courts/high-courts/meghalaya/principal/2014/11/19/mlhc010008162013-1.md",
+      "category": "courts/high-courts/meghalaya"
+    },
+    {
+      "path": "courts/high-courts/meghalaya/principal/2018/01/22/mlhc010010292017-1.md",
+      "category": "courts/high-courts/meghalaya"
+    },
+    {
+      "path": "courts/high-courts/meghalaya/principal/2019/12/13/mlhc010014732019-1.md",
+      "category": "courts/high-courts/meghalaya"
+    },
+    {
+      "path": "courts/high-courts/meghalaya/principal/2020/02/24/mlhc010001592020-1.md",
+      "category": "courts/high-courts/meghalaya"
+    },
+    {
+      "path": "courts/high-courts/meghalaya/principal/2021/04/08/mlhc010002922021-1.md",
+      "category": "courts/high-courts/meghalaya"
+    },
+    {
+      "path": "courts/high-courts/meghalaya/principal/2022/02/16/mlhc010013652019-1.md",
+      "category": "courts/high-courts/meghalaya"
+    },
+    {
+      "path": "courts/high-courts/meghalaya/principal/2023/10/03/mlhc010002612011-1.md",
+      "category": "courts/high-courts/meghalaya"
+    },
+    {
+      "path": "courts/high-courts/meghalaya/principal/2024/06/07/mlhc010004212023-1.md",
+      "category": "courts/high-courts/meghalaya"
+    },
+    {
+      "path": "courts/high-courts/orissa/principal/2005/03/16/odhc010037412001-1.md",
+      "category": "courts/high-courts/orissa"
+    },
+    {
+      "path": "courts/high-courts/orissa/principal/2006/11/23/odhc010011591990-1.md",
+      "category": "courts/high-courts/orissa"
+    },
+    {
+      "path": "courts/high-courts/orissa/principal/2007/04/18/odhc010002461983-1.md",
+      "category": "courts/high-courts/orissa"
+    },
+    {
+      "path": "courts/high-courts/orissa/principal/2008/07/23/odhc010247591998-1.md",
+      "category": "courts/high-courts/orissa"
+    },
+    {
+      "path": "courts/high-courts/orissa/principal/2013/12/03/odhc010453692013-1.md",
+      "category": "courts/high-courts/orissa"
+    },
+    {
+      "path": "courts/high-courts/orissa/principal/2015/07/02/odhc010020492015-1.md",
+      "category": "courts/high-courts/orissa"
+    },
+    {
+      "path": "courts/high-courts/orissa/principal/2019/06/18/odhc010305042019-1.md",
+      "category": "courts/high-courts/orissa"
+    },
+    {
+      "path": "courts/high-courts/orissa/principal/2021/05/05/odhc010323492021-1.md",
+      "category": "courts/high-courts/orissa"
+    },
+    {
+      "path": "courts/high-courts/orissa/principal/2023/02/08/odhc010076762023-1.md",
+      "category": "courts/high-courts/orissa"
+    },
+    {
+      "path": "courts/high-courts/orissa/principal/2024/06/20/odhc010407352024-1.md",
+      "category": "courts/high-courts/orissa"
+    },
+    {
+      "path": "courts/high-courts/patna/principal/2003/04/03/brhc010153462003-1.md",
+      "category": "courts/high-courts/patna"
+    },
+    {
+      "path": "courts/high-courts/patna/principal/2006/12/20/brhc010249522005-1.md",
+      "category": "courts/high-courts/patna"
+    },
+    {
+      "path": "courts/high-courts/patna/principal/2007/04/18/brhc010227762007-1.md",
+      "category": "courts/high-courts/patna"
+    },
+    {
+      "path": "courts/high-courts/patna/principal/2008/01/24/brhc010361471993-1.md",
+      "category": "courts/high-courts/patna"
+    },
+    {
+      "path": "courts/high-courts/patna/principal/2010/05/13/brhc010101422009-1.md",
+      "category": "courts/high-courts/patna"
+    },
+    {
+      "path": "courts/high-courts/patna/principal/2013/09/02/brhc010252952012-1.md",
+      "category": "courts/high-courts/patna"
+    },
+    {
+      "path": "courts/high-courts/patna/principal/2015/11/03/brhc010600492013-1.md",
+      "category": "courts/high-courts/patna"
+    },
+    {
+      "path": "courts/high-courts/patna/principal/2016/03/04/brhc010519982016-1.md",
+      "category": "courts/high-courts/patna"
+    },
+    {
+      "path": "courts/high-courts/patna/principal/2022/12/01/brhc010607952022-1.md",
+      "category": "courts/high-courts/patna"
+    },
+    {
+      "path": "courts/high-courts/patna/principal/2025/08/06/brhc010707162025-1.md",
+      "category": "courts/high-courts/patna"
+    },
+    {
+      "path": "courts/high-courts/punjab-and-haryana/principal/2004/07/27/phhc010023352004-1.md",
+      "category": "courts/high-courts/punjab-and-haryana"
+    },
+    {
+      "path": "courts/high-courts/punjab-and-haryana/principal/2005/08/11/phhc010075612005-1.md",
+      "category": "courts/high-courts/punjab-and-haryana"
+    },
+    {
+      "path": "courts/high-courts/punjab-and-haryana/principal/2006/08/22/phhc010382672004-1.md",
+      "category": "courts/high-courts/punjab-and-haryana"
+    },
+    {
+      "path": "courts/high-courts/punjab-and-haryana/principal/2009/10/05/phhc010344602009-1.md",
+      "category": "courts/high-courts/punjab-and-haryana"
+    },
+    {
+      "path": "courts/high-courts/punjab-and-haryana/principal/2010/08/14/phhc010276442010-1.md",
+      "category": "courts/high-courts/punjab-and-haryana"
+    },
+    {
+      "path": "courts/high-courts/punjab-and-haryana/principal/2012/04/09/phhc010179522012-1.md",
+      "category": "courts/high-courts/punjab-and-haryana"
+    },
+    {
+      "path": "courts/high-courts/punjab-and-haryana/principal/2013/05/15/phhc010255802013-1.md",
+      "category": "courts/high-courts/punjab-and-haryana"
+    },
+    {
+      "path": "courts/high-courts/punjab-and-haryana/principal/2015/07/09/phhc011095062014-1.md",
+      "category": "courts/high-courts/punjab-and-haryana"
+    },
+    {
+      "path": "courts/high-courts/punjab-and-haryana/principal/2018/04/04/ita/phhc011189452018-1.md",
+      "category": "courts/high-courts/punjab-and-haryana"
+    },
+    {
+      "path": "courts/high-courts/punjab-and-haryana/principal/2023/08/23/phhc011298042022-1.md",
+      "category": "courts/high-courts/punjab-and-haryana"
+    },
+    {
+      "path": "courts/high-courts/rajasthan/jaipur/2009/04/24/rjhc020114072009-1.md",
+      "category": "courts/high-courts/rajasthan"
+    },
+    {
+      "path": "courts/high-courts/rajasthan/jaipur/2015/11/19/rjhc020774302015-1.md",
+      "category": "courts/high-courts/rajasthan"
+    },
+    {
+      "path": "courts/high-courts/rajasthan/jaipur/2017/07/19/rjhc020195652017-1.md",
+      "category": "courts/high-courts/rajasthan"
+    },
+    {
+      "path": "courts/high-courts/rajasthan/jaipur/2020/10/01/rjhc020312272020-1.md",
+      "category": "courts/high-courts/rajasthan"
+    },
+    {
+      "path": "courts/high-courts/rajasthan/jaipur/2024/09/20/rjhc020747632023-1.md",
+      "category": "courts/high-courts/rajasthan"
+    },
+    {
+      "path": "courts/high-courts/rajasthan/jaipur/2025/07/29/rjhc020544292025-1.md",
+      "category": "courts/high-courts/rajasthan"
+    },
+    {
+      "path": "courts/high-courts/rajasthan/principal/2012/01/03/rjhc010506902011-1.md",
+      "category": "courts/high-courts/rajasthan"
+    },
+    {
+      "path": "courts/high-courts/rajasthan/principal/2013/04/08/rjhc010266062011-1.md",
+      "category": "courts/high-courts/rajasthan"
+    },
+    {
+      "path": "courts/high-courts/rajasthan/principal/2016/01/27/rjhc010596782015-1.md",
+      "category": "courts/high-courts/rajasthan"
+    },
+    {
+      "path": "courts/high-courts/rajasthan/principal/2025/04/29/rjhc010519052017-1.md",
+      "category": "courts/high-courts/rajasthan"
+    },
+    {
+      "path": "courts/high-courts/sikkim/principal/2000/05/30/skhc010000172000-1.md",
+      "category": "courts/high-courts/sikkim"
+    },
+    {
+      "path": "courts/high-courts/sikkim/principal/2001/10/03/skhc010000212000-1.md",
+      "category": "courts/high-courts/sikkim"
+    },
+    {
+      "path": "courts/high-courts/sikkim/principal/2003/03/10/skhc010000842003-1.md",
+      "category": "courts/high-courts/sikkim"
+    },
+    {
+      "path": "courts/high-courts/sikkim/principal/2009/04/08/skhc010000722007-1.md",
+      "category": "courts/high-courts/sikkim"
+    },
+    {
+      "path": "courts/high-courts/sikkim/principal/2019/08/26/skhc010000572019-1.md",
+      "category": "courts/high-courts/sikkim"
+    },
+    {
+      "path": "courts/high-courts/sikkim/principal/2021/04/03/skhc010001042017-1.md",
+      "category": "courts/high-courts/sikkim"
+    },
+    {
+      "path": "courts/high-courts/sikkim/principal/2023/03/03/skhc010000422021-1.md",
+      "category": "courts/high-courts/sikkim"
+    },
+    {
+      "path": "courts/high-courts/sikkim/principal/2024/08/22/skhc010001292023-1.md",
+      "category": "courts/high-courts/sikkim"
+    },
+    {
+      "path": "courts/high-courts/sikkim/principal/2025/02/17/skhc010001802024-1.md",
+      "category": "courts/high-courts/sikkim"
+    },
+    {
+      "path": "courts/high-courts/sikkim/principal/2026/05/26/skhc010001892025-1.md",
+      "category": "courts/high-courts/sikkim"
+    },
+    {
+      "path": "courts/high-courts/telangana/principal/1991/08/19/hbhc010000591987-1.md",
+      "category": "courts/high-courts/telangana"
+    },
+    {
+      "path": "courts/high-courts/telangana/principal/1993/10/07/hbhc010350451993-1.md",
+      "category": "courts/high-courts/telangana"
+    },
+    {
+      "path": "courts/high-courts/telangana/principal/1994/10/07/hbhc010253011993-1.md",
+      "category": "courts/high-courts/telangana"
+    },
+    {
+      "path": "courts/high-courts/telangana/principal/2000/02/22/hbhc010118281997-1.md",
+      "category": "courts/high-courts/telangana"
+    },
+    {
+      "path": "courts/high-courts/telangana/principal/2003/12/11/hbhc010114232003-1.md",
+      "category": "courts/high-courts/telangana"
+    },
+    {
+      "path": "courts/high-courts/telangana/principal/2005/10/06/hbhc010143492005-1.md",
+      "category": "courts/high-courts/telangana"
+    },
+    {
+      "path": "courts/high-courts/telangana/principal/2010/06/29/hbhc010718362010-1.md",
+      "category": "courts/high-courts/telangana"
+    },
+    {
+      "path": "courts/high-courts/telangana/principal/2011/12/20/hbhc010334972011-1.md",
+      "category": "courts/high-courts/telangana"
+    },
+    {
+      "path": "courts/high-courts/telangana/principal/2015/09/21/hbhc010746652015-1.md",
+      "category": "courts/high-courts/telangana"
+    },
+    {
+      "path": "courts/high-courts/telangana/principal/2023/07/12/hbhc010266612023-1.md",
+      "category": "courts/high-courts/telangana"
+    },
+    {
+      "path": "courts/high-courts/tripura/principal/2013/09/24/trhc010018722013-1.md",
+      "category": "courts/high-courts/tripura"
+    },
+    {
+      "path": "courts/high-courts/tripura/principal/2014/12/17/trhc010035662014-1.md",
+      "category": "courts/high-courts/tripura"
+    },
+    {
+      "path": "courts/high-courts/tripura/principal/2015/03/13/trhc010001062015-1.md",
+      "category": "courts/high-courts/tripura"
+    },
+    {
+      "path": "courts/high-courts/tripura/principal/2016/03/19/trhc010025322011-1.md",
+      "category": "courts/high-courts/tripura"
+    },
+    {
+      "path": "courts/high-courts/tripura/principal/2017/04/10/trhc010001692017-1.md",
+      "category": "courts/high-courts/tripura"
+    },
+    {
+      "path": "courts/high-courts/tripura/principal/2020/01/04/trhc010000132020-1.md",
+      "category": "courts/high-courts/tripura"
+    },
+    {
+      "path": "courts/high-courts/tripura/principal/2021/02/02/trhc010010632020-1.md",
+      "category": "courts/high-courts/tripura"
+    },
+    {
+      "path": "courts/high-courts/tripura/principal/2022/01/05/trhc010014212021-1.md",
+      "category": "courts/high-courts/tripura"
+    },
+    {
+      "path": "courts/high-courts/tripura/principal/2023/02/06/trhc010001842023-1.md",
+      "category": "courts/high-courts/tripura"
+    },
+    {
+      "path": "courts/high-courts/tripura/principal/2025/10/27/trhc010017582025-1.md",
+      "category": "courts/high-courts/tripura"
+    },
+    {
+      "path": "courts/high-courts/uttarakhand/principal/2000/12/15/ukhc010001912000-1.md",
+      "category": "courts/high-courts/uttarakhand"
+    },
+    {
+      "path": "courts/high-courts/uttarakhand/principal/2002/12/16/ukhc010011421996-1.md",
+      "category": "courts/high-courts/uttarakhand"
+    },
+    {
+      "path": "courts/high-courts/uttarakhand/principal/2005/09/01/ukhc010040052005-1.md",
+      "category": "courts/high-courts/uttarakhand"
+    },
+    {
+      "path": "courts/high-courts/uttarakhand/principal/2010/09/21/ukhc010041752010-1.md",
+      "category": "courts/high-courts/uttarakhand"
+    },
+    {
+      "path": "courts/high-courts/uttarakhand/principal/2012/05/08/ukhc010052002012-1.md",
+      "category": "courts/high-courts/uttarakhand"
+    },
+    {
+      "path": "courts/high-courts/uttarakhand/principal/2016/12/20/ukhc010088782016-1.md",
+      "category": "courts/high-courts/uttarakhand"
+    },
+    {
+      "path": "courts/high-courts/uttarakhand/principal/2019/12/11/ukhc010200952019-1.md",
+      "category": "courts/high-courts/uttarakhand"
+    },
+    {
+      "path": "courts/high-courts/uttarakhand/principal/2021/07/24/ukhc010084042021-1.md",
+      "category": "courts/high-courts/uttarakhand"
+    },
+    {
+      "path": "courts/high-courts/uttarakhand/principal/2024/03/20/ukhc010179552022-1.md",
+      "category": "courts/high-courts/uttarakhand"
+    },
+    {
+      "path": "courts/high-courts/uttarakhand/principal/2026/11/18/ukhc010203762026-1.md",
+      "category": "courts/high-courts/uttarakhand"
+    },
+    {
+      "path": "states/chhattisgarh/gazette/2021/09/27/chhattisgarh-eo-514.md",
+      "category": "states"
+    },
+    {
+      "path": "states/goa/ordinances/2026/06-goa-co-operative-societies-amendment-ordinance-2026.md",
+      "category": "states"
+    },
+    {
+      "path": "states/haryana/gazette/2018/10/05/haryana-extra-ordinary-16-22-2018-6hb-iv.md",
+      "category": "states"
+    },
+    {
+      "path": "states/jharkhand/gazette/2026/09/01/jharkhand-446.md",
+      "category": "states"
+    },
+    {
+      "path": "states/kerala/gazette/2025/09/29/keralacompose-extraordinary-43357.md",
+      "category": "states"
+    },
+    {
+      "path": "states/madhya-pradesh/gazette/2017/11/17/madhya-46-3-ordinary.md",
+      "category": "states"
+    },
+    {
+      "path": "states/meghalaya/gazette/2020/04/30/meghalaya-iia.md",
+      "category": "states"
+    },
+    {
+      "path": "states/nagaland/gazette/2025/07/31/nagaland-gazette.md",
+      "category": "states"
+    },
+    {
+      "path": "states/telangana/gazette/2017/10/31/telangana-1515491332212.md",
+      "category": "states"
+    },
+    {
+      "path": "states/tripura/gazette/2026/06/01/tripura-extraordinary-23548-1.md",
+      "category": "states"
+    }
+  ]
+}

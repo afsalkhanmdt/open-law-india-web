@@ -599,3 +599,5 @@ details>.paper{border-top:1px solid var(--line);margin-top:10px;padding-top:12px
 
 #app .court-compact-row .court-more>summary{margin:0;padding:0}
 #app .court-compact-row .court-more{padding:0;margin:0;box-sizing:border-box}
+
+.court-pagination-note{font-size:.75rem;line-height:1.4;color:var(--muted);margin:4px 6px 6px;text-align:center}

@@ -195,8 +195,8 @@ def markdown(text):
                 result.append('</li></'+stack.pop()[1]+'>')
             if not stack or stack[-1][0]<depth:
                 start=' start="'+item[2][:-1]+'"' if kind=='ol' else ''
-                result.append('<'+kind+start+'><li>');stack.append((depth,kind))
-            else:result.append('</li><li>')
+                result.append('<'+kind+start+'><li'+(' value="'+item[2][:-1]+'"' if kind=='ol' else '')+'>');stack.append((depth,kind))
+            else:result.append('</li><li'+(' value="'+item[2][:-1]+'"' if kind=='ol' else '')+'>')
             result.append(inline(item[3]));continue
         if stack and line.startswith(' '):result.append(' '+inline(line.strip()));continue
         if stack:flush()
@@ -215,7 +215,7 @@ def reading_order(key,body):
     paper="<article class='paper'>"
     preview="<section class='tldr'"
     if key.startswith(("laws/","proposals/")) and paper in body and preview not in body:
-        paragraphs=re.findall(r"<(?:p|li)>([^<]+)</(?:p|li)>",body.split(paper,1)[1].split("</article>",1)[0])
+        paragraphs=re.findall(r"<(?:p|li)(?: [^>]*)?>([^<]+)</(?:p|li)>",body.split(paper,1)[1].split("</article>",1)[0])
         lines=[html.unescape(t).strip() for t in paragraphs]
         selected=[t for t in lines if 55<=len(t)<=420 and not re.match(r"^(https?:|source:|copyright|[|])",t,re.I)][:3]
         if selected:
