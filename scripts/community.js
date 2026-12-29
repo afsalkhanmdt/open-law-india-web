@@ -1,7 +1,8 @@
 (async function(){
   const $=s=>document.querySelector(s)
   function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
-  const share=$('button.share:not(#download-copy)')
+  // Reader buttons own canonical URLs and must not be rebound by generic sharing.
+  const share=$('button.share:not(#download-copy):not(#court-share):not(#document-share)')
   if(share)share.onclick=async()=>{
     const url=location.origin+location.pathname+(location.pathname==='/ideas/'?location.search:'')
     try{
