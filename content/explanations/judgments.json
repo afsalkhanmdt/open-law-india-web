@@ -1628,5 +1628,16 @@
     "source_sha": "c0ac0838baf53fb2c2660e2d88cbfb0179eb87f0",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gauhati/principal/2025/02/17/gahc010016362025-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/gauhati/principal/2020/03/13/gahc010046552020-1": {
+    "title": "Transfer to a suspended contractual health worker’s post upheld",
+    "background": "A suspended National Health Mission contract employee challenged another employee's transfer to the post he previously occupied.",
+    "issue": "Whether the employee could rely on government servant headquarters rules to prevent the transfer.",
+    "summary": "The Gauhati High Court dismissed the writ petition challenging the transfer of another Block Programme Manager to Mandia.",
+    "reasoning": "The court held the cited rule for regular government servants did not apply to the contractual employee and noted the urgent staffing need. The suspension itself was not the relief sought.",
+    "evidence": "Paragraphs 3–9, pages 3–5.",
+    "source_sha": "77e6078222a1777ca1cbc162b3fa5c772caf611e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gauhati/principal/2020/03/13/gahc010046552020-1.md",
+    "reviewed": "2026-12-29"
   }
 }
