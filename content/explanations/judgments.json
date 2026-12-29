@@ -1694,5 +1694,16 @@
     "source_sha": "d1d52e7533e51c0014ed76f029d8d43639cdb6ce",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/kolhapur/2026/06/09/hcbm070050582026-2.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/allahabad/lucknow/2023/02/01/uphc020014822021-1": {
+    "title": "Writ challenge lost efficacy after police report was filed",
+    "background": "A criminal writ petition remained pending after the State reported that a police report had already been submitted to the concerned court.",
+    "issue": "Whether the writ petition remained effective after filing of the police report.",
+    "summary": "The Allahabad High Court dismissed the writ petition without prejudice to remedies available under law and vacated the earlier interim protection.",
+    "reasoning": "The State reported filing the police report under Section 173(2) CrPC on 11 May 2022, and no counsel appeared to press the petition. The order did not decide criminal liability.",
+    "evidence": "Operative paragraphs, page 1.",
+    "source_sha": "15debc68e88f029edde4938209aca9305ab20488",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2023/02/01/uphc020014822021-1.md",
+    "reviewed": "2026-12-29"
   }
 }
