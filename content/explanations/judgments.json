@@ -1661,5 +1661,16 @@
     "source_sha": "d312881badfee23e6d5e601f07169c33475eee6f",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/karnataka/dharwad/2023/12/12/kahc020054692022-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/bombay/appellate-side/2009/09/17/hcbm010231962009-1": {
+    "title": "Delay in filing criminal appeal condoned",
+    "background": "A criminal application concerned delay in filing Criminal Appeal (ST) 749 of 2009.",
+    "issue": "Whether to excuse the filing delay.",
+    "summary": "The Bombay High Court condoned the delay and disposed of Criminal Application 742 of 2009.",
+    "reasoning": "The brief order provides no detailed reasons and does not decide the underlying criminal appeal.",
+    "evidence": "Operative order, page 1.",
+    "source_sha": "a2489483bfb839664a9a211b7bb4596682fed345",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2009/09/17/hcbm010231962009-1.md",
+    "reviewed": "2026-12-29"
   }
 }
