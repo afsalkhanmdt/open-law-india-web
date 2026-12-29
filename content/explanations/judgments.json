@@ -1716,5 +1716,16 @@
     "source_sha": "9a235a7eb7d68ec5bfdf779b7f5cb108c6a9c6ac",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2024/05/10/aphc011492432012-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/bombay/goa/2017/11/13/hcbm050019432017-1": {
+    "title": "Counterclaim amendment remitted for reconsideration",
+    "background": "Defendants challenged rejection of an application to amend their counterclaim in a civil suit.",
+    "issue": "Whether the trial court had properly considered the separate cause title and the Bombay amendment to Order VIII Rule 15 CPC.",
+    "summary": "The Bombay High Court at Goa partly allowed the petition, set aside the refusal and sent the amendment application back to the trial court for a fresh decision after hearing the parties.",
+    "reasoning": "The trial court had not been shown the applicable Rule 15 and relied on a decision involving different original-side rules. The High Court did not itself allow the proposed amendments.",
+    "evidence": "Paragraphs 3–8, pages 12–15.",
+    "source_sha": "65714ad70b496d3082b32640f075d5892d84cc61",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/goa/2017/11/13/hcbm050019432017-1.md",
+    "reviewed": "2026-12-29"
   }
 }
