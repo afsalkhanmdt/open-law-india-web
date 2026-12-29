@@ -209,8 +209,8 @@ def markdown(text):
     return "<article class='paper'>"+''.join(result)+"</article>"
 
 def reading_order(key,body):
-    if key=="laws/courts/recent" or key.startswith("laws/courts/recent/"):
-        return body  # Render the court directory or court reader without a law summary.
+    if any(key == base or key.startswith(base + "/") for base in ("laws/courts/recent", "laws/courts/explained")):
+        return body  # Court directories and court readers do not require a law summary.
     # Render a source extract at build time so the preview never jumps on load.
     paper="<article class='paper'>"
     preview="<section class='tldr'"
