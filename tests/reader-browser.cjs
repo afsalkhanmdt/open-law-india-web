@@ -53,7 +53,17 @@ const fixtures=[
   await page.evaluate(({source,parser,controls})=>new Function('body','original','field','courtName',parser+'\n'+controls)(document.querySelector('.court-text'),source,k=>k==='pages'?'3':'','Test Court'),{source:estimated,parser,controls});
   assert.equal(await page.locator('.court-estimated-sheet').count(),3);
   assert.equal(compact(await page.locator('.court-text').textContent()),compact(estimated));
-  assert.match(await page.locator('.court-pagination-note').textContent(),/Estimated page breaks/);
+  assert.equal(await page.locator('.court-pagination-note').count(),0);
+  assert.equal(await page.locator('#court-page-select').getAttribute('aria-label'),'Jump to reading page');
+  // Verified PDF boundaries must retain leading, interior and trailing no-text pages.
+  const physical='\fFirst text\f\fLast text\f\f';
+  await page.setContent('<html><head><style>'+css+'</style></head><body><main id="app"><div class="court-reader law-reader">'+region+'</div></main></body></html>');
+  await page.evaluate(raw=>{const n=document.createElement('div');n.dataset.judgmentSource='';n.dataset.judgmentPages='5';n.textContent=raw;document.querySelector('.court-text').replaceChildren(n)},physical);
+  await page.evaluate(code=>new Function(code)(),adapter);
+  assert.equal(await page.locator('.court-sheet').count(),5);
+  assert.deepEqual(await page.locator('.court-sheet').evaluateAll(nodes=>nodes.map(n=>n.classList.contains('court-unavailable-sheet'))),[true,false,true,false,true]);
+  assert.equal(await page.locator('.court-sheet:not(.court-unavailable-sheet)').allTextContents().then(s=>s.join('')),'First textLast text');
+  assert.equal(await page.locator('.court-estimated-sheet').count(),0);
   async function law(raw){
    await page.setContent('<html><head><style>'+css+'</style></head><body><main id="app"><div class="court-reader law-reader">'+region+'</div></main></body></html>');
    await page.evaluate(raw=>{const e=document.createElement('div');e.dataset.documentSource='';e.textContent=raw;document.querySelector('.court-text').replaceChildren(e)},raw);

@@ -113,12 +113,18 @@ def publish(archive, add, head, link, region):
             title = ("Supreme Court of India" if court == "supreme" else "High Court") + " · " + Path(key).stem.replace("_", " ")
             desc = "Uploaded to the public dataset on " + stamp.strftime("%d %B %Y") + ". This is the upload date, which may differ from the decision date."
             slug = BASE + "/" + ident
-            text = doc.get("text", "").strip()
+            raw_text = doc.get("text", "")
+            extraction = doc.get("extraction") or {}
+            count = extraction.get("page_count")
+            verified_pages = (type(count) is int and count > 0
+                              and raw_text.endswith("\f") and raw_text.count("\f") == count)
+            text = raw_text if verified_pages and raw_text.strip() else raw_text.strip()
+            pagination = f' data-judgment-pages="{count}"' if verified_pages and text else ""
             court_name, ref = title.split(" · ", 1)
             body = '<div class="court-reader law-reader"><p class="court-label" id="court-label">'+E(court_name)+'</p><h1>'+E(ref)+'</h1>'
             body += '<p class="court-meta" id="meta"><span><strong>Dataset upload: </strong>'+stamp.strftime("%d %B %Y")+'</span></p>'
             body += '<div class="court-reading-heading"><h2 id="judgment-text">Full judgment</h2></div>'
-            body += region.replace("Loading the archived decision…", '<section class="court-sheet"><div data-judgment-source style="white-space:pre-wrap;overflow-wrap:anywhere">'+E(text or "This document requires OCR. Open the source PDF to read it.")+'</div></section>')
+            body += region.replace("Loading the archived decision…", '<section class="court-sheet"><div data-judgment-source'+pagination+' style="white-space:pre-wrap;overflow-wrap:anywhere">'+E(text or "This document requires OCR. Open the source PDF to read it.")+'</div></section>')
             body += '<p class="court-source">'+link("Open source PDF",expected)+' · '+link("Archive source","https://github.com/"+REPO+"/blob/main/"+path)+'. Verify the extracted text against the original PDF.</p></div>'
             url = "/" + slug + "/"
             add(slug, url, title, desc, body, "laws", bool(text))

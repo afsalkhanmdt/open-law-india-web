@@ -55,12 +55,12 @@
   const judgment=body.querySelector('[data-judgment-source]');
   if(judgment){
    const original=judgment.textContent;
-   parseText(body,original,document.getElementById('court-label')?.textContent||'',()=> '');
+   parseText(body,original,document.getElementById('court-label')?.textContent||'',k=>k==='pages'?judgment.dataset.judgmentPages||'':k==='pagination'&&judgment.dataset.judgmentPages?'verified':'');
   }
   const raw=body.querySelector('[data-document-source]');
   if(raw)try{format(body,raw.textContent)}catch{ /* Keep the server-rendered text. */ }
   // Use reading sheets for unpaginated material without moving individual table rows.
-  if(body.querySelectorAll('.court-sheet').length===1){
+  if(!judgment?.dataset.judgmentPages&&body.querySelectorAll('.court-sheet').length===1){
    const first=body.querySelector('.court-sheet');let sheet=first,n=0;
    const blocks=[...first.children];
    if(blocks.length===1&&blocks[0].tagName==='PRE'&&blocks[0].textContent.length>4000){

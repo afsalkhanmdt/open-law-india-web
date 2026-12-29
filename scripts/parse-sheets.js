@@ -230,7 +230,16 @@
    rendered.append(sheet);
   }else rendered.append(...box.childNodes);
  }
- if(rawParts.length>1){
+ const physicalPages=field('pagination')==='verified'&&Number.isInteger(totalPages)&&totalPages>0&&original.endsWith('\f')?original.split('\f').slice(0,-1):null;
+ if(physicalPages&&physicalPages.length===totalPages){
+  for(const part of physicalPages){
+   if(part.trim())renderPart(part,true);
+   else{
+    const sheet=document.createElement('section');sheet.className='court-sheet court-unavailable-sheet';
+    const note=document.createElement('p');note.className='court-extraction-status';note.textContent='No extractable text on this page. See the original PDF.';sheet.append(note);rendered.append(sheet);
+   }
+  }
+ }else if(rawParts.length>1){
   for(const part of rawParts)renderPart(part,true);
  }else if(rawParts.length){
   const numbered=numberedParts();
