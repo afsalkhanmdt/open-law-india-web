@@ -1650,5 +1650,16 @@
     "source_sha": "e20b4e6ae784f77dbc4dae2b5c11e9f74f45ec01",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2026/01/07/uphc021033292025-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/karnataka/dharwad/2023/12/12/kahc020054692022-1": {
+    "title": "Execution revision withdrawn after decree correction",
+    "background": "A civil revision challenged dismissal of an earlier execution petition. Counsel reported that the decree had been corrected and a fresh execution proceeding filed.",
+    "issue": "Whether the revision still needed to proceed after the fresh execution case was filed.",
+    "summary": "The Karnataka High Court at Dharwad recorded counsel's withdrawal memo and dismissed the revision as withdrawn.",
+    "reasoning": "The memo referred to a corrected judgment and decree in OS 107/2017 and pending execution case 64/2023. The High Court did not decide the original execution dispute on its merits.",
+    "evidence": "Withdrawal memo and paragraphs 2–3, pages 2–3.",
+    "source_sha": "d312881badfee23e6d5e601f07169c33475eee6f",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/karnataka/dharwad/2023/12/12/kahc020054692022-1.md",
+    "reviewed": "2026-12-29"
   }
 }
