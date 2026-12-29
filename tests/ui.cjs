@@ -46,6 +46,36 @@ const server=http.createServer((req,res)=>{
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)
  assert.ok(!overflow,'Horizontal overflow: '+route+' '+width+' '+theme)
  }
+ // Verify crawlable pagination, card-contained links and the last page.
+ const explained=Object.entries(JSON.parse(fs.readFileSync('content/explanations/judgments.json','utf8'))).reverse()
+ const pageCount=Math.max(1,Math.ceil(explained.length/20)),explainedBase='/laws/courts/explained/'
+ const hrefs=(from,to)=>explained.slice(from,to).map(([id])=>'/laws/courts/order/?id='+id)
+ const response=await page.goto(origin+'/laws/courts/');assert.equal(response.status(),200)
+ await page.evaluate(t=>document.documentElement.dataset.theme=t,theme)
+ const section=page.locator('#explained-orders-list')
+ await section.locator('summary').click()
+ assert.deepEqual(await section.locator('.explained-list a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),hrefs(0,20))
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Explained list overflow '+width+' '+theme)
+ if(pageCount>1){
+   await section.getByRole('link',{name:'Next →',exact:true}).click()
+   assert.equal(new URL(page.url()).pathname,explainedBase+'page/2/')
+   await page.evaluate(t=>document.documentElement.dataset.theme=t,theme)
+   assert.deepEqual(await page.locator('.explained-list a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),hrefs(20,40))
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://openlawindia.org'+explainedBase+'page/2/')
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Explained page overflow '+width+' '+theme)
+   await page.getByRole('link',{name:'← Previous',exact:true}).click()
+   assert.equal(new URL(page.url()).pathname,explainedBase)
+ }
+ if(width===390&&theme==='light'){
+   for(let p=1;p<=pageCount;p++){
+     const route=p===1?explainedBase:explainedBase+'page/'+p+'/'
+     const res=await page.goto(origin+route);assert.equal(res.status(),200,route)
+     assert.deepEqual(await page.locator('.explained-list a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),hrefs((p-1)*20,p*20))
+     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://openlawindia.org'+route)
+     assert.equal(await page.getByRole('link',{name:'Next →',exact:true}).count(),p<pageCount?1:0)
+     assert.equal(await page.getByRole('link',{name:'← Previous',exact:true}).count(),p>1?1:0)
+   }
+ }
  // Exercise the actual reader with deterministic archive fixtures in both themes.
  const cnr='TEST010002972024',path='/laws/courts/order/?id=high-courts/test/principal/2025/07/10/test010002972024-3'
  await page.route('https://raw.githubusercontent.com/**',r=>r.fulfill({body:'---\ncourt: Test Court\ncnr: '+cnr+'\ndecided: 2025-07-10\n---\nArticle 226 of the Constitution of India. Section 135 of the Electricity Act, 2003.'}))
