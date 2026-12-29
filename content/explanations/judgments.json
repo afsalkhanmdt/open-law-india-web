@@ -1617,5 +1617,16 @@
     "source_sha": "57b35b809fb5fb919abf3e731d1b45d9d2f67de0",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2014/01/29/gjhc240048052007-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/gauhati/principal/2025/02/17/gahc010016362025-1": {
+    "title": "Public interest petition withdrawn with liberty to make representations",
+    "background": "Petitioners brought a public interest proceeding involving government, forest and environmental authorities.",
+    "issue": "Whether the petitioners could withdraw the PIL and approach competent authorities instead.",
+    "summary": "The Gauhati High Court dismissed the PIL as withdrawn with permission to raise the grievances through appropriate representations to state or central authorities.",
+    "reasoning": "The court granted counsel's request to withdraw. It did not adjudicate the substance of the environmental dispute.",
+    "evidence": "Operative order, pages 4–5.",
+    "source_sha": "c0ac0838baf53fb2c2660e2d88cbfb0179eb87f0",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gauhati/principal/2025/02/17/gahc010016362025-1.md",
+    "reviewed": "2026-12-29"
   }
 }
