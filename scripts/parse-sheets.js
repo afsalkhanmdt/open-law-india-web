@@ -1,3 +1,4 @@
+ const parseSingleSheetSource=(body,original,field)=>{
  // Presentation only: retain every nonblank source line and its order.
  const fragment=document.createDocumentFragment();
  let paragraph=[],frontMatter=true;
@@ -7,7 +8,11 @@
  const expectedPages=Number(field('pages'));
  // Only accept complete sequential marker families, including implicit first pages.
  // A page number embedded in a repeated case header is a start marker.
- const headerPages=sourceLines.map((line,i)=>({i,m:line.trim().match(/^(.{1,160}?)\s+Page\s+(\d+)\s+of\s+(\d+)$/i)})).filter(x=>x.m&&Number(x.m[3])===expectedPages);
+ const headerPages=sourceLines.map((line,i)=>{
+ const value=line.trim(), suffix=value.match(/^(.{1,160}?)\s+Page\s+(\d+)\s+of\s+(\d+)$/i);
+ const prefix=value.match(/^(\d+)\s*\/\s*(\d+)\s+(.{1,160})$/);
+ return {i,m:suffix||(prefix?[prefix[0],prefix[3],prefix[1],prefix[2]]:null)};
+ }).filter(x=>x.m&&Number(x.m[3])===expectedPages);
  const headerSequence=expectedPages>1&&headerPages.length===expectedPages&&headerPages.every((x,j)=>Number(x.m[2])===j+1&&x.m[1]===headerPages[0].m[1]);
  // Footer sequences are distinct from start markers: a repeated header after each footer is strong evidence.
  const numberedFooters=sourceLines.map((line,i)=>({i,m:line.trim().match(/Page\s*(\d+)\s+of\s+(\d+)$/i)})).filter(x=>x.m&&Number(x.m[2])===expectedPages);
@@ -82,7 +87,7 @@
  if(n>1&&sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
  const p=document.createElement('p');p.className='court-running-header';p.textContent=trimmed;sheet.append(p);continue
  }
- if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&spacedPages&&spacedMarkers.some(x=>x.i===lineIndex)){flush();const m=spacedMarkers.find(x=>x.i===lineIndex).m;if(Number(m[1])>1){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent='Page '+m[1]+'/'+m[2];sheet.append(marker);continue}
+ if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&spacedPages&&spacedMarkers.some(x=>x.i===lineIndex)){flush();const m=spacedMarkers.find(x=>x.i===lineIndex).m;if(Number(m[1])>1){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed;sheet.append(marker);continue}
  if(frontMatter&&/^(?:HIGH COURT OF|AT (?:SRINAGAR|IMPHAL|SHILLONG|BILASPUR)|A\s+G\s+A\s+R\s+T\s+A\s+L\s+A|COURT NO\.|Record of Proceedings|WPS No\.|WP\s*\(C\)\s*No\.|BAIL APPLN\.|AB No\.|CRL\.L\.P\s*No\.|Crl\.M\.C\. No\.|BA\. No\.|Through\s*:-|Serial No\.|Supplementary List|Date of hearing & order|Item No\.|NAFR$|REPORTABLE$)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
  if(frontMatter&&/^(?:[-–]\s*)?(?:V\s*E\s*R\s*S\s*U\s*S|V\/S|VS)(?:\s*[-–])?$/i.test(trimmed)||frontMatter&&/^B\s+E\s+F\s+O\s+R\s+E$/i.test(trimmed)){flush();const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue}
  if(/^(?:Order on Board|JUDGMENT\s*\(ORAL\)|ORDER\s*:\s*\(per the Hon[’']ble Chief Justice\))\s*[:.]?$/i.test(trimmed)){flush();frontMatter=false;const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue}
@@ -90,15 +95,15 @@
  if(pendingSheet&&/^https?:\/\/\S+$/i.test(trimmed)){const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
  if(pendingSheet){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet);pendingSheet=false}
  if(frontMatter&&/^(?:Mat\.?\s*Appeal|Civil Writ Jurisdiction Case|CRL OP No\.?|S\.B\. Criminal Miscellaneous|CNR(?: No\.)?\s*[:.]?|AT JODHPUR|\[ CIRCUIT BENCH|CORAM\s*$|DATED\s*:|Date of decision)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
- if(/^(?:\*{3,}|[-=_\s]{5,})$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
+ if(/^(?:\*{3,}|[-=_\s]{5,})$/.test(trimmed)){flush();const rule=document.createElement('p');rule.className='court-source-rule';rule.textContent=trimmed;sheet.append(rule);continue}
  if(/^(?:I attest to the accuracy and|integrity of this document|Sd\/-)\s*$/i.test(trimmed)){flush();const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
 
  if(frontMatter&&courtName==='High Court of Delhi'&&/^(?:[$%]\s*[-\d]|Present:|(?:\+\s*)?W\.P\.|Afr\.\s)/i.test(trimmed)){flush();paragraph.push(line);if(/^[%$]/.test(trimmed))flush();continue}
- if(/^\*\s*$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
+ if(/^\*\s*$/.test(trimmed)){flush();const rule=document.createElement('p');rule.className='court-source-rule';rule.textContent=trimmed;sheet.append(rule);continue}
 
  if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&!validatedMarkers.size&&(barePages||continuationPages&&Number(trimmed)>=2&&continuationNumbers.some(x=>x.i===lineIndex))&&/^\d{1,4}$/.test(trimmed)){
  flush();if(Number(trimmed)>1&&sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
- const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent='Page '+trimmed+'/'+expectedPages;sheet.append(marker);continue
+ const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed;sheet.append(marker);continue
  }
  if(/^(?:O\s+R\s+D\s+E\s+R|C\s*A\s*V\s+ORDER|PER COURT)\s*[:.\-]*$/i.test(trimmed)){flush();frontMatter=false;const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue}
  if(/^(?:Signed By:|Signing Date:|Signature Not Verified|This is a digitally signed order\.|The authenticity of the order can be re-verified|The Order is downloaded from)/i.test(trimmed)){flush();const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
@@ -106,20 +111,20 @@
  if(frontMatter&&/^(?:HIGH COURT OF JUDICATURE AT|IN THE HIGH COURT FOR|AT (?:HYDERABAD|JABALPUR)|APPLICATION U\/S|Court No\.|CRIMINAL PETITION No\.|MCRC No\.|Cont\. Case \(Civil\)|W\.P\.\(C\)\. No\.|Counsel for|For Opp\. Parties|For the O\.P\.|Order No\.\s*\d+\s+Dated:|COURT[’']S OR JUDGE[’']S ORDERS)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
  if(/^(?:Digitally signed by|Uploaded on\s+\d|Whether speaking\/reasoned:|Whether reportable:)/i.test(trimmed)){flush();const p=document.createElement('p');p.className='court-signature-note';p.textContent=trimmed;sheet.append(p);continue}
  const markdownHeading=trimmed.match(/^#{1,6}\s+(.+)$/);
- if(markdownHeading){flush();const h=document.createElement('h3');h.className='court-document-heading';h.textContent=markdownHeading[1];sheet.append(h);continue}
+ if(markdownHeading){flush();const h=document.createElement('h3');h.className='court-document-heading';h.textContent=trimmed;sheet.append(h);continue}
  if(frontMatter&&/^(?:NAGPUR BENCH|[A-Z]+ BENCH AT|CIVIL APPLICATION|FIRST APPEAL STAMP|Office Notes,|(?:Ms|Mr|Shri|Smt)\.?\s|DATE\s*:)/i.test(trimmed)){flush();paragraph.push(line);if(!/^Office Notes,/i.test(trimmed))flush();continue}
  if(frontMatter&&/^(?:Vs\.?|V\.)$/i.test(trimmed)){flush();const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue}
  if(frontMatter&&/^(?:Executive Engineer,)/i.test(trimmed))flush();
  if(frontMatter&&/^(?:Two weeks time|Heard learned|Heard the learned|The Court made the following Order|The present application has been|Learned counsel appearing|Learned counsel for the|During hearing)/i.test(trimmed)){flush();frontMatter=false}
- if(/^[-=_\s]{5,}$/.test(trimmed)){flush();const rule=document.createElement('hr');rule.className='court-source-rule';sheet.append(rule);continue}
+ if(/^[-=_\s]{5,}$/.test(trimmed)){flush();const rule=document.createElement('p');rule.className='court-source-rule';rule.textContent=trimmed;sheet.append(rule);continue}
  if(/^(?:APPEAL FROM ORDER|FOR APPROVAL AND SIGNATURE|HON['’]?BLE|APPEARANCE\s*:|CORAM\s*:|DATE OF DECISION\s*:)/i.test(trimmed)){flush();paragraph.push(line);flush();continue}
  const running=trimmed.match(/^([A-Za-z][A-Za-z .'-]{0,35})\s+(\d{1,4})\s+(\d+-[A-Z][A-Z0-9-]+-\d{4})$/i);
  if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&!validatedMarkers.size&&running&&repeatedHeader(running)){
  flush();if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}
- const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent='Page '+running[2];marker.title=trimmed;sheet.append(marker);const header=document.createElement('p');header.className='court-running-header';header.textContent=trimmed;sheet.append(header);continue
+ const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed;sheet.append(marker);continue
  }
  if(!repeatedBlocks&&!headerSequence&&!gujaratFooters&&!validatedMarkers.size&&!footerPages&&/^(?:page\s*(?:no\.?\s*#?\s*)?\d+(?:\s*(?:of|\/)\s*\d+)?|[-–]\s*\d+\s*[-–])$/i.test(trimmed)){
- flush();const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed.replace(/^page\s*(?:no\.?\s*#?\s*)?/i,'Page ');if(!explicitPages||Number(explicitMarkers.find(x=>x.i===lineIndex)?.m.slice(1).find(Boolean))===1){sheet.append(marker);continue}if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}sheet.append(marker);continue
+ flush();const marker=document.createElement('div');marker.className='court-page-marker';marker.textContent=trimmed;if(!explicitPages||Number(explicitMarkers.find(x=>x.i===lineIndex)?.m.slice(1).find(Boolean))===1){sheet.append(marker);continue}if(sheet.querySelector('p,.court-page-marker,h3:not(.court-document-heading)')){sheet=document.createElement('section');sheet.className='court-sheet';fragment.append(sheet)}sheet.append(marker);continue
  }
  if(/^(?:JUDGMENT|JUDGEMENT|ORDER|COMMON ORDER|ORAL ORDER|ORAL JUDGMENT|ORAL JUDGEMENT|COMMON JUDGMENT|JUDGMENT\s*(?:&|AND)\s*ORDER|REASONS|FINAL ORDER|OPERATIVE ORDER|BACKGROUND|FACTS|CONCLUSION|VERSUS|VESUS|VS\.?|BEFORE|P\.C\.)\s*[:.]?$/i.test(trimmed)){
  flush();if(!/^(?:VERSUS|VESUS|VS\.?|BEFORE)/i.test(trimmed))frontMatter=false;const h=document.createElement('h3');h.textContent=trimmed;sheet.append(h);continue
@@ -132,3 +137,24 @@
  paragraph.push(line);
  }
  flush();body.replaceChildren(fragment);
+
+ };
+ // Explicit page breaks are authoritative; never discard an entire document if
+ // a heuristic cannot safely format one page. Fall back to that page's exact text.
+ const partsByPage=original.split('\f').filter(part=>part.trim());
+ const explicitBreaks=partsByPage.length>1;
+ const rendered=document.createDocumentFragment();
+ const normalizeSource=value=>value.replace(/\s/g,'');
+ for(const source of partsByPage){
+  const box=document.createElement('div');
+  try{parseSingleSheetSource(box,source,explicitBreaks?key=>key==='pages'?'1':field(key):field)}catch{}
+  if(!box.querySelector('.court-sheet')||normalizeSource(box.textContent)!==normalizeSource(source)){
+   const sheet=document.createElement('section');sheet.className='court-sheet';
+   const pre=document.createElement('pre');pre.textContent=source;sheet.append(pre);rendered.append(sheet);
+  }else if(explicitBreaks){
+   const sheet=document.createElement('section');sheet.className='court-sheet';
+   for(const parsed of box.children)sheet.append(...parsed.childNodes);
+   rendered.append(sheet);
+  }else rendered.append(...box.childNodes);
+ }
+ if(rendered.childNodes.length)body.replaceChildren(rendered);

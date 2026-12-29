@@ -398,8 +398,8 @@ label:has(>input[type=checkbox])>input{margin:3px 0 0}
 .listing{padding:0 14px}
 .listing .item{padding:12px 0;line-height:1.45}
 .listing .item+.item{padding-top:12px}
-#app details:not(.proposal-disclosure):not(.contents){padding:0 14px;border-radius:var(--radius-control)}
-#app details:not(.proposal-disclosure):not(.contents)>summary{background:transparent;min-height:44px;padding:10px 0}
+#app details:not(.proposal-disclosure):not(.contents):not(.court-more){padding:0 14px;border-radius:var(--radius-control)}
+#app details:not(.proposal-disclosure):not(.contents):not(.court-more)>summary{background:transparent;min-height:44px;padding:10px 0}
 #app details[open]:not(.proposal-disclosure):not(.contents)>:last-child:not(summary){margin-bottom:14px}
 .paper{line-height:1.7}
 .paper h2,.paper h3,.paper h4{scroll-margin-top:24px}
@@ -585,3 +585,17 @@ details>.paper{border-top:1px solid var(--line);margin-top:10px;padding-top:12px
 #app .court-compact-row #court-pages{max-width:100%;min-width:0}
 #app .court-compact-row #court-page-select{width:auto;min-width:0;max-width:105px}
 #app .court-compact-row :is(#court-next,#court-prev){min-width:28px;padding-inline:2px}
+
+
+/* All reader variants share comfortable, source-preserving fallback sheets. */
+.court-text .court-sheet pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;max-width:100%;color:inherit;background:transparent;padding:0;border:0;margin:0 0 1em;box-shadow:none}
+.court-text .court-sheet pre:last-child{margin-bottom:0}
+.court-text .court-sheet .court-source-rule{border:0;opacity:.65;font: .8em/1.4 monospace;margin:.7em 0;overflow-wrap:anywhere}
+#app .court-compact-row #court-page-select{flex:1 1 auto;max-width:min(105px,100%);min-width:0}
+#app .court-compact-row #court-pages{width:100%;justify-content:center}
+
+.court-text:has(>.court-sheet+.court-sheet)>.court-sheet{min-height:min(105vw,900px)}
+@media print{.court-text:has(>.court-sheet+.court-sheet)>.court-sheet{min-height:0}}
+
+#app .court-compact-row .court-more>summary{margin:0;padding:0}
+#app .court-compact-row .court-more{padding:0;margin:0;box-sizing:border-box}
