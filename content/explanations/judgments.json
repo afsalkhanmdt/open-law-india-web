@@ -1749,5 +1749,16 @@
     "source_sha": "b1086bf2b777793f6d3bc45eae81b8c4034938b1",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/delhi/principal/2017/08/28/dlhc013428322017-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/delhi/principal/2025/10/15/dlhc010199512025-1": {
+    "title": "Trademark dispute resolved by consent decree",
+    "background": "Pharmaceutical businesses applied to record a settlement under Order XXIII Rule 3 CPC in a commercial trademark suit.",
+    "issue": "Whether the court should decree the suit in accordance with the agreed terms.",
+    "summary": "The Delhi High Court recorded the settlement, decreed the suit in its terms and ordered a certificate for full refund of the plaintiff's court fees, subject to the stated consequence if enforcement proceedings were later brought.",
+    "reasoning": "The parties agreed to cease use of the disputed mark and related undertakings without admission of liability. The court disposed of the suit by consent rather than deciding contested infringement on the merits.",
+    "evidence": "Paragraphs 1–9, pages 1–3.",
+    "source_sha": "827019df47531d9c5a7bc1372c51a3a05f5db3d4",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/delhi/principal/2025/10/15/dlhc010199512025-1.md",
+    "reviewed": "2026-12-29"
   }
 }
