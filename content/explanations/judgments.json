@@ -1683,5 +1683,16 @@
     "source_sha": "a76d3a9785f97d8f8acde5cf2a19c4ef44499aa3",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/calcutta/appellate-side/2025/07/21/wbchca0277612025-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/bombay/kolhapur/2026/06/09/hcbm070050582026-2": {
+    "title": "School fee reimbursement under the Right to Education Act",
+    "background": "A school sought reimbursement for pupils admitted under the 25% admission provision of the Right of Children to Free and Compulsory Education Act, 2009.",
+    "issue": "Whether the authorities should decide the school's reimbursement proposal within a fixed period.",
+    "summary": "The Bombay High Court at Kolhapur directed the authorities to independently assess the proposal within four weeks, then disburse reimbursement within a further four weeks if the school was found entitled.",
+    "reasoning": "The court left eligibility to be determined on the proposal's merits, rather than ordering unconditional reimbursement.",
+    "evidence": "Paragraphs 1–4, pages 1–2.",
+    "source_sha": "d1d52e7533e51c0014ed76f029d8d43639cdb6ce",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/kolhapur/2026/06/09/hcbm070050582026-2.md",
+    "reviewed": "2026-12-29"
   }
 }
