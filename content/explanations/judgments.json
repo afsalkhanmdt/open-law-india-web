@@ -1705,5 +1705,16 @@
     "source_sha": "15debc68e88f029edde4938209aca9305ab20488",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2023/02/01/uphc020014822021-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/andhra-pradesh/principal/2024/05/10/aphc011492432012-1": {
+    "title": "Revenue appeal jurisdiction and pattadar passbooks",
+    "background": "A landholder challenged revenue appellate and revisional orders concerning pattadar passbooks and title deeds.",
+    "issue": "Whether the revenue appellate authority had jurisdiction under Section 5(5) of the Andhra Pradesh Rights in Land and Pattadar Passbooks Act, 1971.",
+    "summary": "The Andhra Pradesh High Court allowed the writ appeal, setting aside the single judge's order and the revenue appellate and revisional orders. Parties remained free to seek adjudication of title and possession in civil court.",
+    "reasoning": "The court followed an earlier Division Bench ruling on the limits of appellate jurisdiction and distinguished the revenue dispute from contested ownership, which it did not decide.",
+    "evidence": "Paragraphs 5–10 of the judgment.",
+    "source_sha": "9a235a7eb7d68ec5bfdf779b7f5cb108c6a9c6ac",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2024/05/10/aphc011492432012-1.md",
+    "reviewed": "2026-12-29"
   }
 }
