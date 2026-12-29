@@ -10,9 +10,14 @@ import re
 import sys
 import time
 
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError
 import xml.etree.ElementTree as ET
+
+if __package__:
+    from . import seo
+else:
+    import seo
 
 SITE = "https://openlawindia.org"
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -68,6 +73,23 @@ def verify_page(path, page):
         raise ValueError("Missing page content: " + path)
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def verify_https_redirect(path, opener=None):
+    """Check the live redirect without following it or touching Cloudflare settings."""
+    if not path.startswith("/") or path.startswith("//"):
+        raise ValueError("Invalid redirect probe")
+    opener = opener or build_opener(NoRedirect())
+    try:
+        with opener.open(Request("http://openlawindia.org"+path, method="GET", headers={"User-Agent":"OpenLawIndia-PublicationCheck/1.0"}), timeout=20):
+            raise ValueError("HTTP URL served without redirect: "+path)
+    except HTTPError as err:
+        if err.code not in (301,308) or err.headers.get("Location") != SITE+path:
+            raise ValueError("Incorrect HTTPS redirect: "+path) from err
+    print("HTTPS permanent redirect verified:",path)
+
 def digest(path, page):
     # Ignore navigation, changing script hashes, analytics and purely visual changes.
     verify_page(path, page)
@@ -77,7 +99,14 @@ def digest(path, page):
     text = ' '.join(html.unescape(re.sub(r'<[^>]*>', ' ', main)).split())
     if not text:
         raise ValueError("Empty page: " + path)
-    return hashlib.sha256(json.dumps([text, links]).encode()).hexdigest()
+    payload=[text, links]
+    # Metadata-only improvements on the current priority cohort belong in the rolling
+    # recent sitemap. Preserve existing hashes for the untouched archive.
+    article=re.fullmatch(r"/laws/constitution/art-([0-9a-z-]+)/",path)
+    if path=="/bills/integrated-gst-2026/" or article and article[1] in seo.RELATED:
+        header=page.split("</head>",1)[0]
+        payload.append(re.findall(r'<title>.*?</title>|<meta name="description" content="[^"]*">',header,re.S))
+    return hashlib.sha256(json.dumps(payload).encode()).hexdigest()
 
 
 def evolve(current, previous, today):
@@ -194,5 +223,7 @@ if __name__ == "__main__":
         publish(Path("dist"), None if raw is None else json.loads(raw), dt.datetime.now(IST).date(), run_id)
     elif sys.argv[1] == "verify":
         verify(run_id)
+        for path in ("/", "/laws/constitution/art-032/", "/bills/integrated-gst-2026/"):
+            verify_https_redirect(path)
     else:
         raise SystemExit("Specify build or verify")

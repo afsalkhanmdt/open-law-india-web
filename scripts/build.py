@@ -16,9 +16,9 @@ import urllib.request as ur
 import xml.etree.ElementTree as ET
 
 if __package__:
-    from . import civic, court_links, court_directories, law_directories
+    from . import civic, court_links, court_directories, law_directories, seo
 else:
-    import civic, court_links, court_directories, law_directories
+    import civic, court_links, court_directories, law_directories, seo
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 OUT=ROOT/"dist"
@@ -95,8 +95,9 @@ def source(path,folder=False):
     return GH+("/tree/main/" if folder else "/blob/main/")+encoded(path)
 
 SLUGS={"proposals/2":"software-security-user-protection","proposals/new-2":"honour-crimes-prevention","proposals/3":"public-services-delivery"}
-ARTICLE_NAMES={"14":"Equality before law","19":"Freedom of speech and other freedoms","21":"Protection of life and personal liberty","21A":"Right to education","17":"Abolition of untouchability","32":"Remedies for enforcement of fundamental rights"}
+ARTICLE_NAMES={"91":"Deputy Chairman acting as Chairman of Rajya Sabha","165":"Advocate-General for the State","177":"Rights of Ministers and Advocate-General in the Houses","182":"Chairman and Deputy Chairman of the Legislative Council","215":"High Courts as courts of record","219":"Oath or affirmation by High Court judges","260":"Union jurisdiction outside India","330A":"Reservation of seats for women in the Lok Sabha","333":"Anglo-Indian representation in State Assemblies (historical provision)","346":"Official language for Union and State communication","354":"Distribution of revenues during an Emergency","362":"Rights and privileges of Rulers (omitted)","14":"Equality before law","19":"Freedom of speech and other freedoms","21":"Protection of life and personal liberty","21A":"Right to education","17":"Abolition of untouchability","32":"Remedies for enforcement of fundamental rights"}
 PLAIN_SUMMARIES.update({
+    "laws/constitution/art-333.md": "The archived text describes nomination of Anglo-Indian representatives to State Legislative Assemblies. Read it with Article 334 and later amendments; the historical text alone does not establish current representation rights.",
     "laws/constitution/art-165.md": "The Governor appoints a person qualified to be a High Court judge as Advocate-General for the State. The Advocate-General advises the State government on legal matters and performs assigned legal duties.",
     "laws/constitution/art-177.md": "State ministers and the Advocate-General may speak and participate in proceedings of the State Legislature and relevant committees, but Article 177 does not itself confer a right to vote.",
     "laws/constitution/art-182.md": "Article 182 requires a State Legislative Council to choose two of its members as Chairman and Deputy Chairman, and to fill vacancies in those offices.",
@@ -121,7 +122,7 @@ def href(key):
     return ROUTES.get(key,"/reader/?path="+up.quote(key,safe=""))
 
 def link(label,url,cls=""):
-    return '<a href="'+E(url,quote=True)+'"'+(' class="'+E(cls,quote=True)+'"' if cls else '')+'>'+E(label)+'</a>'
+    return '<a href="'+E(seo.https_internal(url),quote=True)+'"'+(' class="'+E(cls,quote=True)+'"' if cls else '')+'>'+E(label)+'</a>'
 
 def head(label,description=""):
     return "<h1>"+E(label)+"</h1>"+("<p class='lead'>"+E(description)+"</p>" if description else "")
@@ -148,7 +149,7 @@ def markdown(text):
                     safe=safe and not re.search(r'[\\\s\x00-\x1f]',dest)
                 except ValueError:safe=False
                 if dest.startswith('#'):dest='#doc-'+slug(dest[1:])
-                out.append(link(m[1],dest,'reference') if safe else E(m[1]))
+                out.append(link(m[1],seo.https_internal(dest),'reference') if safe else E(m[1]))
             elif m[3]:
                 out.append('<sup>'+link('['+m[3]+']','#note-'+m[3])+'</sup>')
             else:
@@ -466,7 +467,7 @@ def recent_updates(proposals):
         if r.get("source",official) not in seen and r.get("source",official)!=pdf: body+=bill_doc("Official source",r.get("source",official))
         body+="<p class='bill-evidence-note'>Dates reflect available evidence. Parliamentary passage, assent and commencement are distinct stages. Assent alone does not establish commencement.</p>"
         body+=bill_texts.get(pdf,"")
-        add(key,url,name,summary,"<article class='bill-detail'>"+body+"</article>")
+        add(key,url,name,seo.bill_description(r,status,date,summary),"<article class='bill-detail'>"+body+"</article>")
         rows.append((date,name,url,region+" · "+status))
     for state,slug,name,date,pdf,event,summary in state_records:
         if slug in published: continue
@@ -700,8 +701,15 @@ def court_maps():
  const edge=body.querySelector('[data-order-body]');
  const canonical=document.querySelector('link[rel=canonical]')||document.createElement('link');canonical.rel='canonical';canonical.href='https://openlawindia.org/laws/courts/order/?id='+id;document.head.append(canonical);
  document.querySelector('#original').href='https://github.com/'+repo+'/blob/main/'+path;
+ if(!edge){
+   const a=document.createElement('a');
+   a.href='/reader/?path='+encodeURIComponent('laws/courts/'+id.slice(0,id.lastIndexOf('/')));
+   a.textContent='Other orders from this archive directory';
+   const p=document.createElement('p');p.append(a);
+   document.querySelector('nav[aria-label="Explore the legal archive"]').before(p);
+ }
  const label=id.split('/').pop().replaceAll('-',' ').toUpperCase();
- const court=id.startsWith('supreme')?'Supreme Court of India':id.split('/')[1].replaceAll('-',' ')+' High Court';
+ const court=courtSeo(id,()=> '').court;
  const title=s=>{document.title=s+' | Open Law India';document.querySelector('h1').textContent=s};
  if(!edge)title(court+' · '+label);
  try{
@@ -714,35 +722,13 @@ def court_maps():
  rawOrder=await r.text();
  }
  const text=rawOrder.replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
- const meta=parts?parts[1]:'', value=k=>(meta.match(new RegExp('^'+k+': (.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
- const field=k=>{const v=value(k)?.trim();return v && /[a-z0-9]/i.test(v) && !/^(null|unknown|n\/a|none)$/i.test(v)?v:''};
+ const meta=parts?parts[1]:'', value=k=>(meta.match(new RegExp('^'+k+': *(.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
+ const field=k=>{const v=value(k)?.trim();return v && /[a-z0-9]/i.test(v) && !/^(null|unknown|n\/a|none|undefined)$/i.test(v)?v:''};
  const courtName=field('court')||court, citation=field('neutral_citation')||field('case_no')||label;
  const date=field('decided');
  const original=(parts?parts[2]:text).trim();
  const completeSummary=edge&&document.querySelector('#court-explanation [data-rendered-summary]');
- const validParty=v=>v&&v.length<=160&&/[a-z]{2}/i.test(v)&&!/[=:]{2,}|^(?:page|case no|coram|date|appearance|in the high court|for approval)/i.test(v);
- const partyLines=original.split('\n').slice(0,100).map(v=>v.trim()).filter(Boolean);
- let caseName=completeSummary?document.querySelector('h1').textContent:field('case_name');
- if(!caseName){
- for(let i=1;i<partyLines.length-1;i++){
- if(!/^(?:versus|vesus|vs\.?|v\.)$/i.test(partyLines[i]))continue;
- const left=partyLines[i-1],right=partyLines[i+1];
- if(validParty(left)&&validParty(right)&&/^[-=_]{5,}$/.test(partyLines[i-2]||'')&&/^[-=_]{5,}$/.test(partyLines[i+2]||'')){caseName=left+' vs. '+right;break}
- }
- }
- if(!caseName){
- for(let i=1;i<partyLines.length-1;i++){
- if(!/^(?:vs\.?|versus)$/i.test(partyLines[i]))continue;
- const left=partyLines[i-1],right=partyLines[i+1];
- if(validParty(left)&&validParty(right)&&/^[-=_\s]{5,}$/.test(partyLines[i+2]||'')&&/^(?:CIVIL APPLICATION|FIRST APPEAL|CASE NO|WRIT PETITION)/i.test(partyLines[i-2]||'')){caseName=left+' vs. '+right;break}
- }
- }
- if(!caseName){
- const petitioner=partyLines.find(v=>/\.{3,}\s*(?:petitioners?|appellants?)$/i.test(v));
- const respondent=partyLines.find(v=>/\.{3,}\s*respondents?$/i.test(v));
- const left=petitioner?.replace(/\.{3,}\s*(?:petitioners?|appellants?)$/i,'').trim(),right=respondent?.replace(/\.{3,}\s*respondents?$/i,'').trim();
- if(validParty(left)&&validParty(right))caseName=left+' vs. '+right;
- }
+ const caseName=completeSummary?document.querySelector('h1').textContent:courtCaseName(original,field);
  if(!original)return fail('No order text is available for this record.',true);
  const displayTitle=caseName||citation;
  if(!completeSummary)title(displayTitle);
@@ -751,20 +737,17 @@ def court_maps():
  const description=document.querySelector('meta[name=description]')||document.createElement('meta');description.name='description';document.head.append(description);
  const structured=document.querySelector('script[type="application/ld+json"]')||document.createElement('script');structured.type='application/ld+json';document.head.append(structured);
  function describe(topic='',summary=''){
-   const number=field('case_no').replace(/^\/+/,''), neutral=field('neutral_citation');
-   const reference=[...new Set([number,neutral].filter(Boolean))].join(' · ')||cnr||label;
-   const name=[topic||caseName,courtName,reference,date].filter(Boolean).join(' · ');
-   document.title=name+' | Open Law India';
-   const intro=[courtName,reference,date].filter(Boolean).join(', ');
-   description.content=summary?intro+'. '+summary:
-     'Read the full order from '+intro+'. '+(cnr&&cnr!==reference?'CNR '+cnr+'. ':'')+'Check the original archive record.';
+   const seo=courtSeo(id,field,topic,summary,original);
+   const {name,reference}=seo;
+   document.title=seo.title;
+   description.content=seo.description;
    for(const [key,val] of Object.entries({'og:title':document.title,'og:description':description.content,'og:url':canonical.href,'twitter:title':document.title,'twitter:description':description.content})){
      const attr=key.startsWith('og:')?'property':'name';
      let tag=document.head.querySelector('meta['+attr+'="'+key+'"]');
      if(!tag){tag=document.createElement('meta');tag.setAttribute(attr,key);document.head.append(tag)}
      tag.content=val;
    }
-   structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name,url:canonical.href,description:description.content,identifier:cnr||reference,isBasedOn:document.querySelector('#original').href,...(/^\d{4}-\d{2}-\d{2}$/.test(date)?{dateCreated:date}:{})});
+   structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name,url:canonical.href,description:description.content,identifier:seo.record,isBasedOn:document.querySelector('#original').href,...(/^\d{4}-\d{2}-\d{2}$/.test(date)?{dateCreated:date}:{})});
  }
  if(!completeSummary)describe();
  if(!edge||!document.querySelector('#meta span')){
@@ -877,7 +860,8 @@ __READING_CONTROLS__
         dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_text(json.dumps(item,ensure_ascii=False),encoding="utf-8")
     script=script.replace('__PARSE_SHEETS__\n',SHEET_PARSER).replace('__READING_CONTROLS__\n',READING_CONTROLS)
-    script=script.replace("<script>" ,"<script>\n"+(ROOT/"scripts/court-links.js").read_text()+"\n",1)
+    shared=(ROOT/"edge/worker.mjs").read_text().split("// BEGIN SHARED COURT SEO",1)[1].split("// END SHARED COURT SEO",1)[0].split("\n",1)[1]
+    script=script.replace("<script>" ,"<script>\n"+shared+"\n"+(ROOT/"scripts/court-links.js").read_text()+"\n",1)
     script=script.replace("__REVIEWED_ORDERS__",json.dumps(sorted(records)))
     (order/"index.html").write_text(shell.replace("</body>",script+"</body>",1),encoding="utf-8")
     # Shared template for Cloudflare. Version the reader and individual explanations independently.
@@ -1015,7 +999,7 @@ def build():
             body+='<h2>Browse selected court archives</h2><p>Explore archived decisions by court and bench.</p>'+"".join(link(label,href("laws/courts/"+folder),"item") for label,folder in [("Supreme Court of India","supreme-court"),("Bombay High Court — Appellate Side","high-courts/bombay/appellate-side"),("Bombay High Court — Original Side","high-courts/bombay/original-side"),("Gujarat High Court — Principal Bench","high-courts/gujarat/principal"),("High Court of Karnataka — Dharwad Bench","high-courts/karnataka/dharwad")])
         if path=="courts":
             reviewed=json.loads((ROOT/"content/explanations/judgments.json").read_text(encoding="utf-8"))
-            body+=explained_orders(reviewed)+explanation_catalog(reviewed)+'<h2>Judgment discovery pilot</h2>'+link("Gujarat High Court — 20 June 2000","/laws/courts/discovery/gujarat/2000/06/20/","item")
+            body+=seo.priority_court_links(ROOT,raw)+explained_orders(reviewed)+explanation_catalog(reviewed)+'<h2>Judgment discovery pilot</h2>'+link("Gujarat High Court — 20 June 2000","/laws/courts/discovery/gujarat/2000/06/20/","item")
         add(k,ROUTES[k],name,f"Browse {name.lower()} in the Indian law archive.",body,"laws")
     pilot_url="/laws/courts/discovery/gujarat/2000/06/20/"
     pilot_ids=["gjhc240003501994-1","gjhc240004761993-1","gjhc240016221982-1","gjhc240020731999-1","gjhc240024221982-1","gjhc240045871981-1","gjhc240047281997-1","gjhc240048201989-1","gjhc240049251989-1","gjhc240049481991-1","gjhc240049571997-1","gjhc240054621989-1","gjhc240055521989-1","gjhc240056751987-1","gjhc240058091989-1","gjhc240059891992-1","gjhc240061121997-1","gjhc240061182000-1","gjhc240061821991-1","gjhc240064421997-1","gjhc240075051991-1","gjhc240075061991-1","gjhc240075071991-1","gjhc240075221990-1","gjhc240075861990-1","gjhc240084671988-1","gjhc240088681987-1","gjhc240090312000-1","gjhc240091881988-1","gjhc240092591987-1","gjhc240093961988-1","gjhc240095711988-1","gjhc240095931988-1","gjhc240095941988-1","gjhc240095951988-1","gjhc240095961988-1","gjhc240095971988-1","gjhc240095981988-1","gjhc240095991988-1","gjhc240096331988-1","gjhc240096341988-1","gjhc240096351988-1","gjhc240096361988-1","gjhc240096371988-1","gjhc240096391988-1","gjhc240096401988-1","gjhc240096411988-1","gjhc240096421988-1","gjhc240096761988-1","gjhc240096771988-1","gjhc240096781988-1","gjhc240096791988-1","gjhc240096801988-1","gjhc240096811988-1","gjhc240096821988-1","gjhc240096831988-1","gjhc240096841988-1","gjhc240096851988-1","gjhc240097682000-1","gjhc240097751988-1","gjhc240097761988-1","gjhc240097771988-1","gjhc240097781988-1","gjhc240097791988-1","gjhc240097801988-1","gjhc240097811988-1","gjhc240099111988-1","gjhc240099121988-1","gjhc240099131988-1","gjhc240099141988-1","gjhc240099651988-1","gjhc240100211988-1","gjhc240104091988-1","gjhc240104101988-1","gjhc240104321989-1","gjhc240105191988-1","gjhc240105201988-1","gjhc240105211988-1","gjhc240110421994-1","gjhc240112481988-1","gjhc240119211988-1","gjhc240128952000-1","gjhc240134761993-1","gjhc240139101999-1","gjhc240143741990-1","gjhc240143811997-1","gjhc240145481999-1","gjhc240171321999-1","gjhc240177381999-1","gjhc240204071996-1","gjhc240220732000-1","gjhc240225951996-1","gjhc240242512000-1"]
@@ -1180,9 +1164,13 @@ def build():
             details="<section class='paper'><h2>What does this mean?</h2><p>"+E(item["explanation"])+"</p><h2>Example</h2><p>"+E(item["example"])+"</p><h2>Frequently asked question</h2><h3>"+E(item["question"])+"</h3><p>"+E(item["answer"])+"</p><p class='review-note'><a href='"+E(item["source"],quote=True)+"'>Reviewed source</a> · "+E(item["scope"])+" · Reviewed "+E(item["verified"])+"</p></section>"
             body=re.sub(r"<section class='tldr'[^>]*>.*?</section>","",body,count=1,flags=re.S)
             body=body.replace("</h1>","</h1>"+summary+details,1)
-            desc=item["summary"]
+            if not key.startswith("bills/"):desc=item["summary"]
         body=reading_order(key,body)
-        page=re.sub(r"<title>.*?</title>",lambda _: "<title>"+E(label+(" | Open Law India" if label!="Open Law India" else ""))+"</title>",template,count=1)
+        if key.startswith("laws/constitution/art-"):
+            body+=seo.article_links(url,PAGES)
+        seo_label=seo.page_title(key,label)
+        if key.startswith(('bills/','laws/constitution/art-')):desc=seo.description(desc)
+        page=re.sub(r"<title>.*?</title>",lambda _: "<title>"+E(seo_label+(" | Open Law India" if seo_label!="Open Law India" else ""))+"</title>",template,count=1)
         page=re.sub(r'<meta name="description" content="[^"]*">',lambda _: '<meta name="description" content="'+E(desc,quote=True)+'">',page,count=1)
         page=page.replace("</head>", '<link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>',1)
         if key not in ("track","analytics-preferences"):

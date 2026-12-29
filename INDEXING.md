@@ -15,3 +15,19 @@ The first scheduled day checks new pages, followed by discovery at day 3, indexi
 Run offline tests with Python 3 using the following command.
 
     python3 -m unittest discover -s tests -p 'test_index*.py'
+
+## Search performance and metadata
+
+The Search Console SEO review is performed in the authenticated assistant, not GitHub Actions. No Search Console credentials, individual query strings, rankings or private analytics are committed. The selected public record identifiers in `content/seo/priority-orders.json` are a bounded navigation manifest (maximum 50). Builds verify each selected archive document and link to its existing canonical order URL using case number, court and decision-date path; unavailable records are omitted. No case body or party name is duplicated into the manifest or directory.
+
+The court SEO formatter and existing source-based case-name parser are shared between the Worker and static browser reader from the marked block in `edge/worker.mjs`. The Worker uses the current raw source and existing revision checks; the browser fallback reads that same source. This keeps metadata fresh without adding a Worker route, new fetches at request time, or additional indexable document aliases. Court SEO work must not change the document reader, source redactions, cache TTLs, or tracking privacy. Reviewed explanations continue to require an exact source blob match.
+
+Bill snippet metadata uses the existing lifecycle record; GST abbreviations in title tags do not replace official visible bill headings. Constitution title subjects and related links are restricted to verified archive provisions. Metadata-only changes to this initial priority cohort are tracked in the rolling sitemap without resetting unrelated document history.
+
+The production checkpoint probes permanent HTTP-to-HTTPS redirects for the homepage, Article 32 and the Integrated GST bill. It does not change Cloudflare settings. If a probe fails, verify the zone-level redirect and canonical paths before requesting recrawl. Do not use Google's Indexing API to submit ordinary legal pages.
+
+For ongoing SEO review, compare complete finalized Search Console windows, separately rank page and query opportunities, and cap suggestions by verified potential additional clicks. Use comparable unchanged pages and the same search type/device mix when assessing changes. Never treat provisional data as final or add overlapping page/query estimates. Review after 14 and 28 days; no title changes based on a single day's sparse impressions, private-person queries or guessed case outcomes.
+
+Offline regression command:
+
+    python3 -m unittest discover -s tests -p 'test_index*.py'
