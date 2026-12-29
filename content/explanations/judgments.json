@@ -1639,5 +1639,16 @@
     "source_sha": "77e6078222a1777ca1cbc162b3fa5c772caf611e",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gauhati/principal/2020/03/13/gahc010046552020-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/allahabad/lucknow/2026/01/07/uphc021033292025-1": {
+    "title": "Time-bound decision on land allotment representations",
+    "background": "Petitioners sought a decision from the Sub-Divisional Magistrate on a resolution and three representations concerning patta allotment.",
+    "issue": "Whether to direct the authority to decide the pending resolution and representations.",
+    "summary": "The Allahabad High Court disposed of the petition, directing the SDM, Sadar, Ayodhya to issue a reasoned order in accordance with law expeditiously, preferably within twelve weeks from 7 January 2026.",
+    "reasoning": "The court considered the pending matters should be decided by the competent authority; it did not determine the allotment entitlement.",
+    "evidence": "Paragraphs 2–5.",
+    "source_sha": "e20b4e6ae784f77dbc4dae2b5c11e9f74f45ec01",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2026/01/07/uphc021033292025-1.md",
+    "reviewed": "2026-12-29"
   }
 }
