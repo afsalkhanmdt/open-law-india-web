@@ -1738,5 +1738,16 @@
     "source_sha": "6e2c3b2f66021d6b1baed05770421dc693b99231",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/goa/2018/09/19/hcbm050011812018-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/delhi/principal/2017/08/28/dlhc013428322017-1": {
+    "title": "High Court declined to expedite tribunal proceedings",
+    "background": "A petitioner sought an order requiring the Central Administrative Tribunal to hear an original application pending since 2015.",
+    "issue": "Whether the length of pendency justified a direction to the Tribunal to prioritize the application.",
+    "summary": "The Delhi High Court dismissed the writ petition seeking expedited hearing of OA 1619/2015.",
+    "reasoning": "The court held that the Tribunal should regulate its own schedule, noted no allegation of later cases receiving priority and observed that the Tribunal could grant appropriate relief if the petitioner succeeded.",
+    "evidence": "Operative discussion, pages 1–2.",
+    "source_sha": "b1086bf2b777793f6d3bc45eae81b8c4034938b1",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/delhi/principal/2017/08/28/dlhc013428322017-1.md",
+    "reviewed": "2026-12-29"
   }
 }
