@@ -1672,5 +1672,16 @@
     "source_sha": "a2489483bfb839664a9a211b7bb4596682fed345",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2009/09/17/hcbm010231962009-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/calcutta/appellate-side/2025/07/21/wbchca0277612025-1": {
+    "title": "Eight-week decision on immunization volunteers’ remuneration",
+    "background": "Eight immunization volunteers sought remuneration under a West Bengal government order dated 8 December 2020, citing earlier litigation.",
+    "issue": "Whether their remuneration claims should be considered despite a pending appeal.",
+    "summary": "The Calcutta High Court directed the Chief Medical Officer of Health, Purulia to consider eligibility and decide within eight weeks of communication of the order. Seven petitioners had to pay deficient court fees by 22 July 2025 for the directions to apply to them.",
+    "reasoning": "The court did not adjourn merely because an appeal was pending and left eligibility and supporting documents for the authority to assess. It did not award a particular daily rate outright.",
+    "evidence": "Paragraphs 1–13.",
+    "source_sha": "a76d3a9785f97d8f8acde5cf2a19c4ef44499aa3",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/calcutta/appellate-side/2025/07/21/wbchca0277612025-1.md",
+    "reviewed": "2026-12-29"
   }
 }
