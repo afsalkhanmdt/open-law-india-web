@@ -605,3 +605,7 @@ details>.paper{border-top:1px solid var(--line);margin-top:10px;padding-top:12px
 .court-text .court-caption-decoration[hidden]{display:none!important}
 
 .court-text .court-extraction-status{font: .9rem/1.5 system-ui,sans-serif;color:var(--muted);text-align:center;margin:2rem 0}
+
+/* Bounded explained-order directory; controls wrap on narrow screens. */
+.explained-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:16px 0 8px}
+.explained-pagination .btn{margin:0;white-space:nowrap}
