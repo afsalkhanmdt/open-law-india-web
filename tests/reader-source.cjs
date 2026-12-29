@@ -27,4 +27,7 @@ verify('ORDER\n<not-markup> & text\n***\n[REDACTED]',1);
 verify('First page\f\fSecond page\f',2);
 verify('1/2 REFERENCE.doc\nORDER\nFirst paragraph\n2/2 REFERENCE.doc\nSecond paragraph',2,k=>k==='pages'?'2':'');
 verify('# Heading\nA legal paragraph.',1);
+const caption=verify('IN THE HIGH COURT\nCounsel, Advocate\n{{\n\n-Versus-\nRespondent\nORDER\nClause {a} remains.\n{{\nBody text.',1);
+assert.equal(caption.children[0].children.filter(n=>n.className==='court-caption-decoration').length,1);
+assert.equal(caption.children[0].children.find(n=>n.className==='court-caption-decoration').textContent,'{{');
 console.log('Shared reader source regressions passed');

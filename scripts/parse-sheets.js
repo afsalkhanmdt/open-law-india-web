@@ -69,6 +69,16 @@
  for(const [lineIndex,line] of sourceLines.entries()){
  const trimmed=line.trim();
  if(!trimmed){flush();continue}
+ // Standalone repeated braces between counsel and the opposing-party heading
+ // are layout glyphs from extracted case captions, not operative legal text.
+ // Keep the glyphs in the DOM and source, but omit them from the reading view.
+ if(frontMatter&&/^(?:\{{2,}|\}{2,})$/.test(trimmed)){
+  const previous=sourceLines.slice(0,lineIndex).reverse().find(x=>x.trim())?.trim()||'';
+  const next=sourceLines.slice(lineIndex+1).find(x=>x.trim())?.trim()||'';
+  if(/\b(?:Advocate|Counsel|Pleader|Advocates|Counsels|Senior Advocate|AGA|APP)\s*[.,;:]?$/i.test(previous)&&/^(?:[-–]\s*)?(?:V\s*E\s*R\s*S\s*U\s*S|V\/S|VS\.?)(?:\s*[-–])?$/i.test(next)){
+   flush();const decoration=document.createElement('p');decoration.className='court-caption-decoration';decoration.hidden=true;decoration.textContent=trimmed;sheet.append(decoration);continue
+  }
+ }
  if(gujaratFooters&&numberedFooters.some(x=>x.i===lineIndex)){
  flush();const p=document.createElement('p');p.className='court-running-header';p.textContent=trimmed;sheet.append(p);pendingSheet=true;continue
  }

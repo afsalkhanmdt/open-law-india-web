@@ -31,6 +31,22 @@ const fixtures=[
    await page.click('#court-find');await page.click('#court-fullscreen');assert.equal(await page.locator('.court-focus').count(),1);
    await page.click('#court-fullscreen');assert.equal(await page.locator('.court-focus').count(),0);
   }
+  // The isolated layout glyph is hidden in the caption only, not in legal text.
+  const caption='IN THE HIGH COURT\nCounsel, Advocate\n{{\n\n-Versus-\nRespondent\nORDER\nClause {a} remains.\n{{\nBody text.\fSecond page';
+  for(const theme of ['light','dark']){
+   await page.setContent('<html data-theme="'+theme+'"><head><style>'+css+'</style></head><body><main id="app"><div class="court-reader law-reader">'+region+'</div></main></body></html>');
+   await page.evaluate(raw=>{const node=document.createElement('div');node.dataset.judgmentSource='';node.textContent=raw;document.querySelector('.court-text').replaceChildren(node)},caption);
+   await page.evaluate(code=>new Function(code)(),adapter);
+   assert.equal(await page.locator('.court-sheet').count(),2);
+   assert.equal(compact(await page.locator('.court-text').textContent()),compact(caption));
+   assert.equal(await page.locator('.court-caption-decoration').count(),1);
+   assert.equal(await page.locator('.court-caption-decoration').isVisible(),false);
+   assert.match(await page.locator('.court-text').innerText(),/Clause \{a\} remains/);
+   assert.equal((await page.locator('.court-text').innerText()).split('{{').length-1,1);
+   await page.click('#court-find');await page.fill('#court-query','{{');
+   assert.equal(await page.locator('.court-sheet mark').count(),1);
+   assert.equal(await page.locator('.court-caption-decoration mark').count(),0);
+  }
   // Unmarked source extracts have known page counts, but no known boundaries.
   const estimated='ORDER\n'+Array.from({length:55},(_,i)=>'Clause '+(i+1)+': The original text remains in order.\n').join('');
   await page.setContent('<html><head><style>'+css+'</style></head><body><main id="app"><div class="court-reader">'+region+'</div></main></body></html>');
