@@ -554,6 +554,56 @@ def document_assets():
     (OUT/'assets/document-reader.js').write_text(code)
     return '<script defer src="/assets/document-reader.js?v='+version+'"></script>'
 
+EXPLAINED_ORDERS_PAGE_SIZE = 20
+EXPLAINED_ORDERS_BASE = "/laws/courts/explained/"
+
+def explained_orders(records):
+    """Publish bounded, crawlable pages and return the first page for the court hub."""
+    entries = list(reversed(list(records.items())))
+    for ident, _ in entries:
+        if not re.fullmatch(r"[\w/-]+", ident):
+            raise ValueError("Invalid court order ID")
+    total = len(entries)
+    pages = max(1, (total + EXPLAINED_ORDERS_PAGE_SIZE - 1) // EXPLAINED_ORDERS_PAGE_SIZE)
+
+    def route(page):
+        return EXPLAINED_ORDERS_BASE if page == 1 else EXPLAINED_ORDERS_BASE + f"page/{page}/"
+
+    def page_content(page):
+        start = (page - 1) * EXPLAINED_ORDERS_PAGE_SIZE
+        stop = min(start + EXPLAINED_ORDERS_PAGE_SIZE, total)
+        if not total:
+            return '<p>No explained orders yet.</p>'
+        body = f'<p class="muted explained-count">Showing {start + 1}–{stop} of {total} explained orders</p>'
+        body += '<div class="explained-list">' + "".join(
+            link(item["title"], "/laws/courts/order/?id=" + ident, "item")
+            for ident, item in entries[start:stop]
+        ) + '</div>'
+        if pages > 1:
+            body += '<nav class="explained-pagination" aria-label="Explained order pages">'
+            if page > 1:
+                body += link("← Previous", route(page - 1), "btn outline")
+            body += f'<span class="muted" aria-current="page">Page {page} of {pages}</span>'
+            if page < pages:
+                body += link("Next →", route(page + 1), "btn outline")
+            body += '</nav>'
+        return body
+
+    for page in range(1, pages + 1):
+        label = "Court orders in plain English"
+        if page > 1:
+            label += f" · Page {page}"
+        desc = f"Browse selected court orders with explanations and links to the archived text. Page {page} of {pages}."
+        body = head(label, desc) + link("Court judgments", "/laws/courts/") + page_content(page)
+        add(route(page).strip("/"), route(page), label, desc, body, "laws")
+
+    return (
+        '<h2 id="explained-orders">Court orders in plain English</h2>'
+        '<p>Selected decisions with explanations and links to the archived text.</p>'
+        f'<details id="explained-orders-list"><summary>Browse {total} explained orders</summary>'
+        + page_content(1) + '<p>' + link("Open dedicated list", EXPLAINED_ORDERS_BASE) + '</p></details>'
+    )
+
 def explanation_catalog(records):
     # A real directory for the public JSON files, also linked from the court archive.
     path="/assets/judgment-explanations/"
@@ -965,13 +1015,7 @@ def build():
             body+='<h2>Browse selected court archives</h2><p>Explore archived decisions by court and bench.</p>'+"".join(link(label,href("laws/courts/"+folder),"item") for label,folder in [("Supreme Court of India","supreme-court"),("Bombay High Court — Appellate Side","high-courts/bombay/appellate-side"),("Bombay High Court — Original Side","high-courts/bombay/original-side"),("Gujarat High Court — Principal Bench","high-courts/gujarat/principal"),("High Court of Karnataka — Dharwad Bench","high-courts/karnataka/dharwad")])
         if path=="courts":
             reviewed=json.loads((ROOT/"content/explanations/judgments.json").read_text(encoding="utf-8"))
-            body+='<h2>Court orders in plain English</h2><p>Selected decisions with explanations and links to the archived text.</p>'
-            body+='<details><summary>Browse '+str(len(reviewed))+' explained orders</summary>'
-            for ident,item in reversed(list(reviewed.items())):
-                if not re.fullmatch(r"[\w/-]+",ident):
-                    continue
-                body+=link(item["title"],"/laws/courts/order/?id="+ident,"item")
-            body+='</details>'+explanation_catalog(reviewed)+'<h2>Judgment discovery pilot</h2>'+link("Gujarat High Court — 20 June 2000","/laws/courts/discovery/gujarat/2000/06/20/","item")
+            body+=explained_orders(reviewed)+explanation_catalog(reviewed)+'<h2>Judgment discovery pilot</h2>'+link("Gujarat High Court — 20 June 2000","/laws/courts/discovery/gujarat/2000/06/20/","item")
         add(k,ROUTES[k],name,f"Browse {name.lower()} in the Indian law archive.",body,"laws")
     pilot_url="/laws/courts/discovery/gujarat/2000/06/20/"
     pilot_ids=["gjhc240003501994-1","gjhc240004761993-1","gjhc240016221982-1","gjhc240020731999-1","gjhc240024221982-1","gjhc240045871981-1","gjhc240047281997-1","gjhc240048201989-1","gjhc240049251989-1","gjhc240049481991-1","gjhc240049571997-1","gjhc240054621989-1","gjhc240055521989-1","gjhc240056751987-1","gjhc240058091989-1","gjhc240059891992-1","gjhc240061121997-1","gjhc240061182000-1","gjhc240061821991-1","gjhc240064421997-1","gjhc240075051991-1","gjhc240075061991-1","gjhc240075071991-1","gjhc240075221990-1","gjhc240075861990-1","gjhc240084671988-1","gjhc240088681987-1","gjhc240090312000-1","gjhc240091881988-1","gjhc240092591987-1","gjhc240093961988-1","gjhc240095711988-1","gjhc240095931988-1","gjhc240095941988-1","gjhc240095951988-1","gjhc240095961988-1","gjhc240095971988-1","gjhc240095981988-1","gjhc240095991988-1","gjhc240096331988-1","gjhc240096341988-1","gjhc240096351988-1","gjhc240096361988-1","gjhc240096371988-1","gjhc240096391988-1","gjhc240096401988-1","gjhc240096411988-1","gjhc240096421988-1","gjhc240096761988-1","gjhc240096771988-1","gjhc240096781988-1","gjhc240096791988-1","gjhc240096801988-1","gjhc240096811988-1","gjhc240096821988-1","gjhc240096831988-1","gjhc240096841988-1","gjhc240096851988-1","gjhc240097682000-1","gjhc240097751988-1","gjhc240097761988-1","gjhc240097771988-1","gjhc240097781988-1","gjhc240097791988-1","gjhc240097801988-1","gjhc240097811988-1","gjhc240099111988-1","gjhc240099121988-1","gjhc240099131988-1","gjhc240099141988-1","gjhc240099651988-1","gjhc240100211988-1","gjhc240104091988-1","gjhc240104101988-1","gjhc240104321989-1","gjhc240105191988-1","gjhc240105201988-1","gjhc240105211988-1","gjhc240110421994-1","gjhc240112481988-1","gjhc240119211988-1","gjhc240128952000-1","gjhc240134761993-1","gjhc240139101999-1","gjhc240143741990-1","gjhc240143811997-1","gjhc240145481999-1","gjhc240171321999-1","gjhc240177381999-1","gjhc240204071996-1","gjhc240220732000-1","gjhc240225951996-1","gjhc240242512000-1"]
@@ -1070,6 +1114,7 @@ def build():
     ET.ElementTree(rss).write(OUT/"updates.xml",encoding="utf-8",xml_declaration=True)
     for url,(key,label,desc,body,group,index) in PAGES.items():
         if not index or not key.startswith(("laws/","proposals/","bills/")):continue
+        if key.startswith("laws/courts/explained/page/"):continue
         date,event=events.get(url,("",""))
         kind={"laws":"Law","proposals":"Proposal","bills":"Bill"}[key.split("/")[0]]
         catalog.append(dict(title=label,url=url,type=kind,summary=PLAIN_SUMMARIES.get(key,CATEGORY_SUMMARIES.get(key,desc)),date=date,event=event,region=event.split(" · ")[0] if kind=="Bill" else ""))
