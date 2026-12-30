@@ -1892,5 +1892,16 @@
     "source_sha": "c026d402193d4e384538896a5185b5dc9905d8aa",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2009/07/18/hcbm030211322008-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/bombay/aurangabad/2017/02/01/hcbm030037692017-1": {
+    "title": "Election deadline left too little time to issue a tribe certificate",
+    "background": "The petitioner challenged the rejection of a tribe certificate application on the final day for submitting election nominations.",
+    "issue": "Could the High Court provide effective relief before the 3 pm deadline?",
+    "summary": "The Bombay High Court closed the writ petition and allowed the petitioner to appeal the rejection to the committee. It left all arguments open and made no order for costs.",
+    "reasoning": "The judges concluded that even an immediate order would leave too little time to issue the certificate physically by 3 pm. They also took account of the available appeal.",
+    "evidence": "Paragraphs 1–4, especially the timing and appeal route on page 2.",
+    "source_sha": "4d01c394e4984a8e2333fb514ca56447d3ea2369",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2017/02/01/hcbm030037692017-1.md",
+    "reviewed": "2026-12-31"
   }
 }
