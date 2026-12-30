@@ -258,11 +258,38 @@ async function directory(request,u,ctx,preview){
  }catch(e){return fallback()}
 }
 
-// Only a reviewed, fixed transcription can be served. Never render the archive metadata or cached order.
+// Public bytes live outside the Worker route. Only the miss endpoint runs here.
+const orderBytesPath='/assets/court-source-v1.bin';
+async function orderSource(request,u,ctx){
+ const id=u.searchParams.get('id')||'';
+ const error=status=>new Response(null,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
+ if(request.method!=='GET')return error(405);
+ if(id.length>300||u.searchParams.getAll('id').length!==1||!valid.test(id)||id.includes('..')||id.endsWith('/.'))return error(400);
+ const key=new Request(u.origin+orderBytesPath+'?id='+id);
+ try{
+  const cached=await caches.default.match(key);
+  if(cached?.status===200 && cached.headers.get('X-Court-Id')===id)return cached;
+  const url=freshUrl('https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/main/courts/'+id+'.md');
+  const r=await get(url);
+  if(r.status===404)return error(404);
+  if(r.status!==200||Number(r.headers.get('Content-Length'))>524288)return error(502);
+  const bytes=await r.arrayBuffer();
+  if(!bytes.byteLength||bytes.byteLength>524288||/^\s*(?:<!doctype|<html)/i.test(new TextDecoder().decode(bytes)))return error(502);
+  const result=new Response(bytes,{headers:{
+   'Cache-Control':'public, max-age=0, s-maxage=120, must-revalidate',
+   'Content-Type':'text/plain; charset=utf-8','X-Content-Type-Options':'nosniff',
+   'X-Robots-Tag':'noindex','X-Court-Id':id
+  }});
+  ctx.waitUntil(caches.default.put(key,result.clone()).catch(()=>{}));
+  return result;
+ }catch{return error(502)}
+}
+
 export default {
  async fetch(request,env,ctx){
   const u=new URL(request.url),preview=u.origin!==site;
   if(u.origin==='http://openlawindia.org')return Response.redirect(site+u.pathname+u.search,301);
+  if(u.pathname===path+'source')return orderSource(request,u,ctx);
   const doc=u.searchParams.get('path')||'';
   if(u.pathname===directoryRoute&&['GET','HEAD'].includes(request.method)&&doc.length<=600&&lawPattern.test(doc)&&/\.md$/i.test(doc)&&!doc.split('/').some(x=>x==='.'||x==='..')&&u.searchParams.getAll('path').length===1&&!u.searchParams.has('live'))return lawDocument(request,u,ctx,preview,doc);
   if(u.pathname.startsWith(directoryRoute)&&u.pathname!==directoryRoute)return fetch(request);
