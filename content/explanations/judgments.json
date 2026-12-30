@@ -1760,5 +1760,16 @@
     "source_sha": "827019df47531d9c5a7bc1372c51a3a05f5db3d4",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/delhi/principal/2025/10/15/dlhc010199512025-1.md",
     "reviewed": "2026-12-29"
+  },
+  "high-courts/bombay/aurangabad/2026/04/21/hcbm030058722024-11": {
+    "title": "Bombay High Court sets eight-week deadline for pending approval proposals",
+    "background": "Three petitioners had submitted proposals for approval on 3 October 2022.",
+    "issue": "What should happen if the authority had yet to decide the proposals?",
+    "summary": "The Bombay High Court directed the third respondent to decide any of the three proposals still pending within eight weeks of receiving a copy of the order.",
+    "reasoning": "The authority must apply the prevailing policy, government resolutions and rules. The court closed the petitions and left the approval decisions to that authority.",
+    "evidence": "Page 1, operative direction in the joint order of 21 April 2026.",
+    "source_sha": "e5bc86435da4b85b412a5e97138a20375f6db291",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2026/04/21/hcbm030058722024-11.md",
+    "reviewed": "2026-12-31"
   }
 }
