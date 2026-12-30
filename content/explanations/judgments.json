@@ -1815,5 +1815,16 @@
     "source_sha": "4ff491bd70486e83f79fd296105f91660f496a28",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/principal/2021/04/08/uphc010335792021-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/bombay/aurangabad/2016/12/02/hcbm030430982016-1": {
+    "title": "Bombay High Court pauses delivery of possession pending service of appeal notices",
+    "background": "In a second appeal, the applicants sought an amendment to the case heading and interim protection while the decree was being enforced.",
+    "issue": "Could enforcement continue before the respondents were served?",
+    "summary": "The court allowed enforcement to continue except for handing over possession until 15 February 2017. The applicants had to serve the respondents privately as well as through court and file an affidavit with proof by that date, or the interim protection would lapse.",
+    "reasoning": "Counsel raised a discrepancy about the respondents’ addresses. The court allowed the amendment and directed fresh notices to the addresses in the application, without deciding the appeal.",
+    "evidence": "Paragraphs 1–5, especially the limits on execution and the service requirement on page 2.",
+    "source_sha": "19b458ff1f1c399c3fbc730d2a9a2650a6b96af0",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2016/12/02/hcbm030430982016-1.md",
+    "reviewed": "2026-12-31"
   }
 }
