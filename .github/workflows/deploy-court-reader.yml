@@ -49,9 +49,12 @@ jobs:
             | jq -e 'if .success then .result.id else error(.errors|tostring) end'
       - name: Verify production response
         run: |
+          id=high-courts/bombay/appellate-side/2022/09/07/hcbm010357982022-1
           for attempt in {1..12}; do
-            if curl -fsS --max-time 15 -D headers 'https://openlawindia.org/laws/courts/order/?id=high-courts/bombay/appellate-side/2022/09/07/hcbm010357982022-1' -o page && grep -qi '^x-order-cache: \(HIT\|MISS\)' headers && grep -qi "^x-order-renderer: $REVISION" headers && grep -q '<div data-order-body' page; then
-              grep -i '^x-order-' headers
+            if curl -fsS --max-time 15 -D headers "https://openlawindia.org/laws/courts/order/source?id=$id" -o source.md &&
+              grep -qi "^x-order-renderer: $REVISION" headers &&
+              grep -Fqi "x-court-id: $id" headers && test -s source.md; then
+              echo "Court source verified at $REVISION"
               exit 0
             fi
             sleep 5
