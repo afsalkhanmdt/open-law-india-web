@@ -1793,5 +1793,16 @@
     "source_sha": "00d4cbe31d885e0631d9f09af2b8938228f775fb",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/karnataka/principal/2021/09/16/kahc010061282019-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/himachal-pradesh/principal/2010/06/16/hphc010015282000-1": {
+    "title": "Land partition alone did not justify an injunction against former co-owners",
+    "background": "A trial court dismissed a landholder’s suit to stop interference with possession. During the first appeal, a partition gave him the disputed land, and the appellate court granted an injunction.",
+    "issue": "Did proof of exclusive possession after partition establish the need for an injunction?",
+    "summary": "The Himachal Pradesh High Court allowed the defendants’ second appeal, set aside the injunction and dismissed the suit.",
+    "reasoning": "The partition certificate and revenue entry showed that the plaintiff had received exclusive possession. But he had never amended his claim to allege that the defendants still threatened to interfere after the partition took effect.",
+    "evidence": "Paragraphs 4 and 6–8, especially the discussion of exhibits PY and PX.",
+    "source_sha": "b0e63cb90ee2f880670d9e4b16f77dba0704fd1d",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/himachal-pradesh/principal/2010/06/16/hphc010015282000-1.md",
+    "reviewed": "2026-12-31"
   }
 }
