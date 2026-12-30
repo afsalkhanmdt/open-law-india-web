@@ -1771,5 +1771,16 @@
     "source_sha": "e5bc86435da4b85b412a5e97138a20375f6db291",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2026/04/21/hcbm030058722024-11.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/gujarat/principal/2018/11/29/gjhc240685582018-1": {
+    "title": "Gujarat High Court leaves termination challenge to pending appeal",
+    "background": "The petitioner challenged a termination order dated 31 March 2018 after already appealing it to the Secretary of the Revenue Department.",
+    "issue": "Should the High Court hear a second challenge while the appeal was pending?",
+    "summary": "The Gujarat High Court allowed the petitioner to withdraw the writ petition and pursue the appeal. It directed the authority to decide the appeal promptly, preferably within three months of receiving a copy of the order.",
+    "reasoning": "Both proceedings challenged the same decision. The court declined to hear them in parallel and expressed no view on the merits of the termination.",
+    "evidence": "Paragraphs 2–3 and 5–7, pages 1–2.",
+    "source_sha": "36d9a920e3741065eea3745d0be150e70ed0aa5c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/11/29/gjhc240685582018-1.md",
+    "reviewed": "2026-12-31"
   }
 }
