@@ -1837,5 +1837,16 @@
     "source_sha": "d7ec4a15e0ad78fb4ea21335099509f2439dd7ea",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/original-side/2015/02/13/hcbm020028112015-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/bombay/aurangabad/2024/07/19/hcbm030493612023-1": {
+    "title": "Offer to pay travel costs did not resolve hardship in marriage case transfer",
+    "background": "The applicant asked to move a marriage petition from Chandrapur to Basmathnagar. Her lawyer said she lacked support and faced a journey of more than 300 kilometres.",
+    "issue": "Would paying for travel allow the applicant to defend the case effectively?",
+    "summary": "The Bombay High Court transferred the marriage proceedings to Basmathnagar and directed both parties to appear before the Civil Judge, Senior Division, there on 12 August 2024.",
+    "reasoning": "The respondent offered to pay for travel. The court found no evidence that anyone could accompany the applicant and concluded that the journey could impair her ability to defend the case.",
+    "evidence": "Paragraphs 1–4, especially the transfer and appearance directions on page 2.",
+    "source_sha": "39e638d74417e5c8c9abaed218adb2d1caf9f76c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2024/07/19/hcbm030493612023-1.md",
+    "reviewed": "2026-12-31"
   }
 }
