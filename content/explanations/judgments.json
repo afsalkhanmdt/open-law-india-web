@@ -1870,5 +1870,16 @@
     "source_sha": "98eda33dd84bb41379fe933934dc4480f084bd22",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/07/26/hcbm010278212011-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/andhra-pradesh/principal/2026/09/11/aphc010490882024-1": {
+    "title": "Andhra Pradesh High Court permits withdrawal of FIR challenge after charge sheet",
+    "background": "Three petitioners asked the High Court under Section 528 of the Bharatiya Nagarik Suraksha Sanhita to quash a police case. The court had granted no interim order.",
+    "issue": "What remained of the request to quash the FIR once the prosecution reported a charge sheet?",
+    "summary": "The court dismissed the petition as withdrawn, closed pending applications and left the petitioners free to pursue legal remedies. It did not decide whether the allegations were proved or whether the charge sheet was valid.",
+    "reasoning": "The prosecutor reported that police had filed the charge sheet before a magistrate. The petitioners then asked to withdraw so they could consider challenging that filing.",
+    "evidence": "Pages 3–4, paragraphs 2–5 of the order dated 11 September 2026.",
+    "source_sha": "d5510c5d4d23ae4589ee9d915ea93ae717d6cdca",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2026/09/11/aphc010490882024-1.md",
+    "reviewed": "2026-12-31"
   }
 }
