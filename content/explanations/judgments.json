@@ -1903,5 +1903,16 @@
     "source_sha": "4d01c394e4984a8e2333fb514ca56447d3ea2369",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2017/02/01/hcbm030037692017-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/bombay/aurangabad/2023/03/13/hcbm030058382023-1": {
+    "title": "Bombay High Court permits compensation withdrawal under an earlier order",
+    "background": "The applicants sought compensation and accrued interest under a 29 March 2022 order. They had withdrawn an earlier request because supporting details were missing.",
+    "issue": "Could the applicants now withdraw the compensation on the original terms?",
+    "summary": "The court allowed withdrawal of the compensation as directed in its March 2022 order and closed the civil application. The new order did not set a different amount.",
+    "reasoning": "The applicants supplied the missing information, including the names of a deceased applicant’s legal representatives. The acquiring body had no objection to payment on the existing terms.",
+    "evidence": "Page 1, paragraph 2 on the request, and page 2, paragraphs 2–3 on disbursement.",
+    "source_sha": "354d4166c7a0a807a9a9df0eace75d855ec8cb7b",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2023/03/13/hcbm030058382023-1.md",
+    "reviewed": "2026-12-31"
   }
 }
