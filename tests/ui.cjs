@@ -78,7 +78,7 @@ const server=http.createServer((req,res)=>{
  }
  // Exercise the actual reader with deterministic archive fixtures in both themes.
  const cnr='TEST010002972024',path='/laws/courts/order/?id=high-courts/test/principal/2025/07/10/test010002972024-3'
- const cacheRoute='**/assets/court-source-v1.bin?*', sourceRoute='**/laws/courts/order/source?*'
+ const cacheRoute=url=>url.pathname==='/assets/court-source-v1.bin', sourceRoute=url=>url.pathname==='/laws/courts/order/source'
  const headers={'X-Court-Id':path.split('?id=')[1],'content-type':'text/plain; charset=utf-8'}
  let fills=0,direct=0
  await page.route('https://raw.githubusercontent.com/**',r=>{direct++;return r.abort()})
