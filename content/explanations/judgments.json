@@ -1804,5 +1804,16 @@
     "source_sha": "b0e63cb90ee2f880670d9e4b16f77dba0704fd1d",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/himachal-pradesh/principal/2010/06/16/hphc010015282000-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/allahabad/principal/2021/04/08/uphc010335792021-1": {
+    "title": "Allahabad High Court distinguishes roles of co-accused when granting bail",
+    "background": "An applicant sought bail under Section 439 of the Code of Criminal Procedure in a case involving a fatal group assault. The State and the informant opposed release.",
+    "issue": "How did the applicant’s alleged role compare with that of the other accused?",
+    "summary": "The court granted bail without deciding guilt. It required a personal bond and two matching sureties, with verification before acceptance. The applicant must avoid witness intimidation, cooperate at trial without seeking adjournments and refrain from criminal activity. A breach could lead to cancellation.",
+    "reasoning": "Earlier bail orders attributed the main assault to another accused. The court distinguished their roles and considered the nature of the charge, possible punishment and time in custody.",
+    "evidence": "Page 2, discussion of earlier bail orders, conditions 1–3 and closing directions.",
+    "source_sha": "4ff491bd70486e83f79fd296105f91660f496a28",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/principal/2021/04/08/uphc010335792021-1.md",
+    "reviewed": "2026-12-31"
   }
 }
