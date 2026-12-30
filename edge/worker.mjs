@@ -156,7 +156,7 @@ async function orderSource(request,u,ctx){
   const bytes=await r.arrayBuffer();
   if(!bytes.byteLength||bytes.byteLength>524288||/^\s*(?:<!doctype|<html)/i.test(new TextDecoder().decode(bytes)))return error(502);
   const result=new Response(bytes,{headers:{
-   'Cache-Control':'public, max-age=0, s-maxage=120, must-revalidate',
+   'Cache-Control':'public, max-age=0, s-maxage=2592000, must-revalidate',
    'Content-Type':'text/plain; charset=utf-8','X-Content-Type-Options':'nosniff',
    'X-Robots-Tag':'noindex','X-Court-Id':id
   }});
