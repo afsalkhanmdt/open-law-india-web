@@ -698,10 +698,9 @@ def court_maps():
  function fail(msg,invalid=false){if(invalid){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}body.textContent=msg}
  if(id.length>300||new URLSearchParams(location.search).getAll('id').length!==1||id.endsWith('/.')||!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.',true);
  const path='courts/'+id+'.md', repo='afsalkhanmdt/open-law-india';
- const edge=body.querySelector('[data-order-body]');
  const canonical=document.querySelector('link[rel=canonical]')||document.createElement('link');canonical.rel='canonical';canonical.href='https://openlawindia.org/laws/courts/order/?id='+id;document.head.append(canonical);
  document.querySelector('#original').href='https://github.com/'+repo+'/blob/main/'+path;
- if(!edge){
+ {
    const a=document.createElement('a');
    a.href='/reader/?path='+encodeURIComponent('laws/courts/'+id.slice(0,id.lastIndexOf('/')));
    a.textContent='Other orders from this archive directory';
@@ -711,36 +710,31 @@ def court_maps():
  const label=id.split('/').pop().replaceAll('-',' ').toUpperCase();
  const court=courtSeo(id,()=> '').court;
  const title=s=>{document.title=s+' | Open Law India';document.querySelector('h1').textContent=s};
- if(!edge)title(court+' · '+label);
+ title(court+' · '+label);
  try{
- let rawOrder;
- if(edge)rawOrder=edge.dataset.prefix+edge.textContent;
- else{
  // The static asset and the miss endpoint must remain on different Cloudflare routes.
  // Skip browser storage so the CDN's two-minute freshness limit is authoritative.
  const options={cache:'no-store',credentials:'omit',redirect:'error'};
- const matches=r=>r.status===200&&r.headers.get('X-Court-Id')===id;
+ const matchesOrder=r=>r.status===200&&r.headers.get('X-Court-Id')===id;
  const cached=await fetch('/assets/court-source-v1.bin?id='+id,options).catch(()=>null);
  let r=cached;
- if(!cached||!matches(cached)){
+ if(!cached||!matchesOrder(cached)){
    if(cached&&(cached.status===403||cached.status===429))throw Error('Blocked');
    r=await fetch('/laws/courts/order/source?id='+id,options);
  }
  if(r.status===404&&r.headers.get('X-Court-Id')===id)return fail('This order was not found. Check the archive source below.',true);
- if(!matches(r))throw Error('Order not available');
- rawOrder=await r.text();
- }
+ if(!matchesOrder(r))throw Error('Order not available');
+ const rawOrder=await r.text();
  const text=rawOrder.replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
  const meta=parts?parts[1]:'', value=k=>(meta.match(new RegExp('^'+k+': *(.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
  const field=k=>{const v=value(k)?.trim();return v && /[a-z0-9]/i.test(v) && !/^(null|unknown|n\/a|none|undefined)$/i.test(v)?v:''};
  const courtName=field('court')||court, citation=field('neutral_citation')||field('case_no')||label;
  const date=field('decided');
  const original=(parts?parts[2]:text).trim();
- const completeSummary=edge&&document.querySelector('#court-explanation [data-rendered-summary]');
- const caseName=completeSummary?document.querySelector('h1').textContent:courtCaseName(original,field);
+ const caseName=courtCaseName(original,field);
  if(!original)return fail('No order text is available for this record.',true);
  const displayTitle=caseName||citation;
- if(!completeSummary)title(displayTitle);
+ title(displayTitle);
  document.querySelector('#court-label').textContent=courtName;
  const cnr=field('cnr');
  const description=document.querySelector('meta[name=description]')||document.createElement('meta');description.name='description';document.head.append(description);
@@ -758,8 +752,8 @@ def court_maps():
    }
    structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork',name,url:canonical.href,description:description.content,identifier:seo.record,isBasedOn:document.querySelector('#original').href,...(/^\d{4}-\d{2}-\d{2}$/.test(date)?{dateCreated:date}:{})});
  }
- if(!completeSummary)describe();
- if(!edge||!document.querySelector('#meta span')){
+ describe();
+ {
  const metadata=document.querySelector('#meta');metadata.replaceChildren();for(const [key,val] of [['Decision date',/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):date],['Case number',field('case_no')===displayTitle?'':field('case_no')],['Record ID',(cnr||label)===citation?'':(cnr||label)]]){if(!val)continue;const row=document.createElement('span');const name=document.createElement('strong');name.textContent=key+': ';row.append(name,document.createTextNode(val));metadata.append(row)}
  }
 __PARSE_SHEETS__
@@ -772,8 +766,6 @@ __READING_CONTROLS__
  // Only show a detailed explanation for the exact archive revision reviewed.
  async function explanation(){
    const reviewed=__REVIEWED_ORDERS__;
-   const embedded=document.getElementById('edge-summary');
-   if(embedded)return JSON.parse(embedded.textContent);
    if(!reviewed.includes(id))return;
    const response=await fetch(['','assets','judgment-explanations',id+'.json'].join('/'));
    if(!response.ok)return;
@@ -834,17 +826,8 @@ __READING_CONTROLS__
    }
    document.querySelector('#court-explanation').replaceChildren(section);
  }
- if(!completeSummary)showExplanation().catch(()=>{});
- const loadConnections=()=>courtConnections(id,cnr,date,original);
- const panels=document.querySelector('.court-connections');
- if(completeSummary&&panels&&'IntersectionObserver' in window){
-   const observer=new IntersectionObserver(entries=>{
-     if(!entries.some(entry=>entry.isIntersecting))return;
-     observer.disconnect();
-     loadConnections();
-   },{rootMargin:'400px 0px'});
-   observer.observe(panels);
- }else loadConnections();
+ showExplanation().catch(()=>{});
+ courtConnections(id,cnr,date,original);
 
  // Track successfully loaded court documents without sending case identifiers.
  try{
@@ -869,20 +852,12 @@ __READING_CONTROLS__
         dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_text(json.dumps(item,ensure_ascii=False),encoding="utf-8")
     script=script.replace('__PARSE_SHEETS__\n',SHEET_PARSER).replace('__READING_CONTROLS__\n',READING_CONTROLS)
-    shared=(ROOT/"edge/worker.mjs").read_text().split("// BEGIN SHARED COURT SEO",1)[1].split("// END SHARED COURT SEO",1)[0].split("\n",1)[1]
+    shared=(ROOT/"scripts/court-seo.js").read_text(encoding="utf-8")
     script=script.replace("<script>" ,"<script>\n"+shared+"\n"+(ROOT/"scripts/court-links.js").read_text()+"\n",1)
     script=script.replace("__REVIEWED_ORDERS__",json.dumps(sorted(records)))
     (order/"index.html").write_text(shell.replace("</body>",script+"</body>",1),encoding="utf-8")
     # An absent X-Court-Id denotes a CDN miss. Never display this origin placeholder.
     (OUT/'assets/court-source-v1.bin').write_bytes(b'empty\n')
-    # Shared template for Cloudflare. Version the reader and individual explanations independently.
-    reader=(order/'index.html').read_text(encoding='utf-8')
-    versions={k:hashlib.sha256(json.dumps(v,sort_keys=True).encode()).hexdigest()[:16] for k,v in records.items()}
-    # The Worker already knows which order has a summary. Keep the full ID list in the static fallback only.
-    reader=reader.replace('const reviewed='+json.dumps(sorted(records))+';', 'const reviewed=[];')
-    stable=reader
-    version=hashlib.sha256(stable.encode()).hexdigest()[:16]
-    (OUT/'assets/court-edge.json').write_text(json.dumps(dict(version=version,versions=versions,reader=reader)),encoding='utf-8')
     # Frozen 2026-12-21 snapshot. Never traverse the archive on a website build.
     cache=ROOT/".court-snapshot"
     cache.mkdir(exist_ok=True)

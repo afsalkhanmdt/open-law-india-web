@@ -1,3 +1,13 @@
-Push edge changes to main to deploy the court reader. GitHub Actions tests the published reader, stamps the module hash, uploads only this script and checks the live renderer header. The COURT_READER_DEPLOY_TOKEN secret is scoped to this Worker. Cloudflare owns the fail-open route. Revert the edge commit on main to roll back.
+# Court order delivery
 
-Order HTML is keyed by order ID and module hash. Every cache read checks the reader version and individual summary revision stored with the entry. On misses the source download can overlap template and summary retrieval. Server-Timing lists overlapping durations in milliseconds, so use worker for elapsed time rather than summing phases. The first request after two minutes revalidates that order using its upstream ETag. An unchanged source reuses the rendered page. Changed or removed content replaces it, and summaries must match the source blob. A source outage falls back to the browser reader without extending freshness. No archive scans, cron or purge token are required.
+The public /laws/courts/order/?id=... page is static. Keep it outside Workers Routes. The browser loads /assets/court-source-v1.bin?id=... with browser storage disabled. This URL must also stay outside Workers Routes, with the full query in its CDN key. The Pages origin supplies a tiny placeholder. Only a 200 with an exact X-Court-Id is an order.
+
+On a miss the reader requests /laws/courts/order/source?id=... from the same origin. Route openlawindia.org/laws/courts/order/source* to openlawindia-court-reader. Leave openlawindia.org/reader/* unchanged for directories and laws. Do not enable Workers Cache or cache the source endpoint itself.
+
+The Worker validates the ID, fetches the archive, returns plain text, and writes a separate public response to caches.default at the asset URL for 120 seconds. This is local to one Cloudflare location. A cold location, eviction or expiry requires a new fill. Errors and removals never populate the CDN. For urgent removal, also purge the exact asset URL including its id. No browser requests to GitHub are needed for court data. The archive link is for manual navigation.
+
+The frontend parses and renders the record, sets canonical and metadata tags, and checks any reviewed explanation against the source blob. Crawlers need JavaScript for these pages.
+
+Push edge changes to main to deploy the module with GitHub Actions. Verify a cold load and repeat at the same edge. The repeated document request should return CF-Cache-Status HIT with a matching X-Court-Id and no request to the source endpoint. If the CDN is unavailable, the reader can use the source endpoint. An exhausted Worker allowance can prevent cold loads.
+
+For rollback to server rendering, restore a compatible website build, Worker and deployment check before expanding the Worker route. Do not point the old client directly at GitHub.

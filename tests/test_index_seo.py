@@ -64,8 +64,7 @@ class SeoTests(TestCase):
         with self.assertRaises(ValueError):indexing.verify_https_redirect(path,opener)
 
     def test_shared_court_metadata(self):
-        source=(build.ROOT/"edge/worker.mjs").read_text()
-        shared=source.split("// BEGIN SHARED COURT SEO",1)[1].split("// END SHARED COURT SEO",1)[0].split("\n",1)[1]
+        shared=(build.ROOT/"scripts/court-seo.js").read_text()
         code=shared+'''
 const assert=require('node:assert/strict');
 const id='high-courts/bombay/appellate-side/2023/07/17/hcbm010146202018-1';

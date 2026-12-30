@@ -7,127 +7,6 @@ const get=(url,headers={})=>fetch(url,{headers,redirect:'manual',signal:AbortSig
 const renderer='local-v2';
 const checkMs=120000;
 const freshUrl=url=>url+'?check='+Math.floor(Date.now()/checkMs);
-let template,until=0;
-async function shell(){
-  if(template&&until>Date.now())return template;
-  const r=await get(freshUrl(site+'/assets/court-edge.json'));
-  if(!r.ok)throw Error('template');
-  const data=await r.json();
-  if(!data.reader?.includes('Loading the archived decision…')||!data.version)throw Error('reader');
-  template=data;until=Date.now()+checkMs;
-  return data;
-}
-async function loadExplanation(id,revision){
-  const r=await get(site+'/assets/judgment-explanations/'+id+'.json?v='+revision);
-  if(!r.ok)throw Error('summary');
-  return r.json();
-}
-async function explanation(raw,pending){
-  if(!pending)return;
-  const {item,error}=await pending;
-  if(error)throw error;
-  const enc=new TextEncoder();
-  const hash=await crypto.subtle.digest('SHA-1',enc.encode('blob '+enc.encode(raw).length+'\0'+raw));
-  const sha=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
-  if(item.summary&&item.evidence&&item.source_sha===sha)return item;
-}
-// BEGIN SHARED COURT SEO (embedded unchanged by scripts/build.py)
-function courtCaseName(original,field){
- const validParty=v=>v&&v.length<=160&&/[a-z]{2}/i.test(v)&&!/[=:]{2,}|^(?:page|case no|coram|date|appearance|in the high court|for approval)/i.test(v);
- const partyLines=original.trim().split('\n').slice(0,100).map(v=>v.trim()).filter(Boolean);
- let caseName=field('case_name');
- if(!caseName){
- for(let i=1;i<partyLines.length-1;i++){
- if(!/^(?:versus|vesus|vs\.?|v\.)$/i.test(partyLines[i]))continue;
- const left=partyLines[i-1],right=partyLines[i+1];
- if(validParty(left)&&validParty(right)&&/^[-=_]{5,}$/.test(partyLines[i-2]||'')&&/^[-=_]{5,}$/.test(partyLines[i+2]||'')){caseName=left+' vs. '+right;break}
- }
- }
- if(!caseName){
- for(let i=1;i<partyLines.length-1;i++){
- if(!/^(?:vs\.?|versus)$/i.test(partyLines[i]))continue;
- const left=partyLines[i-1],right=partyLines[i+1];
- if(validParty(left)&&validParty(right)&&/^[-=_\s]{5,}$/.test(partyLines[i+2]||'')&&/^(?:CIVIL APPLICATION|FIRST APPEAL|CASE NO|WRIT PETITION)/i.test(partyLines[i-2]||'')){caseName=left+' vs. '+right;break}
- }
- }
- if(!caseName){
- const petitioner=partyLines.find(v=>/\.{3,}\s*(?:petitioners?|appellants?)$/i.test(v));
- const respondent=partyLines.find(v=>/\.{3,}\s*respondents?$/i.test(v));
- const left=petitioner?.replace(/\.{3,}\s*(?:petitioners?|appellants?)$/i,'').trim(),right=respondent?.replace(/\.{3,}\s*respondents?$/i,'').trim();
- if(validParty(left)&&validParty(right))caseName=left+' vs. '+right;
- }
- return caseName;
-}
-function courtSeo(id,field,topic='',summary='',original=''){
-  const clean=v=>String(v||'').replace(/\s+/g,' ').trim();
-  const value=k=>{const v=clean(field(k));return /[a-z0-9]/i.test(v)&&!/^(?:null|unknown|n\/a|none|undefined|-)$/i.test(v)?v:''};
-  const bench=id.split('/')[1]||'';
-  const court=value('court')||(id.startsWith('supreme-court/')?'Supreme Court of India':bench.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())+' High Court');
-  const record=value('cnr')||id.split('/').pop().toUpperCase();
-  const number=value('case_no').replace(/^\/+/,''), neutral=value('neutral_citation');
-  const refs=[...new Set([number,neutral].filter(Boolean))];
-  const reference=refs.join(' · ')||record;
-  const date=value('decided');
-  const caseTitle=clean(topic)||courtCaseName(original,value);
-  // Keep verified case references and court visible even if a case name is long.
-  const name=[reference,court+' order',caseTitle&& !refs.includes(caseTitle)&&caseTitle!==reference?caseTitle:'',date].filter(Boolean).join(' · ');
-  const intro=[court,reference,date].filter(Boolean).join(', ');
-  const desc=clean(summary)?intro+'. '+clean(summary):'Read the full archived court order: '+intro+'. '+(record!==reference?'Record '+record+'. ':'')+'View the original source.';
-  const description=desc.length<=230?desc:desc.slice(0,230).replace(/\s+\S*$/,'')+'…';
-  return {court,reference,record,date,caseTitle,name,description,title:name+' | Open Law India'};
-}
-// END SHARED COURT SEO
-async function render(id,raw,config,preview,summaryTask){
-  const text=raw.replaceAll('\r',''),parts=text.match(/^---\n([\s\S]*?)\n---\n/);
-  const body=text.slice(parts?.[0].length||0);
-  if(!body.trim()||/^\s*(?:<!doctype|<html)/i.test(text))throw Error('invalid text');
-  const field=k=>(parts?.[1].match(new RegExp('^'+k+': *(.*)$','m'))?.[1]||'').trim().replace(/^"|"$/g,'');
-  const rev=config.versions[id],item=await explanation(raw,summaryTask);
-  const seo=courtSeo(id,field,item?.title,item?.summary,body);
-  const {date,court,reference:ref,name,description}=seo;
-  const title=seo.caseTitle||ref;
-  const url=site+path+'?id='+id,source='https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/'+id+'.md';
-  const schema={'@context':'https://schema.org','@type':'CreativeWork',name,url,description,identifier:seo.record,isBasedOn:source,...(/^\d{4}-\d{2}-\d{2}$/.test(date)?{dateCreated:date}:{})};
-  const head='<title>'+esc(seo.title)+'</title><link rel="canonical" href="'+url+'">'+
-    '<meta name="description" content="'+esc(description)+'"><meta property="og:title" content="'+esc(seo.title)+'">'+
-    '<meta property="og:description" content="'+esc(description)+'"><meta property="og:url" content="'+url+'">'+
-    '<script type="application/ld+json">'+safe(schema)+'</script>';
-  let html=config.reader;
-  if(preview)html=html.replace('<head>','<head><base href="'+site+'/">').replaceAll("fetch('/assets/","fetch('"+site+"/assets/").replace('if(!test&&','if(false&&');
-  // Match the enhanced reader's initial geometry, including long explanations.
-  const formattedDate=/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))
-    ?new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):date;
-  const metadata=[['Decision date',formattedDate],['Case number',field('case_no')===title?'':field('case_no')],['Record ID',field('cnr')===title?'':field('cnr')]]
-    .filter(([,v])=>v).map(([label,v])=>'<span><strong>'+label+': </strong>'+esc(v)+'</span>').join('');
-  const sections=[['Background','background'],['Question before the court','issue'],['Why the court decided this way','reasoning']];
-  const summary=item?'<section class="tldr" data-rendered-summary><h2>This order in plain English</h2><p>'+esc(item.summary)+'</p>'+
-    sections.map(([label,key])=>item[key]?'<h3>'+label+'</h3><p>'+esc(item[key])+'</p>':'').join('')+
-    '<small>AI-written explanation checked against the archived text on '+esc(item.reviewed)+'. '+esc(item.evidence)+' Later developments have not been checked.</small>'+
-    '<div class="court-summary-links"><a href="#judgment-text">Read full order ↓</a><a href="'+source+'">Archive source</a></div></section>'+
-    '<script type="application/json" id="edge-summary">'+safe(item)+'</script>':'';
-  // Insert escaped values in one pass so source text can never act as a template.
-  const replacements=new Map([
-    ['<title>Court order | Open Law India</title>',head],
-    ['Archived court decision</p>',esc(court)+'</p>'],
-    ['<h1>Court order</h1>','<h1>'+esc(title)+'</h1>'],
-    ['<p id="meta" class="court-meta"></p>','<p id="meta" class="court-meta">'+metadata+'</p>'],
-    ['<div id="court-explanation"></div>','<div id="court-explanation">'+summary+'</div>'],
-    ['Loading the archived decision…','<div data-order-body data-prefix="'+esc(parts?.[0]||'')+'" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(body)+'</div>'],
-    ['<a id="original">','<a id="original" href="'+source+'">'],
-  ]);
-  // Provide a path back into this court's archive even before JavaScript runs.
-  const folder='laws/courts/'+id.slice(0,id.lastIndexOf('/'));
-  const archiveLink='<a href="'+esc(dirUrl(folder))+'">Other orders from this '+(id.startsWith('supreme-court/')?'month':'directory')+'</a>';
-  html=html.replace('<nav aria-label="Explore the legal archive">',nav=>'<p>'+archiveLink+'</p>'+nav);
-  const chunks=[];
-  for(const [needle,value] of replacements){
-    const i=html.indexOf(needle);
-    if(i<0)throw Error('template mismatch');
-    chunks.push(html.slice(0,i),value);html=html.slice(i+needle.length);
-  }
-  const age=Date.now()-Date.parse(date);
-  return [chunks.join('')+html,rev||!(age>90*day*1000)?day:30*day];
-}
 const directoryRoute='/reader/', directoryAssets=site+'/assets/court-directory/';
 const lawPattern=/^laws\/(?:states|union-territories|tribunals|regulators|central|constitution)(?:\/[^/\\\x00-\x1f]+)*$/;
 const sourcePath=p=>p.slice(5).split('/').map(encodeURIComponent).join('/');
@@ -267,7 +146,8 @@ async function orderSource(request,u,ctx){
  if(id.length>300||u.searchParams.getAll('id').length!==1||!valid.test(id)||id.includes('..')||id.endsWith('/.'))return error(400);
  const key=new Request(u.origin+orderBytesPath+'?id='+id);
  try{
-  const cached=await caches.default.match(key);
+  let cached;
+  try{cached=await caches.default.match(key)}catch{/* A cache outage must not hide the archive. */}
   if(cached?.status===200 && cached.headers.get('X-Court-Id')===id)return cached;
   const url=freshUrl('https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/main/courts/'+id+'.md');
   const r=await get(url);
@@ -300,77 +180,6 @@ export default {
   if(u.pathname===directoryRoute&&['GET','HEAD'].includes(request.method)&&doc.length<=600&&lawPattern.test(doc)&&/\.md$/i.test(doc)&&!doc.split('/').some(x=>x==='.'||x==='..')&&u.searchParams.getAll('path').length===1&&!u.searchParams.has('live'))return lawDocument(request,u,ctx,preview,doc);
   if(u.pathname.startsWith(directoryRoute)&&u.pathname!==directoryRoute)return fetch(request);
   if(u.pathname===directoryRoute||u.pathname==='/reader')return directory(request,u,ctx,preview);
-  if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405});
-  const id=u.searchParams.get('id')||'';
-  const started=Date.now(),timing=[];
-  const measure=async(name,task)=>{
-    const start=Date.now();
-    try{return await task;}finally{timing.push(name+';dur='+(Date.now()-start));}
-  };
-  const respond=(r,state)=>{
-    const headers=new Headers(r.headers);
-    headers.set('Cache-Control','private, no-store');
-    headers.set('X-Order-Cache',state);
-    headers.set('X-Order-Renderer',renderer);
-    headers.delete('X-Source-Tag');
-    headers.delete('X-Checked-At');
-    headers.delete('X-Order-Version');
-    headers.set('Server-Timing',[...timing,'worker;dur='+(Date.now()-started)].join(', '));
-    if(preview||r.status===404)headers.set('X-Robots-Tag','noindex');
-    // A pass-through HTML shell has no order-specific head until JS executes.
-    if(!preview && r.status===200 && state==='FALLBACK' && /^text\/html\b/i.test(headers.get('Content-Type')||''))
-      headers.set('Link','<'+site+path+'?id='+id+'>; rel="canonical"');
-    return new Response(request.method==='HEAD'?null:r.body,{status:r.status,headers});
-  };
-  if(u.pathname!==path||id.length>300||u.searchParams.getAll('id').length!==1||!valid.test(id)||id.includes('..')||id.endsWith('/.'))
-    return respond(new Response('Choose a valid court order.',{status:404}),'INVALID');
-  try{
-    // Keep the template/summary revision in the entry, so a cold isolate can
-    // look up the order while loading the template. Never serve a mismatched entry.
-    const key=new Request(u.origin+path+'?id='+id+'&edge='+renderer);
-    const cache=caches.default;
-    const url=freshUrl('https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/main/courts/'+id+'.md');
-    const source=tag=>measure('source',get(url,tag?{'If-None-Match':tag}:{}));
-    const lookup=measure('lookup',cache.match(key));
-    // On a definite cache miss the source does not depend on the template.
-    // Keep all promises request-local and attach a rejection handler immediately.
-    const early=lookup.then(entry=>entry?null:source()).then(response=>({response}),error=>({error}));
-    const [config,entry]=await Promise.all([measure('template',shell()),lookup]);
-    const revision=config.versions[id],version=config.version+'-'+(revision||'0');
-    const hit=entry?.headers.get('X-Order-Version')===version?entry:null;
-    if(hit && Date.now()-Number(hit.headers.get('X-Checked-At'))<checkMs)return respond(hit,'HIT');
-    const etag=hit?.status===200 && hit.headers.get('X-Source-Tag');
-    // A summary is useful only on a full render. Handle its rejection immediately
-    // in case a missing or unavailable source makes it unnecessary.
-    const startSummary=()=>measure('summary',loadExplanation(id,revision))
-      .then(item=>({item}),error=>({error}));
-    let summaryTask=revision && !hit ? startSummary() : null;
-    const first=await early;
-    if(first.error)throw first.error;
-    const r=first.response || await source(etag);
-    const save=(result,state,tag)=>{
-      result.headers.delete('Age');
-      result.headers.set('X-Checked-At',String(Date.now()));
-      result.headers.set('X-Order-Version',version);
-      if(tag)result.headers.set('X-Source-Tag',tag);
-      ctx.waitUntil(cache.put(key,result.clone()).catch(()=>{}));
-      return respond(result,state);
-    };
-    if(etag && (r.status===304 || (r.status===200 && etag===r.headers.get('ETag')))){
-      if(r.body)ctx.waitUntil(r.body.cancel().catch(()=>{}));
-      return save(new Response(hit.body,{headers:hit.headers}),'HIT',etag);
-    }
-    if(r.status!==404&&r.status!==200)throw Error('source');
-    if(Number(r.headers.get('Content-Length'))>524288)throw Error('large');
-    if(revision && hit && r.status===200)summaryTask=startSummary();
-    const raw=await r.text();
-    if(raw.length>524288)throw Error('large');
-    const [html,ttl]=r.status===404?['<meta name="robots" content="noindex"><h1>Order unavailable</h1><a href="'+site+'/laws/courts/">Court archive</a>',300]:await render(id,raw,config,preview,summaryTask);
-    const result=new Response(String(html),{status:r.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age='+ttl,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
-    return save(result,'MISS',r.headers.get('ETag'));
-  }catch(e){
-    if(preview)return respond(new Response('Reader fallback: '+e.message,{status:503}),'FALLBACK');
-    return respond(await fetch(request),'FALLBACK');
-  }
+  return fetch(request);
  }
 };
