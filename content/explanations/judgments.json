@@ -1914,5 +1914,16 @@
     "source_sha": "354d4166c7a0a807a9a9df0eace75d855ec8cb7b",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2023/03/13/hcbm030058382023-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/allahabad/lucknow/2025/08/04/uphc020424842025-1": {
+    "title": "Restoration of the 2023 seniority list resolves promotion challenge",
+    "background": "Four petitioners challenged a provisional Junior Assistant seniority list dated 13 May 2025. They wanted the final list of 8 August 2023 restored and used for promotion to Senior Assistant.",
+    "issue": "Was any further court order needed after the department restored the earlier list?",
+    "summary": "The Allahabad High Court closed Writ A No. 6533 of 2025 without disturbing benefits already granted. It issued no further promotion direction.",
+    "reasoning": "The State’s written instructions reported that the department had cancelled the provisional list and reinstated the 2023 list. The first three petitioners had already received promotions. The court found no issue left to decide.",
+    "evidence": "Page 1, paragraphs 2–4, including the State’s written instructions dated 4 July 2025.",
+    "source_sha": "1e6d118125f5fd473c14e3fb854026d0fb5eaa3e",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2025/08/04/uphc020424842025-1.md",
+    "reviewed": "2026-12-31"
   }
 }
