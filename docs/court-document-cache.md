@@ -16,6 +16,10 @@ The shared reader at `/laws/courts/order/?id=…` loads text from `/assets/court
 | Rename or move | Purge the old ID and any overwritten destination |
 | Unchanged document, reader release or unrelated edit | None |
 
+## Manual GitHub Actions shortcut
+
+Once the web repository has Actions secrets `CLOUDFLARE_ZONE_ID` and `CF_PURGE_TOKEN` (Cache Purge for openlawindia.org only), follow steps 1 and 2 below, then use [Purge one court document](https://github.com/afsalkhanmdt/open-law-india-web/actions/workflows/purge-court-document.yml) instead of step 3. Choose **Run workflow**, select **main**, and paste only the slash-separated ID after `?id=` into **key**. Run once per affected ID. The workflow accepts no wildcard or full URL. A successful run means Cloudflare accepted the request. Complete steps 4 and 5 to verify the result. If credentials are missing, use the dashboard procedure.
+
 ## Refresh one document
 
 1. Confirm the corrected file or deletion on the main branch of [the archive](https://github.com/afsalkhanmdt/open-law-india). Remove the leading `courts/` and final `.md` from the path to get the ID. Preserve case and literal slashes.
