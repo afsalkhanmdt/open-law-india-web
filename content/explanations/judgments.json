@@ -1782,5 +1782,16 @@
     "source_sha": "36d9a920e3741065eea3745d0be150e70ed0aa5c",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2018/11/29/gjhc240685582018-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/karnataka/principal/2021/09/16/kahc010061282019-1": {
+    "title": "Karnataka High Court dismisses cheque case appeal over unresolved filing objections",
+    "background": "The appellant sought to overturn an acquittal under Section 138 of the Negotiable Instruments Act in a Bengaluru case.",
+    "issue": "Had the appellant corrected the filing defects identified by the court office?",
+    "summary": "The Karnataka High Court dismissed the appeal because the filing objections remained unresolved. The order did not examine the evidence behind the acquittal.",
+    "reasoning": "The court had given a final four weeks on 25 February 2021 to address the objections. They were still outstanding when the matter came up on 16 September, and counsel for the appellant was absent.",
+    "evidence": "Page 1, relief sought, and page 2, dismissal order.",
+    "source_sha": "00d4cbe31d885e0631d9f09af2b8938228f775fb",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/karnataka/principal/2021/09/16/kahc010061282019-1.md",
+    "reviewed": "2026-12-31"
   }
 }
