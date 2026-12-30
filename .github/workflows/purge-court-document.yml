@@ -1,0 +1,44 @@
+name: Purge one court document
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: "Document ID after ?id= (slash-separated, no URL or .md)"
+        required: true
+        type: string
+permissions: {}
+jobs:
+  purge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate one document ID and purge its CDN URL
+        env:
+          KEY: ${{ inputs.key }}
+          ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          key = os.environ['KEY']
+          pattern = r'(?:supreme-court/\d{4}/\d{2}|high-courts/[\w-]+/[\w-]+/\d{4}/\d{2}/\d{2}(?:/[\w-]+)*)/[\w.-]+'
+          if (len(key)>300 or not re.fullmatch(pattern,key,re.ASCII)
+                  or '..' in key or key.endswith(('/.', '.md'))):
+              raise SystemExit('Enter only the slash-separated court order ID after ?id=')
+          token = os.environ.get('TOKEN')
+          if not token:
+              raise SystemExit('Configure CF_PURGE_TOKEN in web repository Actions secrets.')
+          zone = os.environ['ZONE']
+          if not re.fullmatch('[a-f0-9]{32}',zone): raise SystemExit('Configure CLOUDFLARE_ZONE_ID.')
+          url = 'https://openlawindia.org/assets/court-source-v1.bin?id=' + key
+          req = urllib.request.Request(
+              'https://api.cloudflare.com/client/v4/zones/'+zone+'/purge_cache',
+              data=json.dumps({'files':[url]}).encode(),
+              headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+          with urllib.request.urlopen(req,timeout=30) as response:
+              result = json.load(response)
+          if result.get('success') is not True:
+              raise SystemExit('Cloudflare did not confirm the purge.')
+          print('Cloudflare accepted the single document purge.')
+          PY
