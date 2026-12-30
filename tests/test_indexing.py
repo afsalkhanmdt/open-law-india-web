@@ -49,8 +49,9 @@ class IndexTest(unittest.TestCase):
         def request(path):
             file=self.out/path.strip("/")
             return (file/"index.html" if file.is_dir() else file).read_text()
-        with patch.object(ix, "read_live", request):
+        with patch.object(ix, "read_live", request), patch.object(ix, "verify_court_indexes") as court_check:
             ix.verify("123")
+            court_check.assert_called_once_with(request)
         for invalid in ('<head></head>', '<head><link rel="canonical" href="'+ix.SITE+'/"><meta name="robots" content="noindex"></head><div id="app">'):
             with self.assertRaises(ValueError):
                 ix.verify_page("/", invalid)

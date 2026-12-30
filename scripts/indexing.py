@@ -139,6 +139,73 @@ def save_xml(path, root):
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
+COURT_INDEX = "/sitemap-courts.xml"
+SUPREME_SHARD = "/sitemap-courts-supreme-court-0001.xml.gz"
+COURT_GROUP_SIZE = 50
+
+
+def court_index_groups(root):
+    """Partition the legacy court sitemap without changing any shard URL."""
+    if root.tag != "{%s}sitemapindex" % NS:
+        raise ValueError("Expected legacy court sitemap index")
+    paths = locations(root)
+    if paths.count(SUPREME_SHARD) != 1:
+        raise ValueError("Missing Supreme Court sitemap")
+    numbered = {}
+    for path in paths:
+        if path == SUPREME_SHARD:
+            continue
+        match = re.fullmatch(r"/sitemap-courts-high-courts-(\d{4})\.xml\.gz", path)
+        if not match:
+            raise ValueError("Unexpected court sitemap: " + path)
+        number = int(match.group(1))
+        if number in numbered:
+            raise ValueError("Duplicate court sitemap number")
+        numbered[number] = path
+    if not numbered or sorted(numbered) != list(range(1, len(numbered)+1)):
+        raise ValueError("Missing court sitemap shard")
+    groups = {}
+    ordered = [numbered[n] for n in sorted(numbered)]
+    for offset in range(0, len(ordered), COURT_GROUP_SIZE):
+        path = "/sitemap-courts-high-courts-part-%02d.xml" % (offset // COURT_GROUP_SIZE + 1)
+        groups[path] = ordered[offset:offset+COURT_GROUP_SIZE]
+    return groups
+
+
+def publish_court_indexes(out):
+    groups = court_index_groups(ET.parse(out/COURT_INDEX[1:]).getroot())
+    for path, children in groups.items():
+        root = ET.Element("{%s}sitemapindex" % NS)
+        for child in children:
+            if not (out/child[1:]).is_file():
+                raise ValueError("Missing court sitemap file: " + child)
+            entry = ET.SubElement(root, "{%s}sitemap" % NS)
+            ET.SubElement(entry, "{%s}loc" % NS).text = SITE+child
+        save_xml(out/path[1:], root)
+    robots = out/"robots.txt"
+    original = robots.read_text(encoding="utf-8")
+    lines = original.splitlines()
+    additions = ["Sitemap: "+SITE+path for path in list(groups)+[SUPREME_SHARD]
+                 if "Sitemap: "+SITE+path not in lines]
+    if additions:
+        robots.write_text(original.rstrip("\n")+"\n"+"\n".join(additions)+"\n", encoding="utf-8")
+    print("Court sitemap indexes:", len(groups), "high court shards:", sum(map(len, groups.values())))
+    return groups
+
+
+def verify_court_indexes(read=read_live):
+    groups = court_index_groups(ET.fromstring(read(COURT_INDEX)))
+    robots = read("/robots.txt").splitlines()
+    for path, children in groups.items():
+        root = ET.fromstring(read(path))
+        if root.tag != "{%s}sitemapindex" % NS or locations(root) != children:
+            raise ValueError("Incorrect court sitemap index: "+path)
+    for path in [COURT_INDEX, SUPREME_SHARD, *groups]:
+        if "Sitemap: "+SITE+path not in robots:
+            raise ValueError("Missing court sitemap in robots.txt: "+path)
+    print("Live court sitemap indexes verified:", len(groups))
+
+
 def publish(out, previous, today, run):
     index = ET.parse(out/"sitemap.xml").getroot()
     maps, current = {}, {}
@@ -198,6 +265,7 @@ def verify(run):
         except (OSError, ValueError):
             if delay == 30:
                 raise
+    verify_court_indexes(read_live)
     targets = set(state["check"]) | set(ROOTS) | {"/"}
     targets &= state["pages"].keys()
     def inspect(path):
@@ -220,6 +288,7 @@ if __name__ == "__main__":
     run_id = os.environ["GITHUB_RUN_ID"]
     if sys.argv[1] == "build":
         raw = read_live(STATE, bootstrap=True)
+        publish_court_indexes(Path("dist"))
         publish(Path("dist"), None if raw is None else json.loads(raw), dt.datetime.now(IST).date(), run_id)
     elif sys.argv[1] == "verify":
         verify(run_id)

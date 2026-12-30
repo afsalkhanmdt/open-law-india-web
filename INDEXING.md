@@ -31,3 +31,9 @@ For ongoing SEO review, compare complete finalized Search Console windows, separ
 Offline regression command:
 
     python3 -m unittest discover -s tests -p 'test_index*.py'
+
+## Court sitemap processing groups
+
+The legacy frozen court sitemap index and every compressed child sitemap remain unchanged. The build derives independent High Court indexes named `sitemap-courts-high-courts-part-01.xml` through `part-07.xml` (50 shards per group, 13 in the final current group) from the legacy index, rejecting numbering gaps and missing files. These indexes and the existing Supreme Court shard are advertised directly in robots.txt. They are not nested inside another sitemap index. The deployment checkpoint compares all published groups to the legacy listing and checks robots.txt.
+
+Submit the seven independent index URLs individually in Search Console. Keep the legacy index and existing submissions; compare per-group discovered URL counts and crawl dates. This improves observability, not a guarantee Google will process or index every URL.
