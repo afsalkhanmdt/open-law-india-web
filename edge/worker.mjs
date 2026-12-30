@@ -271,7 +271,7 @@ async function orderSource(request,u,ctx){
   if(cached?.status===200 && cached.headers.get('X-Court-Id')===id)return cached;
   const url=freshUrl('https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/main/courts/'+id+'.md');
   const r=await get(url);
-  if(r.status===404)return error(404);
+  if(r.status===404){const missing=error(404);missing.headers.set('X-Court-Id',id);return missing;}
   if(r.status!==200||Number(r.headers.get('Content-Length'))>524288)return error(502);
   const bytes=await r.arrayBuffer();
   if(!bytes.byteLength||bytes.byteLength>524288||/^\s*(?:<!doctype|<html)/i.test(new TextDecoder().decode(bytes)))return error(502);
@@ -289,7 +289,13 @@ export default {
  async fetch(request,env,ctx){
   const u=new URL(request.url),preview=u.origin!==site;
   if(u.origin==='http://openlawindia.org')return Response.redirect(site+u.pathname+u.search,301);
-  if(u.pathname===path+'source')return orderSource(request,u,ctx);
+  if(u.pathname===path+'source'){
+   const response=await orderSource(request,u,ctx);
+   const headers=new Headers(response.headers);
+   headers.set('Cache-Control','private, no-store');
+   headers.set('X-Order-Renderer',renderer);
+   return new Response(response.body,{status:response.status,headers});
+  }
   const doc=u.searchParams.get('path')||'';
   if(u.pathname===directoryRoute&&['GET','HEAD'].includes(request.method)&&doc.length<=600&&lawPattern.test(doc)&&/\.md$/i.test(doc)&&!doc.split('/').some(x=>x==='.'||x==='..')&&u.searchParams.getAll('path').length===1&&!u.searchParams.has('live'))return lawDocument(request,u,ctx,preview,doc);
   if(u.pathname.startsWith(directoryRoute)&&u.pathname!==directoryRoute)return fetch(request);

@@ -696,7 +696,7 @@ def court_maps():
 (async()=>{
  const id=new URLSearchParams(location.search).get('id')||'', body=document.querySelector('.court-text');
  function fail(msg,invalid=false){if(invalid){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}body.textContent=msg}
- if(!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.',true);
+ if(id.length>300||new URLSearchParams(location.search).getAll('id').length!==1||id.endsWith('/.')||!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.',true);
  const path='courts/'+id+'.md', repo='afsalkhanmdt/open-law-india';
  const edge=body.querySelector('[data-order-body]');
  const canonical=document.querySelector('link[rel=canonical]')||document.createElement('link');canonical.rel='canonical';canonical.href='https://openlawindia.org/laws/courts/order/?id='+id;document.head.append(canonical);
@@ -716,9 +716,18 @@ def court_maps():
  let rawOrder;
  if(edge)rawOrder=edge.dataset.prefix+edge.textContent;
  else{
- const r=await fetch('https://raw.githubusercontent.com/'+repo+'/main/'+path);
- if(r.status===404)return fail('This order was not found. Check the archive source below.',true);
- if(!r.ok)throw Error();
+ // The static asset and the miss endpoint must remain on different Cloudflare routes.
+ // Skip browser storage so the CDN's two-minute freshness limit is authoritative.
+ const options={cache:'no-store',credentials:'omit',redirect:'error'};
+ const matches=r=>r.status===200&&r.headers.get('X-Court-Id')===id;
+ const cached=await fetch('/assets/court-source-v1.bin?id='+id,options).catch(()=>null);
+ let r=cached;
+ if(!cached||!matches(cached)){
+   if(cached&&(cached.status===403||cached.status===429))throw Error('Blocked');
+   r=await fetch('/laws/courts/order/source?id='+id,options);
+ }
+ if(r.status===404&&r.headers.get('X-Court-Id')===id)return fail('This order was not found. Check the archive source below.',true);
+ if(!matches(r))throw Error('Order not available');
  rawOrder=await r.text();
  }
  const text=rawOrder.replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
@@ -864,6 +873,8 @@ __READING_CONTROLS__
     script=script.replace("<script>" ,"<script>\n"+shared+"\n"+(ROOT/"scripts/court-links.js").read_text()+"\n",1)
     script=script.replace("__REVIEWED_ORDERS__",json.dumps(sorted(records)))
     (order/"index.html").write_text(shell.replace("</body>",script+"</body>",1),encoding="utf-8")
+    # An absent X-Court-Id denotes a CDN miss. Never display this origin placeholder.
+    (OUT/'assets/court-source-v1.bin').write_bytes(b'empty\n')
     # Shared template for Cloudflare. Version the reader and individual explanations independently.
     reader=(order/'index.html').read_text(encoding='utf-8')
     versions={k:hashlib.sha256(json.dumps(v,sort_keys=True).encode()).hexdigest()[:16] for k,v in records.items()}
