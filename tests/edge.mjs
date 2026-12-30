@@ -64,6 +64,35 @@ config.versions[id]='newsummary';
 clock+=121000;
 assert.equal((await run(id)).headers.get('X-Order-Cache'),'MISS');
 assert.equal((await run(key+1)).headers.get('X-Order-Cache'),'HIT');
+// Cold template and source must overlap without fetching a source on a warm hit.
+if(!process.argv[2]){
+ let release,seen=[];
+ const gate=new Promise(resolve=>{release=resolve});
+ const fetchBefore=globalThis.fetch;
+ globalThis.fetch=async(url,options)=>{
+   if(url.includes('court-edge.json')){seen.push('template');await gate;}
+   if(url.includes('raw.githubusercontent.com'))seen.push('source');
+   return fetchBefore(url,options);
+ };
+ clock+=121000;
+ const cold=run(key+7);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(seen,['template','source']);
+ release();
+ const fresh=await cold;
+ assert.equal(fresh.headers.get('X-Order-Cache'),'MISS');
+ assert.equal(fresh.headers.get('X-Order-Version'),null);
+ assert.match(fresh.headers.get('Server-Timing'),/source;dur=/);
+ const warm=await run(key+7);
+ assert.equal(warm.headers.get('X-Order-Cache'),'HIT');
+ assert.doesNotMatch(warm.headers.get('Server-Timing'),/source;dur=/);
+ assert.equal(seen.length,2);
+ config.version+='-changed';
+ clock+=121000;
+ const changed=await run(key+7);
+ assert.equal(changed.headers.get('X-Order-Cache'),'MISS');
+ globalThis.fetch=fetchBefore;
+}
 Date.now=now;
 if(process.argv[2]){
  const docs=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
@@ -79,4 +108,3 @@ if(process.argv[2]){
 }
 await Promise.all(jobs);
 console.log('Edge checks passed');
-

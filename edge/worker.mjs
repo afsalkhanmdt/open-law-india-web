@@ -17,11 +17,16 @@ async function shell(){
   template=data;until=Date.now()+checkMs;
   return data;
 }
-async function explanation(id,raw,revision){
-  if(!revision)return;
+async function loadExplanation(id,revision){
   const r=await get(site+'/assets/judgment-explanations/'+id+'.json?v='+revision);
   if(!r.ok)throw Error('summary');
-  const item=await r.json(),enc=new TextEncoder();
+  return r.json();
+}
+async function explanation(raw,pending){
+  if(!pending)return;
+  const {item,error}=await pending;
+  if(error)throw error;
+  const enc=new TextEncoder();
   const hash=await crypto.subtle.digest('SHA-1',enc.encode('blob '+enc.encode(raw).length+'\0'+raw));
   const sha=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
   if(item.summary&&item.evidence&&item.source_sha===sha)return item;
@@ -72,12 +77,12 @@ function courtSeo(id,field,topic='',summary='',original=''){
   return {court,reference,record,date,caseTitle,name,description,title:name+' | Open Law India'};
 }
 // END SHARED COURT SEO
-async function render(id,raw,config,preview){
+async function render(id,raw,config,preview,summaryTask){
   const text=raw.replaceAll('\r',''),parts=text.match(/^---\n([\s\S]*?)\n---\n/);
   const body=text.slice(parts?.[0].length||0);
   if(!body.trim()||/^\s*(?:<!doctype|<html)/i.test(text))throw Error('invalid text');
   const field=k=>(parts?.[1].match(new RegExp('^'+k+': *(.*)$','m'))?.[1]||'').trim().replace(/^"|"$/g,'');
-  const rev=config.versions[id],item=await explanation(id,raw,rev);
+  const rev=config.versions[id],item=await explanation(raw,summaryTask);
   const seo=courtSeo(id,field,item?.title,item?.summary,body);
   const {date,court,reference:ref,name,description}=seo;
   const title=seo.caseTitle||ref;
@@ -264,6 +269,11 @@ export default {
   if(u.pathname===directoryRoute||u.pathname==='/reader')return directory(request,u,ctx,preview);
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405});
   const id=u.searchParams.get('id')||'';
+  const started=Date.now(),timing=[];
+  const measure=async(name,task)=>{
+    const start=Date.now();
+    try{return await task;}finally{timing.push(name+';dur='+(Date.now()-start));}
+  };
   const respond=(r,state)=>{
     const headers=new Headers(r.headers);
     headers.set('Cache-Control','private, no-store');
@@ -271,6 +281,8 @@ export default {
     headers.set('X-Order-Renderer',renderer);
     headers.delete('X-Source-Tag');
     headers.delete('X-Checked-At');
+    headers.delete('X-Order-Version');
+    headers.set('Server-Timing',[...timing,'worker;dur='+(Date.now()-started)].join(', '));
     if(preview||r.status===404)headers.set('X-Robots-Tag','noindex');
     // A pass-through HTML shell has no order-specific head until JS executes.
     if(!preview && r.status===200 && state==='FALLBACK' && /^text\/html\b/i.test(headers.get('Content-Type')||''))
@@ -280,17 +292,33 @@ export default {
   if(u.pathname!==path||id.length>300||u.searchParams.getAll('id').length!==1||!valid.test(id)||id.includes('..')||id.endsWith('/.'))
     return respond(new Response('Choose a valid court order.',{status:404}),'INVALID');
   try{
-    const config=await shell();
-    const key=new Request(u.origin+path+'?id='+id+'&edge='+renderer+'-'+config.version+'-'+(config.versions[id]||'0'));
-    const cache=caches.default,hit=await cache.match(key);
-    if(hit && Date.now()-Number(hit.headers.get('X-Checked-At'))<checkMs)return respond(hit,'HIT');
-    // Revalidate only a requested order. A time bucket avoids reusing an old raw GitHub response.
-    const etag=hit?.status===200 && hit.headers.get('X-Source-Tag');
+    // Keep the template/summary revision in the entry, so a cold isolate can
+    // look up the order while loading the template. Never serve a mismatched entry.
+    const key=new Request(u.origin+path+'?id='+id+'&edge='+renderer);
+    const cache=caches.default;
     const url=freshUrl('https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/main/courts/'+id+'.md');
-    const r=await get(url,etag?{'If-None-Match':etag}:{});
+    const source=tag=>measure('source',get(url,tag?{'If-None-Match':tag}:{}));
+    const lookup=measure('lookup',cache.match(key));
+    // On a definite cache miss the source does not depend on the template.
+    // Keep all promises request-local and attach a rejection handler immediately.
+    const early=lookup.then(entry=>entry?null:source()).then(response=>({response}),error=>({error}));
+    const [config,entry]=await Promise.all([measure('template',shell()),lookup]);
+    const revision=config.versions[id],version=config.version+'-'+(revision||'0');
+    const hit=entry?.headers.get('X-Order-Version')===version?entry:null;
+    if(hit && Date.now()-Number(hit.headers.get('X-Checked-At'))<checkMs)return respond(hit,'HIT');
+    const etag=hit?.status===200 && hit.headers.get('X-Source-Tag');
+    // A summary is useful only on a full render. Handle its rejection immediately
+    // in case a missing or unavailable source makes it unnecessary.
+    const startSummary=()=>measure('summary',loadExplanation(id,revision))
+      .then(item=>({item}),error=>({error}));
+    let summaryTask=revision && !hit ? startSummary() : null;
+    const first=await early;
+    if(first.error)throw first.error;
+    const r=first.response || await source(etag);
     const save=(result,state,tag)=>{
       result.headers.delete('Age');
       result.headers.set('X-Checked-At',String(Date.now()));
+      result.headers.set('X-Order-Version',version);
       if(tag)result.headers.set('X-Source-Tag',tag);
       ctx.waitUntil(cache.put(key,result.clone()).catch(()=>{}));
       return respond(result,state);
@@ -301,9 +329,10 @@ export default {
     }
     if(r.status!==404&&r.status!==200)throw Error('source');
     if(Number(r.headers.get('Content-Length'))>524288)throw Error('large');
+    if(revision && hit && r.status===200)summaryTask=startSummary();
     const raw=await r.text();
     if(raw.length>524288)throw Error('large');
-    const [html,ttl]=r.status===404?['<meta name="robots" content="noindex"><h1>Order unavailable</h1><a href="'+site+'/laws/courts/">Court archive</a>',300]:await render(id,raw,config,preview);
+    const [html,ttl]=r.status===404?['<meta name="robots" content="noindex"><h1>Order unavailable</h1><a href="'+site+'/laws/courts/">Court archive</a>',300]:await render(id,raw,config,preview,summaryTask);
     const result=new Response(String(html),{status:r.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age='+ttl,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
     return save(result,'MISS',r.headers.get('ETag'));
   }catch(e){
