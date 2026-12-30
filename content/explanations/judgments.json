@@ -1848,5 +1848,16 @@
     "source_sha": "39e638d74417e5c8c9abaed218adb2d1caf9f76c",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2024/07/19/hcbm030493612023-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/bombay/appellate-side/2014/12/10/hcbm010416032014-1": {
+    "title": "Name mismatch in death declaration prevents recognition of legal representatives",
+    "background": "Applicants relied on a civil court decree declaring a person dead under Section 108 of the Indian Evidence Act. They sought recognition as the original writ petitioner’s legal representatives.",
+    "issue": "Did the decree establish that the person declared dead was the petitioner named in the writ case?",
+    "summary": "The Bombay High Court closed both applications. It allowed the applicants to pursue appropriate civil court proceedings and apply again if the decree was amended to establish that both names referred to the same person.",
+    "reasoning": "The name in the declaration differed from the name in the petition. The decree as written did not resolve that discrepancy.",
+    "evidence": "Paragraphs 1–4, particularly the condition for fresh applications on page 2.",
+    "source_sha": "7ad68c7155a8f4b2cf62791153a47270d5d77cd1",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2014/12/10/hcbm010416032014-1.md",
+    "reviewed": "2026-12-31"
   }
 }
