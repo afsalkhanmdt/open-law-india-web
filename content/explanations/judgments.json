@@ -1859,5 +1859,16 @@
     "source_sha": "7ad68c7155a8f4b2cf62791153a47270d5d77cd1",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2014/12/10/hcbm010416032014-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/bombay/appellate-side/2011/07/26/hcbm010278212011-1": {
+    "title": "Bombay High Court grants anticipatory bail with a duty to attend questioning",
+    "background": "The applicant sought protection in case of arrest in a Pune police investigation. His lawyer told the court that the parties had reached an understanding.",
+    "issue": "What conditions should apply if police arrested the applicant?",
+    "summary": "The court ordered release in the event of arrest on bail of ₹15,000 with one surety for the same amount. The applicant must attend Yerwada police station and be available for questioning whenever the investigating officer requires.",
+    "reasoning": "The judge heard directly from the informant, who supported the application. The prosecutor did not oppose it. The order allowed the investigation to continue.",
+    "evidence": "Paragraphs 3–7, with the bond and attendance conditions in paragraph 7.",
+    "source_sha": "98eda33dd84bb41379fe933934dc4480f084bd22",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2011/07/26/hcbm010278212011-1.md",
+    "reviewed": "2026-12-31"
   }
 }
