@@ -1881,5 +1881,16 @@
     "source_sha": "d5510c5d4d23ae4589ee9d915ea93ae717d6cdca",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2026/09/11/aphc010490882024-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/bombay/aurangabad/2009/07/18/hcbm030211322008-1": {
+    "title": "Land record amendment dispute had an appeal route under Section 247",
+    "background": "A landholder appealed the removal of an ownership entry from the city survey record. The Superintendent of Land Records refused to let him amend that appeal.",
+    "issue": "Would a separate appeal against the refusal use up the right to appeal a later decision on ownership?",
+    "summary": "The Bombay High Court dismissed the writ petition because the petitioner could challenge the refusal through an appeal under Section 247 of the Maharashtra Land Revenue Code, 1966.",
+    "reasoning": "The court distinguished an appeal over the amendment from a regular appeal on the merits. It rejected the argument that pursuing the amendment would exceed the two-appeal limit if a later decision also went against the petitioner.",
+    "evidence": "Paragraph 2 on the pending land dispute and paragraph 4 on the statutory remedy.",
+    "source_sha": "c026d402193d4e384538896a5185b5dc9905d8aa",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2009/07/18/hcbm030211322008-1.md",
+    "reviewed": "2026-12-31"
   }
 }
