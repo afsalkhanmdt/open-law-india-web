@@ -1969,5 +1969,16 @@
     "source_sha": "a756aaa3f9253c125fc62bbb6cb8c272fbf81992",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/principal/2024/09/11/uphc011988852022-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/bombay/goa/2023/08/28/hcbm050007632023-1": {
+    "title": "Right to cross-examine complainant in a cheque dishonour trial",
+    "background": "An accused in proceedings under Section 138 of the Negotiable Instruments Act sought to cross-examine the complainant after examination-in-chief by affidavit. The magistrate refused because the application did not identify specific points for cross-examination.",
+    "issue": "Whether that refusal was consistent with Section 145(2) of the Negotiable Instruments Act and the right to a fair trial.",
+    "summary": "The Bombay High Court at Goa allowed the writ petition, set aside the magistrate’s order and permitted the accused to cross-examine the complainant. It did not decide the underlying cheque claim.",
+    "reasoning": "The court held that the magistrate had misunderstood the scope of Section 145(2), relying on earlier decisions recognising the right to cross-examine and the importance of an opportunity to defend oneself.",
+    "evidence": "Paragraphs 9–13 and operative order (i)–(iii), pages 4–6.",
+    "source_sha": "db52e2aea5f10e39b76e2fa51ced440087c767d6",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/goa/2023/08/28/hcbm050007632023-1.md",
+    "reviewed": "2027-01-01"
   }
 }
