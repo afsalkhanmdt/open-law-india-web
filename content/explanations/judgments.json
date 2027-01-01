@@ -2002,5 +2002,16 @@
     "source_sha": "21e8379ad04f95c08613e3ff4e73a1b79d5e34e9",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/nagpur/2025/09/26/hcbm040200282025-7.md",
     "reviewed": "2027-01-01"
+  },
+  "supreme-court/2006/01/2006-insc-47": {
+    "title": "Provident fund coverage for apprentices under model standing orders",
+    "background": "The provident fund authority treated 45 factory trainees receiving a stipend as employees and demanded contributions. The Karnataka High Court had set aside the demand.",
+    "issue": "Whether these trainees were employees under Section 2(f) of the Employees' Provident Funds and Miscellaneous Provisions Act, 1952.",
+    "summary": "The Supreme Court dismissed the authority’s appeal without costs, upholding the finding that the 45 trainees were excluded from the definition of employees on these facts.",
+    "reasoning": "The establishment’s standing orders had not yet been certified, so the court applied the model standing orders under Section 12-A. The trainees received stipends and had neither a right to permanent employment nor an obligation to accept it; the court treated them as apprentices engaged under the standing orders.",
+    "evidence": "2006 INSC 47, reported at [2006] 1 SCR 892, judgment's discussion of Section 2(f) and Section 12-A, concluding on pages 896–897.",
+    "source_sha": "9e13f939e06b684316700afaf2d9dc558e4a946a",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/supreme-court/2006/01/2006-insc-47.md",
+    "reviewed": "2027-01-01"
   }
 }
