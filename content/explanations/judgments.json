@@ -2013,5 +2013,16 @@
     "source_sha": "9e13f939e06b684316700afaf2d9dc558e4a946a",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/supreme-court/2006/01/2006-insc-47.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/himachal-pradesh/principal/2024/01/02/hphc010000782024-1": {
+    "title": "Regular appointment claims by teachers recruited before contractual rules",
+    "background": "Teachers recruited through the 2008 selection process were initially engaged on contract and subsequently regularised. They sought the benefit of regular appointment from their initial engagement, relying on earlier decisions.",
+    "issue": "Whether the teachers were similarly situated to employees granted retrospective regular appointment under the recruitment rules in force at their selection.",
+    "summary": "The High Court disposed of the petition by permitting representations within three weeks and directing the competent authority to verify and consider them within six weeks thereafter. If the benefit is granted, consequential benefits are to be given notionally, with eligible monetary benefits in accordance with law.",
+    "reasoning": "The court referred to earlier decisions against retrospective application of amended contractual recruitment rules. It did not decide the petitioners’ factual eligibility or the merits and left all questions of fact and law open.",
+    "evidence": "Paragraphs 6–11 discuss prior decisions and implementation; paragraphs 12–15 set out verification, timelines and conditional benefits.",
+    "source_sha": "ce72b4ff93449b4ecfc62735b119db0fa47bad8d",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/himachal-pradesh/principal/2024/01/02/hphc010000782024-1.md",
+    "reviewed": "2027-01-01"
   }
 }
