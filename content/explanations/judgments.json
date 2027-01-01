@@ -1936,5 +1936,16 @@
     "source_sha": "b646f56407ccf1b33414ceb9657078e77f91c92c",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2022/06/15/hcbm010216252022-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/bombay/aurangabad/2013/08/27/hcbm030295122012-1": {
+    "title": "Tax deductions from land acquisition compensation and interest",
+    "background": "Landowners challenged tax deductions from amounts received in land acquisition proceedings, contending that deductions had been made against compensation itself.",
+    "issue": "Whether tax had been deducted on statutory interest alone or also on the underlying compensation.",
+    "summary": "The Bombay High Court partly allowed the petitions. It directed the petitioners to make representations to the Income Tax Officer within four weeks and required a hearing and refund of any excess deduction on compensation found by the authority.",
+    "reasoning": "The court followed the then-considered larger-bench Supreme Court decision in Bikram Singh, distinguishing substantive compensation from statutory interest under Sections 28 and 34 of the Land Acquisition Act, 1894. It left the factual deduction question to the tax authorities.",
+    "evidence": "Paragraphs 4–11, pages 8–10.",
+    "source_sha": "908918bd12c7291cc2ae13fc113f2f7f63d7bd97",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2013/08/27/hcbm030295122012-1.md",
+    "reviewed": "2027-01-01"
   }
 }
