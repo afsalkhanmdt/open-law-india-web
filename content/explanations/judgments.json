@@ -1980,5 +1980,16 @@
     "source_sha": "db52e2aea5f10e39b76e2fa51ced440087c767d6",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/goa/2023/08/28/hcbm050007632023-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/bombay/aurangabad/2019/07/17/hcbm030436942017-1": {
+    "title": "Municipal contract workers: seniority-based regularisation proposals",
+    "background": "Kalamb Municipal Council challenged Industrial Court orders concerning workers repeatedly engaged through individual tender contracts. The council said it could not create posts or regularise workers itself.",
+    "issue": "Whether the Industrial Court could order deemed permanency, and how workers performing continuing municipal duties should be considered for regularisation.",
+    "summary": "The High Court partly allowed the petitions, replaced the disputed directions and required the council to send comprehensive proposals within three months. The Directorate was to assess vacancies and regularise eligible workers by seniority and length of service. Workers were protected against termination merely for temporary status pending decision, subject to disciplinary cases.",
+    "reasoning": "The court noted continuing work and artificial breaks in service, rejected automatic regularisation solely on completion of 240 days, and considered both employee protection and limits on sanctioned posts. It directed a uniform recruitment policy.",
+    "evidence": "Paragraphs 19–29, particularly paragraph 29(a)–(k), pages 13–21.",
+    "source_sha": "da97ddbcfdcae3005cec2d4adbb42bf4528c4e4d",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2019/07/17/hcbm030436942017-1.md",
+    "reviewed": "2027-01-01"
   }
 }
