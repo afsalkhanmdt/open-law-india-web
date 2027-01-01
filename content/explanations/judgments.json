@@ -2079,5 +2079,16 @@
     "source_sha": "a5d2c2e162e53be6a5d743b2c3b0b2d7f5d1c8b9",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2022/07/19/uphc020362572015-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/allahabad/principal/2020/07/08/uphc010719882020-1": {
+    "title": "Conditional bail pending trial under IPC sections 308 and 325",
+    "background": "The applicant sought bail pending trial, arguing that he was not named in the FIR, no specific role was assigned to him by the injured person, and a co-accused had already received bail. The State opposed release.",
+    "issue": "Whether bail should be granted pending trial on the available material and submissions.",
+    "summary": "The Allahabad High Court granted bail subject to a personal bond and two local sureties, attendance at trial and conditions against unnecessary adjournment and misuse of liberty.",
+    "reasoning": "The court considered the evidence, competing submissions and the Supreme Court decision in Dataram Singh v. State of U.P. It expressly confined its observations to bail and did not decide the merits of the criminal case.",
+    "evidence": "Page 1 records the parties' arguments; page 2 contains the bail order, four conditions and the express merits reservation.",
+    "source_sha": "f1d377f42197d3b413ab175763e93b0fe90ae02c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/principal/2020/07/08/uphc010719882020-1.md",
+    "reviewed": "2027-01-01"
   }
 }
