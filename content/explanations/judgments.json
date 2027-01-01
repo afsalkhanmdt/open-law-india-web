@@ -2024,5 +2024,16 @@
     "source_sha": "ce72b4ff93449b4ecfc62735b119db0fa47bad8d",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/himachal-pradesh/principal/2024/01/02/hphc010000782024-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/gujarat/principal/2020/02/12/gjhc240511892017-6": {
+    "title": "Delayed revision of land tenure after non-agricultural permission",
+    "background": "Purchasers challenged orders reinstating restricted tenure in revenue records and requiring payment of a premium, after long-standing entries, non-agricultural permission, development approval and registered sales.",
+    "issue": "Whether revisional powers could be exercised approximately 22 years after the original entry and used to impose restrictions after authorised development.",
+    "summary": "The High Court allowed the petition and quashed both the Collector's 2009 order and the 2017 revision order.",
+    "reasoning": "The court found no explanation for the 22-year delay and no demonstrated legal authority for the directions after non-agricultural and development permissions had been granted. It distinguished the circumstances by reference to earlier decisions on reasonable time and changed positions.",
+    "evidence": "Paragraphs 13–17 address delay, permissions and jurisdiction; paragraph 18 quashes the orders.",
+    "source_sha": "a25265db997021c1bacc4977cbacb2ce09ee0d86",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2020/02/12/gjhc240511892017-6.md",
+    "reviewed": "2027-01-01"
   }
 }
