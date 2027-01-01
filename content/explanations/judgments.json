@@ -2046,5 +2046,16 @@
     "source_sha": "9abed7ce3224e1573713c66bcb356242b9071207",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2021/03/11/hcbm010097572021-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/andhra-pradesh/principal/2024/02/02/aphc010834852017-1": {
+    "title": "Polytechnic spot admissions petition dismissed as infructuous",
+    "background": "An educational institution challenged the refusal to ratify certain spot-quota admissions for the 2017–18 academic year. An interim order had been issued in October 2017 concerning students admitted from outside the State.",
+    "issue": "Whether any live dispute remained after the interim order had been implemented.",
+    "summary": "On 2 February 2024 the High Court dismissed the writ petition as infructuous without costs and closed pending miscellaneous petitions.",
+    "reasoning": "The government pleader submitted that the cause no longer survived in view of the earlier interim order. That order expressly preserved compliance with eligibility formalities and did not confer equities merely from taking examinations. The final order did not adjudicate the underlying admissions challenge on merits.",
+    "evidence": "Order paragraphs 1–3 describe the challenge and interim conditions; paragraphs 4–5 record the submission and disposal.",
+    "source_sha": "ab754c42059d3dbd1dfec3a1ad69dd9ce998ecf3",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2024/02/02/aphc010834852017-1.md",
+    "reviewed": "2027-01-01"
   }
 }
