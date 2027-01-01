@@ -2068,5 +2068,16 @@
     "source_sha": "ca43ae5ad222bc8b904fab5af71e7a6b38dfed32",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2025/11/11/hcbm030423732025-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/allahabad/lucknow/2022/07/19/uphc020362572015-1": {
+    "title": "Revised pay scale and pension benefits for Uttar Pradesh engineers",
+    "background": "A group of engineering department employees sought revised pay scales and challenged government orders rejecting their claims, relying on earlier decisions concerning similarly situated employees.",
+    "issue": "Whether the employees were entitled to the revised pay scale and grade pay already recognised in the Ashok Kanojia decision.",
+    "summary": "The High Court allowed the petitions, quashed the challenged rejection orders to the relevant extent and directed extension of the earlier judgment's benefits. Pay fixation, salary arrears and revised pension payment orders were to be completed within four months, with 7% simple interest if the prescribed period was missed.",
+    "reasoning": "The court held that the State's objection had already been considered by the Division Bench and no distinct ground justified unequal treatment. It applied the prior decision to the petitioners, including those who had retired.",
+    "evidence": "Paragraphs 12–16 address the precedent and comparable employees; paragraphs 17–18 set out the relief, deadlines and interest.",
+    "source_sha": "a5d2c2e162e53be6a5d743b2c3b0b2d7f5d1c8b9",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2022/07/19/uphc020362572015-1.md",
+    "reviewed": "2027-01-01"
   }
 }
