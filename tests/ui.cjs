@@ -79,11 +79,11 @@ const server=http.createServer((req,res)=>{
  // Exercise the actual reader with deterministic archive fixtures in both themes.
  const cnr='TEST010002972024',path='/laws/courts/order/?id=high-courts/test/principal/2025/07/10/test010002972024-3'
  const cacheRoute=url=>url.pathname==='/assets/court-source-v1.bin', sourceRoute=url=>url.pathname==='/laws/courts/order/source'
- const headers={'X-Court-Id':path.split('?id=')[1],'content-type':'text/plain; charset=utf-8'}
+ const rawRoute='https://raw.githubusercontent.com/afsalkhanmdt/open-law-india/main/courts/'+path.split('?id=')[1]+'.md'
  let fills=0,direct=0
- await page.route('https://raw.githubusercontent.com/**',r=>{direct++;return r.abort()})
- await page.route(cacheRoute,r=>r.fulfill({body:'empty'}))
- await page.route(sourceRoute,r=>{fills++;return r.fulfill({headers,body:'---\ncourt: Test Court\ncnr: '+cnr+'\ndecided: 2025-07-10\n---\nArticle 226 of the Constitution of India. Section 135 of the Electricity Act, 2003.'})})
+ await page.route(cacheRoute,r=>{fills++;return r.abort()})
+ await page.route(sourceRoute,r=>{fills++;return r.abort()})
+ await page.route(rawRoute,r=>{direct++;return r.fulfill({contentType:'text/plain; charset=utf-8',body:'---\ncourt: Test Court\ncnr: '+cnr+'\ndecided: 2025-07-10\n---\nArticle 226 of the Constitution of India. Section 135 of the Electricity Act, 2003.'})})
  await page.route('**/assets/case-history/297.json',r=>r.fulfill({json:{'test010002972024 test/principal':Array.from({length:10},(_,i)=>'2025/07/'+(10+i)+'/'+(3+i))}}))
  await page.route('**/assets/court-links.json',r=>r.fulfill({json:{
    acts:{electricity:['The Electricity Act, 2003','/laws/central/acts/electricity-act-2003/',{'135':'sec-135.md'}]},
@@ -110,9 +110,9 @@ const server=http.createServer((req,res)=>{
  assert.equal(await page.locator('#case-history a').count(),9)
  // The shared court parser must preserve explicit source pages, redaction
  // placeholders and separator text at every viewport and theme.
- assert.equal(fills,1)
- await page.unroute(cacheRoute)
- await page.route(cacheRoute,r=>r.fulfill({headers,body:'---\ncourt: Test Court\npages: 2\n---\nORDER\nFirst source page\n-----\n[REDACTED]\fSecond source page\nFinal direction.'}))
+ assert.equal(direct,1)
+ await page.unroute(rawRoute)
+ await page.route(rawRoute,r=>{direct++;return r.fulfill({contentType:'text/plain; charset=utf-8',body:'---\ncourt: Test Court\npages: 2\n---\nORDER\nFirst source page\n-----\n[REDACTED]\fSecond source page\nFinal direction.'})})
  await page.goto(origin+path)
  await page.evaluate(t=>document.documentElement.dataset.theme=t,theme)
  await page.locator('#court-tools').waitFor({state:'visible'})
@@ -123,11 +123,11 @@ const server=http.createServer((req,res)=>{
  await page.click('#court-next')
  assert.equal(await page.locator('#court-page-select').inputValue(),'1')
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))
- assert.equal(fills,1,'Cache hits must not request the Worker')
- assert.equal(direct,0,'The browser must never fetch raw GitHub orders')
+ assert.equal(fills,0,'Direct fetching must not request the CDN or Worker')
+ assert.equal(direct,2,'Both documents must be fetched directly from GitHub')
  await page.unroute(sourceRoute)
  await page.unroute(cacheRoute)
- await page.unroute('https://raw.githubusercontent.com/**')
+ await page.unroute(rawRoute)
  await page.unroute('**/assets/case-history/297.json')
  await page.unroute('**/assets/court-links.json')
  }
