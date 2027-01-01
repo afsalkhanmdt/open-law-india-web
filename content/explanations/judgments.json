@@ -1958,5 +1958,16 @@
     "source_sha": "6b3c0f3555e83d97327e9dfa32c6ea830dd5ae64",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2021/12/21/hcbm030215282020-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/allahabad/principal/2024/09/11/uphc011988852022-1": {
+    "title": "GST detention and penalty quashed where the consignment had valid documents",
+    "background": "A dealer challenged tax and penalty imposed on a consignment of metal scrap intercepted during transport. The dealer maintained that the goods carried an invoice, transport receipt and e-way bills.",
+    "issue": "Whether the detention and penalty under Section 129 of the GST Act were sustainable where the documents accompanied the goods and their owner came forward.",
+    "summary": "The Allahabad High Court quashed the challenged orders, allowed the petition and directed refund of amounts deposited within one month of production of a certified copy of the order.",
+    "reasoning": "The court found the dispatch location was stated, no discrepancies in the goods were shown, and the State had not established an intention to evade tax. It also held that Section 129(1)(b) was inappropriate when the documented owner came forward.",
+    "evidence": "Paragraphs 10–23, pages 4–7 (2024:AHC:148595).",
+    "source_sha": "a756aaa3f9253c125fc62bbb6cb8c272fbf81992",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/principal/2024/09/11/uphc011988852022-1.md",
+    "reviewed": "2027-01-01"
   }
 }
