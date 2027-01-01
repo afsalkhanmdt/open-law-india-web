@@ -2057,5 +2057,16 @@
     "source_sha": "ab754c42059d3dbd1dfec3a1ad69dd9ce998ecf3",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/andhra-pradesh/principal/2024/02/02/aphc010834852017-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/bombay/aurangabad/2025/11/11/hcbm030423732025-1": {
+    "title": "Regular bail after investigation completed in alleged financial cheating case",
+    "background": "An accused sought regular bail under a cheating charge arising from alleged investment transactions. The defence pointed to the delay in reporting the transactions, completed investigation and filed charge sheet; the prosecution opposed bail.",
+    "issue": "Whether continued pretrial detention was necessary in the circumstances.",
+    "summary": "The High Court allowed bail on a personal bond of ₹50,000 with a solvent surety of like amount and conditions concerning travel, attendance, witnesses and evidence.",
+    "reasoning": "The court noted the period of detention, the delay between the alleged 2020 transactions and the 2025 report, and completion of investigation. Although an agreement between the parties was recorded, the court did not treat the settlement as a decisive bail consideration or determine guilt.",
+    "evidence": "Paragraphs 2–5 set out competing submissions and the settlement; paragraph 6 and the operative order provide the detention reasoning and bail terms.",
+    "source_sha": "ca43ae5ad222bc8b904fab5af71e7a6b38dfed32",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2025/11/11/hcbm030423732025-1.md",
+    "reviewed": "2027-01-01"
   }
 }
