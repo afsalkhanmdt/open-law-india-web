@@ -2035,5 +2035,16 @@
     "source_sha": "a25265db997021c1bacc4977cbacb2ce09ee0d86",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/gujarat/principal/2020/02/12/gjhc240511892017-6.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/bombay/appellate-side/2021/03/11/hcbm010097572021-1": {
+    "title": "COVID parole refusal based solely on no previous release",
+    "background": "A prisoner challenged the September 2020 refusal of COVID parole on the ground that he had not previously been released on parole or furlough. The State also raised an objection about eligibility arising from the conviction.",
+    "issue": "Whether the reason stated in the prison superintendent's order was legally sustainable.",
+    "summary": "The Bombay High Court quashed the refusal and allowed a fresh application, to be decided on its merits within two weeks of filing without repeating the same reason. The court did not itself grant parole.",
+    "reasoning": "Following two earlier High Court decisions, the court found that the sole reason actually stated in the refusal could not be sustained. Other eligibility considerations were left for a fresh decision on the merits.",
+    "evidence": "Paragraphs 3–6 describe the arguments and finding; paragraphs 7–8 explain the remedy.",
+    "source_sha": "9abed7ce3224e1573713c66bcb356242b9071207",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2021/03/11/hcbm010097572021-1.md",
+    "reviewed": "2027-01-01"
   }
 }
