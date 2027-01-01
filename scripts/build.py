@@ -712,18 +712,9 @@ def court_maps():
  const title=s=>{document.title=s+' | Open Law India';document.querySelector('h1').textContent=s};
  title(court+' · '+label);
  try{
- // The static asset and the miss endpoint must remain on different Cloudflare routes.
- // Skip browser storage so the CDN's two-minute freshness limit is authoritative.
- const options={cache:'no-store',credentials:'omit',redirect:'error'};
- const matchesOrder=r=>r.status===200&&r.headers.get('X-Court-Id')===id;
- const cached=await fetch('/assets/court-source-v1.bin?id='+id,options).catch(()=>null);
- let r=cached;
- if(!cached||!matchesOrder(cached)){
-   if(cached&&(cached.status===403||cached.status===429))throw Error('Blocked');
-   r=await fetch('/laws/courts/order/source?id='+id,options);
- }
- if(r.status===404&&r.headers.get('X-Court-Id')===id)return fail('This order was not found. Check the archive source below.',true);
- if(!matchesOrder(r))throw Error('Order not available');
+ const r=await fetch('https://raw.githubusercontent.com/'+repo+'/main/'+path);
+ if(r.status===404)return fail('This order was not found. Check the archive source below.',true);
+ if(!r.ok)throw Error();
  const rawOrder=await r.text();
  const text=rawOrder.replaceAll('\r',''), parts=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)/);
  const meta=parts?parts[1]:'', value=k=>(meta.match(new RegExp('^'+k+': *(.*)$','m'))||[])[1]?.replace(/^"|"$/g,'');
