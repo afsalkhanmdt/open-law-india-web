@@ -1991,5 +1991,16 @@
     "source_sha": "da97ddbcfdcae3005cec2d4adbb42bf4528c4e4d",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2019/07/17/hcbm030436942017-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/bombay/nagpur/2025/09/26/hcbm040200282025-7": {
+    "title": "Bail for non-compliance with BNSS arrest notice requirement",
+    "background": "An applicant detained in a prosecution concerning alleged failures to repay private deposits argued that police had not issued the required notice before arrest. The prosecution opposed bail and said notice had been given to another accused.",
+    "issue": "Whether the absence of notice to the applicant under Section 35(3) of the Bharatiya Nagarik Suraksha Sanhita justified bail on the facts of this case.",
+    "summary": "The Bombay High Court at Nagpur allowed bail on a ₹25,000 personal bond and one surety, subject to attendance, cooperation and non-interference with prosecution witnesses or evidence.",
+    "reasoning": "The court distinguished cheating from criminal breach of trust and found that the initially registered offences required the notice. Notice to another accused did not satisfy the requirement for this applicant. The order resolved bail, not guilt.",
+    "evidence": "Paragraphs 11–15, especially paragraphs 13–14 and the operative conditions (i)–(vi), pages 4–5.",
+    "source_sha": "21e8379ad04f95c08613e3ff4e73a1b79d5e34e9",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/nagpur/2025/09/26/hcbm040200282025-7.md",
+    "reviewed": "2027-01-01"
   }
 }
