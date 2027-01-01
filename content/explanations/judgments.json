@@ -1947,5 +1947,16 @@
     "source_sha": "908918bd12c7291cc2ae13fc113f2f7f63d7bd97",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2013/08/27/hcbm030295122012-1.md",
     "reviewed": "2027-01-01"
+  },
+  "high-courts/bombay/aurangabad/2021/12/21/hcbm030215282020-1": {
+    "title": "Sarpanch disqualification for missed village panchayat meetings",
+    "background": "A village sarpanch challenged disqualification on two grounds: failing to hold monthly meetings and an alleged financial irregularity involving a ₹25,000 cheque.",
+    "issue": "Whether each ground independently satisfied the Maharashtra Village Panchayats Act, 1959.",
+    "summary": "The Bombay High Court partly allowed the petition. It set aside the disqualification under Section 14(1)(g) but confirmed disqualification under Section 36 for failing to convene six monthly meetings.",
+    "reasoning": "The records showed six missed meetings without sufficient cause. In contrast, withdrawal of money alone did not establish an interest in a panchayat contract or work, and the receipt for pump repairs was undisputed.",
+    "evidence": "Paragraphs 13–19 and operative order (I)–(IV), pages 7–10.",
+    "source_sha": "6b3c0f3555e83d97327e9dfa32c6ea830dd5ae64",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/aurangabad/2021/12/21/hcbm030215282020-1.md",
+    "reviewed": "2027-01-01"
   }
 }
