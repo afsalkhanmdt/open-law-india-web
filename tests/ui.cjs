@@ -4,11 +4,24 @@ require('node:child_process').execFileSync(process.execPath,['tests/edge.mjs'],{
 require('node:child_process').execFileSync(process.execPath,['tests/reader-source.cjs'],{stdio:'inherit'})
 require('node:child_process').execFileSync(process.execPath,['tests/reader-browser.cjs'],{stdio:'inherit'})
 const root=path.resolve('dist')
+// Keep the heavily crawled HTML small and the parser reusable across IDs.
+const orderHTML=fs.readFileSync(path.join(root,'laws/courts/order/index.html'),'utf8')
+const orderJS=fs.readFileSync(path.join(root,'assets/court-reader.js'))
+const version=require('node:crypto').createHash('sha256').update(orderJS).digest('hex').slice(0,16)
+assert.ok(orderHTML.includes('<script defer src="/assets/court-reader.js?v='+version+'"></script>'))
+const compressed=require('node:zlib').gzipSync(orderHTML).length
+console.log('Court reader HTML bytes',Buffer.byteLength(orderHTML),'gzip',compressed,'shared JS bytes',orderJS.length)
+assert.ok(compressed<4500,'Court order HTML must stay under 4.5 kB gzipped')
+let readerDownloads=0
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://localhost');let f=path.resolve(root,'.'+decodeURIComponent(u.pathname))
  if(!f.startsWith(root+path.sep)&&f!==root){res.writeHead(403).end();return}
  if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html')
  if(!fs.existsSync(f)){res.writeHead(404).end();return}
+ if(u.pathname==='/assets/court-reader.js'){
+  readerDownloads++
+  res.setHeader('Cache-Control','public, max-age=3600')
+ }
  const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'}
  res.setHeader('Content-Type',types[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)
 })
@@ -17,6 +30,27 @@ const server=http.createServer((req,res)=>{
  const origin='http://127.0.0.1:'+server.address().port
  const browser=await chromium.launch({headless:true})
  try{
+ // Playwright routing disables HTTP caching. Use a fresh context and stub
+ // only fetch here so the browser actually reuses the versioned script.
+ const warm=await browser.newPage()
+ await warm.addInitScript(()=>{
+   window.fetch=async url=>{
+     if(!String(url).startsWith('https://raw.githubusercontent.com/'))return new Response('{}')
+     window.archiveBeforeReader=typeof courtSeo==='undefined'
+     return new Response('ORDER\nSource document '+String(url).split('/').pop())
+   }
+ })
+ for(const name of ['example-a','example-b']){
+   const id='supreme-court/2025/01/'+name
+   await warm.goto(origin+'/laws/courts/order/?id='+id)
+   await warm.locator('.court-sheet').first().waitFor({timeout:5000})
+   assert.match(await warm.locator('.court-text').textContent(),new RegExp(name))
+   assert.ok(await warm.evaluate(()=>window.archiveBeforeReader),'Start archive fetch before executing the deferred reader')
+   assert.equal(await warm.locator('link[rel=canonical]').getAttribute('href'),'https://openlawindia.org/laws/courts/order/?id='+id)
+ }
+ assert.equal(readerDownloads,1,'Two different orders should share one JS download')
+ await warm.close()
+ console.log('Two order IDs, distinct content and canonicals, one reader download')
  for(const width of [320,390,768,1440]){
  const page=await browser.newPage({viewport:{width,height:900}})
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort())
@@ -125,6 +159,13 @@ const server=http.createServer((req,res)=>{
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))
  assert.equal(fills,0,'Direct fetching must not request the CDN or Worker')
  assert.equal(direct,2,'Both documents must be fetched directly from GitHub')
+ assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://openlawindia.org'+path)
+ if(width===390&&theme==='light'){
+   await page.goto(origin+path+'&id=invalid')
+   assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex')
+   assert.equal(await page.locator('link[rel=canonical]').count(),0)
+   assert.equal(direct,2,'Ambiguous IDs must not reach the archive')
+ }
  await page.unroute(sourceRoute)
  await page.unroute(cacheRoute)
  await page.unroute(rawRoute)

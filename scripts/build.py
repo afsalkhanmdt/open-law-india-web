@@ -692,14 +692,28 @@ def court_maps():
             f'<details hidden class="proposal-disclosure" id="{panel}"><summary>{civic.icon(icon)}</summary></details>')
     content=content.replace('__READING_REGION__',READING_REGION)
     shell=shell[:opening.end()]+content+shell[closing:]
-    script=r"""<script>
-(async()=>{
- const id=new URLSearchParams(location.search).get('id')||'', body=document.querySelector('.court-text');
+    # Start the archive request while the shared reader is downloading.
+    # The order ID must never affect the cached HTML or shared JS.
+    bootstrap=r"""<script>
+const courtOrderRequest=(()=>{
+ const params=new URLSearchParams(location.search), id=params.get('id')||'', body=document.querySelector('.court-text');
  function fail(msg,invalid=false){if(invalid){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}body.textContent=msg}
- if(id.length>300||new URLSearchParams(location.search).getAll('id').length!==1||id.endsWith('/.')||!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.',true);
+ if(id.length>300||params.getAll('id').length!==1||id.endsWith('/.')||!/^(?:supreme-court\/\d{4}\/\d{2}|high-courts\/[\w-]+\/[\w-]+\/\d{4}\/\d{2}\/\d{2}(?:\/[\w-]+)*)\/[\w.-]+$/.test(id)||id.includes('..'))return fail('Choose an order in the court archive.',true);
  const path='courts/'+id+'.md', repo='afsalkhanmdt/open-law-india';
  const canonical=document.querySelector('link[rel=canonical]')||document.createElement('link');canonical.rel='canonical';canonical.href='https://openlawindia.org/laws/courts/order/?id='+id;document.head.append(canonical);
  document.querySelector('#original').href='https://github.com/'+repo+'/blob/main/'+path;
+ const response=fetch('https://raw.githubusercontent.com/'+repo+'/main/'+path).catch(()=>null);
+ document.addEventListener('DOMContentLoaded',()=>{
+   if(!courtOrderRequest.started)fail('The reader could not load. Reload this page or open the archive source below.');
+ },{once:true});
+ return {id,body,fail,canonical,response};
+})();
+</script>"""
+    script=r"""
+(async()=>{
+ if(!courtOrderRequest)return;
+ courtOrderRequest.started=true;
+ const {id,body,fail,canonical,response}=courtOrderRequest;
  {
    const a=document.createElement('a');
    a.href='/reader/?path='+encodeURIComponent('laws/courts/'+id.slice(0,id.lastIndexOf('/')));
@@ -712,7 +726,8 @@ def court_maps():
  const title=s=>{document.title=s+' | Open Law India';document.querySelector('h1').textContent=s};
  title(court+' · '+label);
  try{
- const r=await fetch('https://raw.githubusercontent.com/'+repo+'/main/'+path);
+ const r=await response;
+ if(!r)throw Error();
  if(r.status===404)return fail('This order was not found. Check the archive source below.',true);
  if(!r.ok)throw Error();
  const rawOrder=await r.text();
@@ -833,7 +848,7 @@ __READING_CONTROLS__
  }catch{}
  }catch{fail('This decision could not be loaded. Open the archive source below.')}
 })();
-</script>"""
+"""
     # Publish only reviewed records, partitioned by document ID; no archive-wide download.
     records=json.loads((ROOT/"content/explanations/judgments.json").read_text(encoding="utf-8"))
     for ident,item in records.items():
@@ -844,9 +859,14 @@ __READING_CONTROLS__
         dest.write_text(json.dumps(item,ensure_ascii=False),encoding="utf-8")
     script=script.replace('__PARSE_SHEETS__\n',SHEET_PARSER).replace('__READING_CONTROLS__\n',READING_CONTROLS)
     shared=(ROOT/"scripts/court-seo.js").read_text(encoding="utf-8")
-    script=script.replace("<script>" ,"<script>\n"+shared+"\n"+(ROOT/"scripts/court-links.js").read_text()+"\n",1)
-    script=script.replace("__REVIEWED_ORDERS__",json.dumps(sorted(records)))
-    (order/"index.html").write_text(shell.replace("</body>",script+"</body>",1),encoding="utf-8")
+    script=shared+"\n"+(ROOT/"scripts/court-links.js").read_text(encoding="utf-8")+"\n"+script
+    script=script.replace("__REVIEWED_ORDERS__",json.dumps(sorted(records),separators=(',',':')))
+    version=hashlib.sha256(script.encode()).hexdigest()[:16]
+    (OUT/"assets/court-reader.js").write_text(script,encoding="utf-8")
+    # The stable path also works for older HTML still in cache after a deploy.
+    reader=f'<script defer src="/assets/court-reader.js?v={version}"></script>'
+    shell=shell.replace("</head>",'<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>'+reader+"</head>",1)
+    (order/"index.html").write_text(shell.replace("</body>",bootstrap+"</body>",1),encoding="utf-8")
     # An absent X-Court-Id denotes a CDN miss. Never display this origin placeholder.
     (OUT/'assets/court-source-v1.bin').write_bytes(b'empty\n')
     # Frozen 2026-12-21 snapshot. Never traverse the archive on a website build.

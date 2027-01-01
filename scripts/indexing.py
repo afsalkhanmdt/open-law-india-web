@@ -3,6 +3,7 @@ import concurrent.futures
 import datetime as dt
 import hashlib
 import html
+import http.client
 import json
 import os
 from pathlib import Path
@@ -284,13 +285,54 @@ def verify(run):
     print("INDEX_END", run)
 
 
+def sample_court_reader(phase):
+    """Compare public HTML across two IDs at one edge. Never log case details."""
+    conn = http.client.HTTPSConnection("openlawindia.org", timeout=6)
+    try:
+        ids = json.loads((Path(__file__).resolve().parents[1]/"content/seo/priority-orders.json").read_text())
+        previous = None
+        for n, ident in enumerate(ids[:2], 1):
+            if not re.fullmatch(r"[\w./-]+", ident) or ".." in ident:
+                continue
+            if conn.sock is None:
+                conn.connect()
+            start = time.monotonic()
+            conn.request("GET", "/laws/courts/order/?id="+ident, headers={
+                "Accept-Encoding": "gzip", "User-Agent": "OpenLawIndia-PublicationCheck/1.0"})
+            with conn.getresponse() as r:
+                headers = time.monotonic()
+                data = r.read(512*1024)
+                end = time.monotonic()
+                encoding = r.getheader("Content-Encoding", "identity")
+                print("COURT_HTML", phase, n, r.status, r.getheader("CF-Cache-Status", "-"),
+                      "edge", r.getheader("CF-Ray", "-").split("-")[-1],
+                      "age", r.getheader("Age", "-"), encoding, len(data),
+                      "headers_ms", round((headers-start)*1000, 1),
+                      "total_ms", round((end-start)*1000, 1),
+                      "cache_control", r.getheader("Cache-Control", "-"))
+                if encoding == "gzip":
+                    import gzip
+                    data = gzip.decompress(data)
+                if previous is not None:
+                    print("COURT_HTML identical across IDs", previous == data,
+                          "shared script", b"/assets/court-reader.js?v=" in data)
+                previous = data
+    except (OSError, http.client.HTTPException, ValueError, EOFError) as exc:
+        # A timing sample is informational, independent of the deployment checks.
+        print("COURT_HTML sample unavailable", type(exc).__name__)
+    finally:
+        conn.close()
+
+
 if __name__ == "__main__":
     run_id = os.environ["GITHUB_RUN_ID"]
     if sys.argv[1] == "build":
+        sample_court_reader("before")
         raw = read_live(STATE, bootstrap=True)
         publish_court_indexes(Path("dist"))
         publish(Path("dist"), None if raw is None else json.loads(raw), dt.datetime.now(IST).date(), run_id)
     elif sys.argv[1] == "verify":
+        sample_court_reader("after")
         verify(run_id)
         for path in ("/", "/laws/constitution/art-032/", "/bills/integrated-gst-2026/"):
             verify_https_redirect(path)
