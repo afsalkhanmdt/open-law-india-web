@@ -1925,5 +1925,16 @@
     "source_sha": "1e6d118125f5fd473c14e3fb854026d0fb5eaa3e",
     "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/allahabad/lucknow/2025/08/04/uphc020424842025-1.md",
     "reviewed": "2026-12-31"
+  },
+  "high-courts/bombay/appellate-side/2022/06/15/hcbm010216252022-1": {
+    "title": "Pre-arrest bail where witness statements were contestable",
+    "background": "Two applicants sought anticipatory bail in an NDPS Act prosecution. Neither was alleged to have been found with contraband in their possession, and the State relied on witness statements.",
+    "issue": "Whether the material then available justified custodial interrogation or permitted anticipatory bail.",
+    "summary": "The Bombay High Court allowed both applications, confirmed one applicant’s earlier interim bail and granted the other conditional pre-arrest bail on a ₹25,000 personal bond with sureties. Both had to cooperate and attend the police station periodically.",
+    "reasoning": "The court considered the admissibility and reliability of the statements contestable and noted that the co-accused had not been found with a commercial quantity. It treated Section 37(1)'s restriction as prima facie inapplicable; the order did not determine guilt.",
+    "evidence": "Paragraphs 5–10 and operative directions (i)–(vii), pages 3–5.",
+    "source_sha": "b646f56407ccf1b33414ceb9657078e77f91c92c",
+    "source": "https://github.com/afsalkhanmdt/open-law-india/blob/main/courts/high-courts/bombay/appellate-side/2022/06/15/hcbm010216252022-1.md",
+    "reviewed": "2027-01-01"
   }
 }
